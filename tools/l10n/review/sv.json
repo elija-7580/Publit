@@ -1,0 +1,1739 @@
+{
+  "language": "sv",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 614,
+  "changed": 218,
+  "highlights": [
+    6,
+    85,
+    203,
+    79,
+    13,
+    165,
+    103,
+    19,
+    140,
+    115
+  ],
+  "nativeReview": [
+    "Är ”Pendlingssträcka” tillräckligt tydligt när det gäller en återkommande resa som man kan få varningar för?",
+    "Är skillnaden mellan ”Hållplatskarta” för området runt dig och ”Stationskarta” för gångvägarna inne på stationen tydlig?",
+    "Fungerar ”Behåll den här förbindelsen” för att låsa en delsträcka när resten av resan räknas om?"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://www.sj.se/om-sj/regler-och-villkor/resevillkor",
+    "https://www.sj.se/om-sj/regler-och-villkor/ajc",
+    "https://sl.se/reseplanering/att-resa-med-sl/planera-din-resa",
+    "https://www.trafikverket.se/vara-projekt/projekt-i-orebro-lan/orebro-sodra-sakerhetshojande-atgarder/",
+    "https://www.vasttrafik.se/globalassets/media/dokument/styrelsehandlingar-och-protokoll/moten-2021/mote-17-december/nr-13.1-remiss-flexibla-hallplatser.pdf#page=14"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer lists routes the wrong way round.",
+      "old": "”Ankomst” visar inte längre resor åt fel håll.",
+      "new": "”Framme senast” visar inte längre resor åt fel håll.",
+      "reason": "Optionsname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer swaps where you board and get off.",
+      "old": "”Ankomst senast” byter inte längre plats på påstigning och avstigning.",
+      "new": "”Framme senast” blandar inte längre ihop var du kliver på och av.",
+      "reason": "Optionsname",
+      "context": "ReleaseStory:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ to change",
+      "old": "%@ att byta",
+      "new": "%@ för bytet",
+      "reason": "Zeit zum Umsteigen",
+      "context": "SectionPlanStopViews:278"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1–10 min late",
+      "old": "1–10 min sen",
+      "new": "1–10 min försenad",
+      "reason": "Verspätung",
+      "context": "TravelStatsSections:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A better way, in time.",
+      "old": "En bättre väg, i tid.",
+      "new": "En bättre resväg så att du hinner fram i tid.",
+      "reason": "Pünktliche Ankunft",
+      "context": "ReleaseStory:136"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A busy server no longer empties the route list.",
+      "old": "En upptagen server tömmer inte längre resklistan.",
+      "new": "Listan med resvägar försvinner inte längre när servern är överbelastad.",
+      "reason": "Tippfehler und Serverlast",
+      "context": "ReleaseStory:250"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A damaged timetable or pass file no longer closes the app.",
+      "old": "En skadad tidtabells- eller kortfil stänger inte längre appen.",
+      "new": "Appen kraschar inte längre om en tidtabells- eller biljettfil är skadad.",
+      "reason": "Absturz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "En avstigningspåminnelse på varje tur, direkt från avgångarna.",
+      "new": "Aktivera en avstigningspåminnelse för valfri tur direkt i avgångslistan.",
+      "reason": "Abfahrtsliste",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A lighter Plan form.",
+      "old": "Ett lättare planeringsformulär.",
+      "new": "Enklare formulär under ”Planera”.",
+      "reason": "Tab"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "En resas linje på kartan följer de verkliga spåren.",
+      "new": "Linjen på kartan följer de spår som tåget kör på.",
+      "reason": "Streckenverlauf"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A saved trip without rides no longer closes the app.",
+      "old": "En sparad resa utan åkturer stänger inte längre appen.",
+      "new": "Appen kraschar inte längre om en sparad resa saknar turer.",
+      "reason": "Absturz",
+      "context": "ReleaseStory:153"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along.",
+      "old": "En biljetts original (pdf eller foto) stannar på enheten där du lade till den; uppgifterna och koden följer med.",
+      "new": "Originalbiljetten (pdf eller foto) finns kvar på enheten där du lade till den. Biljettuppgifterna och koden synkroniseras.",
+      "reason": "Synchronisierung",
+      "context": "SettingsView:605"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Cirka %@ längre till plattformen än den planerade gången (inräknat)",
+      "new": "Cirka %@ längre att gå till plattformen än planerat (redan inräknat)",
+      "reason": "Zusätzliche Gehstrecke",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Lägg till ett Wallet-kort eller din egen biljett, så visar Publit resorna den gäller för.",
+      "new": "Lägg till ett kort från Plånbok eller en egen biljett så visar Publit vilka turer du kan åka med.",
+      "reason": "App-Name und Kongruenz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Lägg till stopp, var där till en viss tid, stanna över natten. Varje delsträcka får sin egen resa.",
+      "new": "Lägg till stopp, ange när du senast vill vara framme eller stanna över natten. Välj en tur för varje delsträcka.",
+      "reason": "Ankunftsfrist"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Lägg till biljetter från Wallet-kortfiler och planera resan runt en biljett du redan har.",
+      "new": "Lägg till biljetter från filer för Plånbok och planera resan utifrån en biljett du redan har.",
+      "reason": "App-Name und Ticket als Grundlage",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "Tillåt plats för Publits widgetar i Inställningar.",
+      "new": "Ge Publits widgetar tillgång till din plats i Inställningar.",
+      "reason": "Standortzugriff",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Anywhere nearby opens reliably.",
+      "old": "”Var som helst i närheten” öppnas pålitligt.",
+      "new": "”Var som helst i närheten” öppnas nu utan problem.",
+      "reason": "Unnatürliche Lehnübersetzung",
+      "context": "ReleaseStory:200"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Ankomster till målet med realtid. Under 1 min sen räknas som i tid.",
+      "new": "Ankomster till resmålet med tidsuppgifter i realtid. En försening på mindre än en minut räknas som ankomst i tid.",
+      "reason": "Pünktlichkeit",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At a change, Publit says where to board. Not right? Tap to correct it.",
+      "old": "Vid ett byte säger Publit var du ska kliva på. Stämmer inte? Tryck för att rätta.",
+      "new": "När du byter visar Publit var du ska kliva på. Stämmer det inte? Tryck för att rätta till det.",
+      "reason": "Fehlendes Pronomen",
+      "context": "ReleaseStory:188"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At the stop, Publit switches to the ride by itself.",
+      "old": "Vid hållplatsen byter Publit själv till resan.",
+      "new": "Vid hållplatsen växlar Publit automatiskt till nästa del av resan.",
+      "reason": "Automatischer Wechsel",
+      "context": "LiveTripView:466"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Back to this stage",
+      "old": "Tillbaka till den här delen",
+      "new": "Tillbaka till den här delsträckan",
+      "reason": "Abschnitt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be there by",
+      "old": "Vara där senast",
+      "new": "Framme senast",
+      "reason": "Ankunftsfrist",
+      "context": "ReleaseStoryView:694"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "Cykelrutter planeras i din takt, hämtad från Apple Hälsa om du vill.",
+      "new": "Publit planerar cykelrutten utifrån din cykelhastighet. Om du vill kan Publit hämta den från appen Hälsa.",
+      "reason": "App-Name und Bezug",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Board in the right spot.",
+      "old": "Kliv på på rätt ställe.",
+      "new": "Kliv ombord på rätt ställe.",
+      "reason": "Doppelung",
+      "context": "ReleaseStory:187"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Busiest month",
+      "old": "Flitigaste månaden",
+      "new": "Månaden med flest resor",
+      "reason": "Reisestatistik",
+      "context": "YearReviewView:178"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Buttons, lists and loading look the same everywhere.",
+      "old": "Knappar, listor och laddning ser likadana ut överallt.",
+      "new": "Knappar, listor och laddningsindikatorer ser likadana ut överallt.",
+      "reason": "Ladeanzeige"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ against the same distance by car, with the German Environment Agency's averages per passenger kilometre (car 154 g, long-distance trains 29 g, local trains, trams and metros 54 g, buses 83 g). Computed and kept on this device only.",
+      "old": "CO₂ jämfört med samma sträcka med bil, med tyska miljömyndighetens snitt per personkilometer (bil 154 g, fjärrtåg 29 g, regionaltåg, spårvagn och tunnelbana 54 g, buss 83 g). Beräknas och sparas bara på den här enheten.",
+      "new": "CO₂-utsläppen jämförs med utsläppen för samma sträcka med bil. Beräkningen bygger på den tyska miljömyndighetens genomsnitt per personkilometer (bil 154 g, fjärrtåg 29 g, regionaltåg, spårvagn och tunnelbana 54 g, buss 83 g). Resultatet beräknas och sparas bara på den här enheten.",
+      "reason": "Emissionsvergleich",
+      "context": "TravelStatsSections:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ saved against the car",
+      "old": "CO₂ sparat jämfört med bil",
+      "new": "Sparade CO₂-utsläpp jämfört med bil",
+      "reason": "Wortstellung",
+      "context": "TravelStatsSections:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change alerts",
+      "old": "Bytesvarningar",
+      "new": "Varningar vid byten",
+      "reason": "Umstieg",
+      "context": "SmartRoutingViews:297"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ may be tight",
+      "old": "Bytet vid %@ kan bli snävt",
+      "new": "Det kan bli ont om tid för bytet vid %@",
+      "reason": "Zeitreserve",
+      "context": "PlanView:950"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at…",
+      "old": "Byt i…",
+      "new": "Byt vid…",
+      "reason": "Haltestelle",
+      "context": "SectionPlanSectionViews:147"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Byten får en procentsats bara där Publit har mätt hur sent fordonen faktiskt går; annars står det Uppskattning.",
+      "new": "Publit visar chansen att hinna med bytet i procent bara när det finns mätningar av faktiska förseningar. Annars står det ”Uppskattning”.",
+      "reason": "Messwerte",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Byten som fungerar: minst två minuter, kontrollerade med den verkliga gångvägen.",
+      "new": "Minst två minuter för bytet. Publit tar hänsyn till hur långt du faktiskt behöver gå.",
+      "reason": "Gehstrecke"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "Välj Deutschlandticket, KlimaTicket, GA med flera i Ruttalternativ; rutterna håller sig inom giltigheten.",
+      "new": "Välj till exempel Deutschlandticket, KlimaTicket eller GA under ”Ruttalternativ”. Du får bara se resvägar där biljetten gäller.",
+      "reason": "Gültigkeit",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commute",
+      "old": "Pendling",
+      "new": "Pendlingssträcka",
+      "reason": "Pendelstrecke",
+      "context": "CommuteViews:93"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes",
+      "old": "Pendlingar",
+      "new": "Pendlingssträckor",
+      "reason": "Pendelstrecken",
+      "context": "FavoritesView:390"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Pendlingar som varnar dig i tid, en bättre väg när planerna ändras och din egen statistik. Det mesta kom från er feedback. Tack.",
+      "new": "Tidiga varningar när du pendlar, bättre resvägar när planerna ändras och egen statistik. Det mesta bygger på era synpunkter. Tack.",
+      "reason": "Pendelstrecke",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Data gaps",
+      "old": "Databrister",
+      "new": "Luckor i underlaget",
+      "reason": "Fehlende Daten",
+      "context": "StationMapView:952"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Dropped pin",
+      "old": "Nål",
+      "new": "Markerad plats",
+      "reason": "Kartenmarkierung",
+      "context": "ChooseOnMapView:118"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated from your last location and the stop times.",
+      "old": "Uppskattad från din senaste plats och tidtabellen.",
+      "new": "Uppskattning utifrån din senaste position och tiderna vid hållplatserna.",
+      "reason": "Haltezeiten",
+      "context": "RideEstimate:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Europe, at a glance.",
+      "old": "Europa i en blick.",
+      "new": "Överblick över Europa.",
+      "reason": "Lehnübersetzung",
+      "context": "ReleaseStory:169"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Everything at a glance.",
+      "old": "Allt i en blick.",
+      "new": "Allt på ett ställe.",
+      "reason": "Lehnübersetzung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Faster way while you walk",
+      "old": "Snabbare väg medan du går",
+      "new": "Snabbare alternativ medan du går",
+      "reason": "Alternative statt Gehtempo",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.",
+      "old": "För promenader ut ur en station frågar Publit OpenStreetMap (Overpass) efter utgångens nummer. Bara utgångens läge skickas.",
+      "new": "När du går ut från en station hämtar Publit utgångens nummer från OpenStreetMap (Overpass). Publit skickar bara utgångens position.",
+      "reason": "Datenrichtung",
+      "context": "SettingsView:638"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "From your bike rides in Apple Health",
+      "old": "Från dina cykelturer i Apple Hälsa",
+      "new": "Från dina cykelturer i appen Hälsa",
+      "reason": "App-Name",
+      "context": "SmartRoutingViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@: %@ at %@, arrive %@.",
+      "old": "Gå av i %1$@: %2$@ kl. %3$@, framme %4$@.",
+      "new": "Kliv av vid %1$@ och ta %2$@ kl. %3$@. Framme kl. %4$@.",
+      "reason": "Umstieg und Uhrzeit",
+      "context": "Reroute:194"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get-off alert: a notification with sound before your stop, so you know when to get off.",
+      "old": "Avstigningslarm: en notis med ljud före din hållplats, så att du vet när du ska kliva av.",
+      "new": "Avstigningspåminnelse: du får en notis med ljud före din hållplats så att du vet när du ska kliva av.",
+      "reason": "Optionsname",
+      "context": "SettingsView:375"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home addresses with a house number are found.",
+      "old": "Adresser med husnummer hittas.",
+      "new": "Nu kan du hitta din hemadress även med husnummer.",
+      "reason": "Hausnummer",
+      "context": "ReleaseStory:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Ärliga bytessannolikheter",
+      "new": "Hur stor är chansen att hinna byta?",
+      "reason": "Unnatürliche Lehnübersetzung",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Hur lång tid dina byten tar, från dina startade resor. Stannar på den här iPhonen.",
+      "new": "Publit beräknar hur lång tid dina byten tar utifrån resor du har startat. Uppgifterna stannar på din iPhone.",
+      "reason": "Zeit und Gerät",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Om en tur ställs in eller ett byte inte går, föreslår liveresan en bättre väg från hållplatserna framåt.",
+      "new": "Om en tur ställs in eller du inte hinner byta föreslår Publit en bättre resväg från kommande hållplatser medan du följer resan.",
+      "reason": "Echtzeit und Fahrtverlauf",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Stannar på den här resan eftersom du sitter kvar.",
+      "new": "Publit visar fortfarande den här turen eftersom du är kvar ombord.",
+      "reason": "Anzeige statt Verbleib",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Försenad och resan har gått vidare? Behåll åkturen på skärmen tills du kliver av.",
+      "new": "Är du försenad och ser redan nästa delsträcka? Behåll den aktuella turen på skärmen tills du kliver av.",
+      "reason": "Abschnittswechsel",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Försenade tåg: resan live stannar hos dig ombord.",
+      "new": "Om tåget är försenat fortsätter Publit att följa resan tills du kliver av.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Later connections were searched too. Try another time, or show all routes.",
+      "old": "Senare förbindelser söktes också. Prova en annan tid eller visa alla resor.",
+      "new": "Publit har också sökt efter senare förbindelser. Prova en annan tid eller visa alla resvägar.",
+      "reason": "Schaltflächenname",
+      "context": "PlanView:716"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "Lärt från %lld byten. Stannar på den här iPhonen.",
+      "new": "Antal byten som ingår i beräkningen: %lld. Uppgifterna stannar på din iPhone.",
+      "reason": "Die Zahl kann auch 1 sein. Der Schlüssel hat keine Pluralzweige.",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live around you",
+      "old": "Live runt dig",
+      "new": "I din närhet i realtid",
+      "reason": "Echtzeit",
+      "context": "ReleaseStoryView:960"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from %@. Not updated since.",
+      "old": "Livedata från %@. Inte uppdaterade sedan dess.",
+      "new": "Realtidsdata från kl. %@. Inga uppdateringar sedan dess.",
+      "reason": "Echtzeit",
+      "context": "LiveMap:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live notification: stops instead of time",
+      "old": "Live-avisering: hållplatser i stället för tid",
+      "new": "Avisering i realtid: hållplatser i stället för tid",
+      "reason": "Echtzeit",
+      "context": "SettingsScreenK:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live on your lock screen.",
+      "old": "Live på låsskärmen.",
+      "new": "I realtid på låsskärmen.",
+      "reason": "Echtzeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Livetider kommer från rätt riktning.",
+      "new": "Realtidsuppgifterna gäller rätt färdriktning.",
+      "reason": "Echtzeit und Richtung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Realtid för bussar runt Lissabon",
+      "new": "Realtidsinformation för bussar runt Lissabon",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Livetider uppdateras var 30:e sekund under resan.",
+      "new": "Tiderna uppdateras i realtid var 30:e sekund under resan.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Location needed",
+      "old": "Plats behövs",
+      "new": "Platsåtkomst krävs",
+      "reason": "Standortzugriff",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Lost to delays",
+      "old": "Förlorat på förseningar",
+      "new": "Tid förlorad på grund av förseningar",
+      "reason": "Zeitverlust",
+      "context": "YearReviewView:310"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Made for every day.",
+      "old": "Gjord för varje dag.",
+      "new": "För vardagsresor.",
+      "reason": "Alltagsfahrten",
+      "context": "ReleaseStory:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+      "old": "Gör en sparad förbindelse till en pendling: Publit säger när du ska gå och varnar dig tidigt för förseningar.",
+      "new": "Gör en sparad förbindelse till en pendlingssträcka. Publit säger till när du behöver gå och varnar dig i god tid för förseningar.",
+      "reason": "Pendelstrecke",
+      "context": "ReleaseStory:133"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make this a commute?",
+      "old": "Gör det till pendling?",
+      "new": "Spara som pendlingssträcka?",
+      "reason": "Pendelstrecke",
+      "context": "CommuteViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Kartdata © OpenStreetMap-bidragsgivare. Vägarna är raka linjer via närmaste hiss, rulltrappa eller trappa, inte en väg genom korridorerna.",
+      "new": "Kartdata © OpenStreetMaps bidragsgivare. Raka linjer visar vägen via närmaste hiss, rulltrappa eller trappa. De visar inte exakt hur du ska gå genom gångarna.",
+      "reason": "Wegführung",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Modes, walking and changes as tiles you tap, instead of long lists.",
+      "old": "Färdmedel, promenader och byten som rutor du trycker på, i stället för långa listor.",
+      "new": "Välj färdmedel, gångsträckor och byten genom att trycka på rutor i stället för att bläddra i långa listor.",
+      "reason": "Gehabschnitte"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Mostly during the day",
+      "old": "Oftast mitt på dagen",
+      "new": "Oftast på dagen",
+      "reason": "Tageszeit statt Mittag",
+      "context": "YearReviewView:265"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "I närheten kan visa nästa avgång först och hittar linjer på namn.",
+      "new": "Under ”I närheten” kan du visa nästa avgång först och söka efter linjer på namn.",
+      "reason": "Tab",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby is a map.",
+      "old": "I närheten är en karta.",
+      "new": "”I närheten” visar nu en karta.",
+      "reason": "Tab",
+      "context": "ReleaseStory:228"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "New commute",
+      "old": "Ny pendling",
+      "new": "Ny pendlingssträcka",
+      "reason": "Pendelstrecke",
+      "context": "FavoritesView:385"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "Ingen GPS: Publit placerar fordonet mellan hållplatser utifrån dess tider, så det kan hamna fel där operatören inte skickar livetider.",
+      "new": "Utan GPS uppskattar Publit fordonets position mellan hållplatserna utifrån tiderna vid varje hållplats. Positionen kan bli fel om trafikföretaget inte skickar tider i realtid.",
+      "reason": "Echtzeit und Position",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No bike rides found in Apple Health yet.",
+      "old": "Inga cykelturer hittades i Apple Hälsa än.",
+      "new": "Inga cykelturer hittades i appen Hälsa än.",
+      "reason": "App-Name",
+      "context": "SmartRoutingViews:260"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection is fully covered by your tickets. Change them in Route options to see all.",
+      "old": "Ingen förbindelse täcks helt av dina biljetter. Ändra dem i Ruttalternativ för att se alla.",
+      "new": "Det finns ingen förbindelse där dina biljetter gäller hela vägen. Ändra biljettvalet under ”Ruttalternativ” för att se alla resvägar.",
+      "reason": "Gültigkeit und Optionsname",
+      "context": "PlanModel:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "Inga förbindelser inom din promenadgräns på %lld min. En längre promenad i Ruttalternativ kan hitta fler.",
+      "new": "Inga förbindelser hittades med högst %lld min gångtid. Du kan få fler förslag om du ökar gångtiden under ”Ruttalternativ”.",
+      "reason": "Gehzeit",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No lift between these floors is mapped. Ask staff or check the signs.",
+      "old": "Ingen hiss mellan dessa våningar är kartlagd. Fråga personalen eller följ skyltarna.",
+      "new": "Kartan visar ingen hiss mellan de här våningarna. Fråga personalen eller följ skyltarna.",
+      "reason": "Fehlender Eintrag",
+      "context": "StationPlanView:156"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No other connection arrives in time.",
+      "old": "Ingen annan förbindelse kommer fram i tid.",
+      "new": "Det finns ingen annan förbindelse som tar dig fram i tid.",
+      "reason": "Fahrgast erreicht Ziel",
+      "context": "CommuteMonitor:95"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No second vehicle next to you on the live map.",
+      "old": "Inget andra fordon bredvid dig på livekartan.",
+      "new": "Fordonet visas inte längre dubbelt bredvid dig på realtidskartan.",
+      "reason": "Doppelte Anzeige",
+      "context": "ReleaseStory:255"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stray straight lines across the city when zooming out.",
+      "old": "Inga vilsna raka streck tvärs över staden när du zoomar ut.",
+      "new": "När du zoomar ut syns inte längre felaktiga raka linjer tvärs över staden.",
+      "reason": "Kartenfehler"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No walk to the stop you start at or are standing at.",
+      "old": "Ingen promenad till hållplatsen du startar vid eller står vid.",
+      "new": "Om du redan är vid starthållplatsen lägger Publit inte till en gångsträcka dit.",
+      "reason": "Gehstrecke",
+      "context": "ReleaseStory:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Ingen väg dit hittades i tid. Välj en annan hållplats.",
+      "new": "Vi hittade ingen resväg som tar dig dit i tid. Välj en annan hållplats.",
+      "reason": "Rechtzeitige Ankunft statt rechtzeitiger Suche",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way on from this place to your destination. Choose another stop.",
+      "old": "Ingen väg härifrån till ditt mål. Välj en annan hållplats.",
+      "new": "Det finns ingen förbindelse härifrån till ditt resmål. Välj en annan hållplats.",
+      "reason": "Verbindung",
+      "context": "ChangePointView:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not possible in time from here. Start earlier or stay shorter.",
+      "old": "Det går inte att hinna härifrån. Åk tidigare eller stanna kortare.",
+      "new": "Du hinner inte fram i tid härifrån. Åk tidigare eller stanna en kortare stund.",
+      "reason": "Zeitgrenze",
+      "context": "SectionPlanStopViews:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Meddelanden från Publit, till exempel ny tidtabell, överst i I närheten.",
+      "new": "Meddelanden från Publit om till exempel tidtabellsändringar visas högst upp under ”I närheten”.",
+      "reason": "Tab",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a later %@",
+      "old": "På en senare %@",
+      "new": "Senare avgång med %@",
+      "reason": "Linie ohne Genus",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "På en startad resa kontrollerar Publit varje byte med realtid och varnar dig, med alternativ, när det blir osannolikt.",
+      "new": "När du har startat resan kontrollerar Publit varje byte på nytt med uppgifter i realtid. Om du riskerar att missa en anslutning får du en varning och förslag på andra resvägar.",
+      "reason": "Echtzeit und Anschluss",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On an earlier %@",
+      "old": "På en tidigare %@",
+      "new": "Tidigare avgång med %@",
+      "reason": "Linie ohne Genus",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On the walk to your stop, Publit shows another way that arrives earlier.",
+      "old": "På väg till hållplatsen visar Publit en annan förbindelse som kommer fram tidigare.",
+      "new": "När du går till hållplatsen visar Publit en annan resväg som tar dig fram tidigare.",
+      "reason": "Fahrgast erreicht Ziel",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.",
+      "old": "En minut, direkt i appen: Publit pekar ut de viktiga ställena och du provar dem. Hoppa över när du vill.",
+      "new": "På en minut visar Publit de viktigaste funktionerna i appen och du får prova dem. Du kan hoppa över rundturen när du vill.",
+      "reason": "Onboarding",
+      "context": "OnboardingView:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "Ett tryck hem eller till jobbet, var du än är. Ställ in dem nu eller när som helst senare.",
+      "new": "Hitta vägen hem eller till jobbet med ett tryck, var du än är. Lägg till adresserna nu eller senare.",
+      "reason": "Fehlender Adressbezug",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Only %@ to change",
+      "old": "Bara %@ att byta",
+      "new": "Bara %@ för bytet",
+      "reason": "Zeit zum Umsteigen",
+      "context": "SectionPlanStopViews:273"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Only routes with this line",
+      "old": "Bara resor med den här linjen",
+      "new": "Bara resvägar med den här linjen",
+      "reason": "Verbindung als Route",
+      "context": "PlanQuickFilters:35"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open Publit on your iPhone once to bring your tickets here.",
+      "old": "Öppna Publit en gång på din iPhone för att hämta hit dina biljetter.",
+      "new": "Öppna Publit en gång på din iPhone för att hämta biljetterna till klockan.",
+      "reason": "Gerätebezug",
+      "context": "WatchTicketsView:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "old": "Öppna en resa i en rutt och välj en annan hållplats eller valfri plats att byta på; Publit planerar vidare därifrån.",
+      "new": "Öppna en tur i en resväg och välj en annan hållplats eller valfri plats för bytet. Publit planerar resten av resan därifrån.",
+      "reason": "Umstieg und Route",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at.",
+      "old": "OpenStreetMap ritar stationskartan med linjer och fordon; rutt- och resekartor stannar i Apple Kartor. Kartbilderna kommer från openstreetmap.org, som ser din IP-adress och området du tittar på.",
+      "new": "Hållplatskartan med linjer och fordon använder OpenStreetMap. Kartorna för resvägar och resor använder fortfarande Apple Kartor. Kartbilderna hämtas från openstreetmap.org, som ser din IP-adress och området du tittar på.",
+      "reason": "Kartenname",
+      "context": "SettingsView:428"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Options for this section",
+      "old": "Alternativ för den här delen",
+      "new": "Alternativ för den här delsträckan",
+      "reason": "Abschnitt",
+      "context": "SectionPlanSectionViews:200"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Over 10 min late",
+      "old": "Över 10 min sen",
+      "new": "Mer än 10 min försenad",
+      "reason": "Verspätung",
+      "context": "TravelStatsSections:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "PDF, image or Wallet pass",
+      "old": "PDF, bild eller Wallet-kort",
+      "new": "PDF, bild eller kort från Plånbok",
+      "reason": "App-Name",
+      "context": "PassImportView:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Park & Ride no longer drives almost all the way.",
+      "old": "Infartsparkering kör inte längre nästan hela vägen.",
+      "new": "Med ”Infartsparkering” behöver du inte längre köra bil nästan hela vägen.",
+      "reason": "Fahrer statt Parkplatz",
+      "context": "ReleaseStory:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.",
+      "old": "Välj start, mål och tid: i kväll, nästa vecka, över gränser. Tåg, bussar, spårvagnar och färjor i en sökning.",
+      "new": "Välj start, mål och tid för resan. Planera för i kväll eller nästa vecka, även över landsgränser. Hitta tåg, bussar, spårvagnar och färjor i en enda sökning.",
+      "reason": "Grenzüberschreitende Suche",
+      "context": "GuidedTour:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan around this ticket",
+      "old": "Planera runt den här biljetten",
+      "new": "Planera utifrån den här biljetten",
+      "reason": "Ticket als Grundlage",
+      "context": "PassDetailView:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections and choose for each one how you travel and which departure you take.",
+      "old": "Planera i delar och välj för varje del hur du reser och vilken avgång du tar.",
+      "new": "Planera resan i delsträckor och välj färdmedel och avgång för varje delsträcka.",
+      "reason": "Abschnitt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "Planera visar bara resor som åker med den här linjen.",
+      "new": "Under ”Planera” visas bara resvägar som går via den här linjen.",
+      "reason": "Tab und Route",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.",
+      "old": "Publit kontrollerar tågtyp och var varje resa börjar och slutar. Turist- och bergbanor, tillägg och enskilda undantag ingår inte; fråga operatören om du är osäker.",
+      "new": "Publit kontrollerar tågtypen och var varje tur börjar och slutar. Turist- och bergbanor, tilläggsavgifter och enskilda undantag ingår inte. Fråga trafikföretaget om du är osäker.",
+      "reason": "Zuschläge",
+      "context": "RouteOptionsView:370"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.",
+      "old": "Publit hittade inte stationerna för den här biljetten. Kontrollera Från och Till på biljetten, eller planera själv i delar.",
+      "new": "Publit hittade inte stationerna på biljetten. Kontrollera fälten ”Från” och ”Till” på biljetten eller planera resan själv i delsträckor.",
+      "reason": "Feldnamen",
+      "context": "TicketRoutePlanView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit does not know where you are. Allow location in Settings or pass a location to the action.",
+      "old": "Publit vet inte var du är. Tillåt plats i Inställningar eller ange en plats i åtgärden.",
+      "new": "Publit vet inte var du är. Ge appen tillgång till din plats i Inställningar eller ange en plats i åtgärden.",
+      "reason": "Standortzugriff",
+      "context": "PublitIntents:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit follows your ride and alerts you one stop before yours.",
+      "old": "Publit följer din resa och säger till en hållplats innan din.",
+      "new": "Publit följer din resa och säger till en hållplats innan du ska kliva av.",
+      "reason": "Aussteigen",
+      "context": "ReleaseStory:237"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "Publit öppnar med avgångarna från den här hållplatsen; Klar går vidare till I närheten.",
+      "new": "När Publit öppnas visas avgångarna från den här hållplatsen. Tryck på ”Klar” för att gå till ”I närheten”.",
+      "reason": "Tab und Schaltfläche"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit remembers this here and sends it anonymously, so the hint gets better.",
+      "old": "Publit kommer ihåg detta här och skickar det anonymt, så att tipset blir bättre.",
+      "new": "Publit sparar ditt svar på enheten och skickar det anonymt för att kunna ge bättre råd.",
+      "reason": "Datenweitergabe",
+      "context": "ExitAdviceViews:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit uses open timetable data (Transitous). Where it is missing, connections can be incomplete or wrong.",
+      "old": "Publit använder öppna tidtabellsdata (Transitous). Där de saknas kan resor vara ofullständiga eller felaktiga.",
+      "new": "Publit använder öppna tidtabellsdata från Transitous. Där det saknas uppgifter kan reseförslagen vara ofullständiga eller felaktiga.",
+      "reason": "Reisevorschläge",
+      "context": "CoverageBanner:35"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Dra listan i I närheten långt ner och släpp: stationskartan öppnas igen, som den ska.",
+      "new": "Dra ner listan under ”I närheten” en bra bit och släpp. Hållplatskartan öppnas igen som den ska.",
+      "reason": "Kartenname und Tab",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Dra listan i ”I närheten” långt ned och släpp: stationskartan öppnas direkt ur kartan överst.",
+      "new": "Dra ner listan under ”I närheten” en bra bit och släpp. Hållplatskartan öppnas direkt från kartan högst upp.",
+      "reason": "Kartenname und Tab",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Remove commute",
+      "old": "Ta bort pendling",
+      "new": "Ta bort pendlingssträcka",
+      "reason": "Pendelstrecke",
+      "context": "CommuteViews:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Resa, byte och nästa resa får var sitt kort. Svep igenom, med minuterna till din hållplats och din anslutning.",
+      "new": "Varje tur och varje byte får ett eget kort. Svep mellan korten för att se hur många minuter det är kvar till din hållplats och din anslutning.",
+      "reason": "Anschluss und Geste"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options at a glance.",
+      "old": "Ruttalternativ i en blick.",
+      "new": "Översikt över ruttalternativen.",
+      "reason": "Lehnübersetzung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options no longer hide behind each other.",
+      "old": "Ruttalternativen gömmer sig inte längre bakom varandra.",
+      "new": "Ruttalternativen täcker inte längre varandra.",
+      "reason": "Überdeckung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+      "old": "Resealternativ, Var som helst i närheten och Planera i etapper står bredvid varandra som tre rutor.",
+      "new": "”Ruttalternativ”, ”Var som helst i närheten” och ”Planera i delsträckor” visas som tre rutor bredvid varandra.",
+      "reason": "Optionsnamen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side.",
+      "old": "Ruttalternativ, Var som helst i närheten och Planera i delsträckor ligger bredvid varandra.",
+      "new": "”Ruttalternativ”, ”Var som helst i närheten” och ”Planera i delsträckor” ligger bredvid varandra.",
+      "reason": "Optionsnamen",
+      "context": "ReleaseStory:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route to %@",
+      "old": "Rutt till %@",
+      "new": "Resväg till %@",
+      "reason": "Route",
+      "context": "PublitIntents:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route to a place",
+      "old": "Rutt till en plats",
+      "new": "Resväg till en plats",
+      "reason": "Route",
+      "context": "PublitIntents:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes are in timetable order, the next day is marked.",
+      "old": "Resor i tidtabellsordning, nästa dag är markerad.",
+      "new": "Resorna visas i tidtabellsordning. Avgångar nästa dag är markerade.",
+      "reason": "Sortierung",
+      "context": "ReleaseStory:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes for your ticket",
+      "old": "Rutter för din biljett",
+      "new": "Resvägar för din biljett",
+      "reason": "Route",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes for your ticket.",
+      "old": "Resor för din biljett.",
+      "new": "Resvägar för din biljett.",
+      "reason": "Route",
+      "context": "ReleaseStory:232"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes from here",
+      "old": "Rutter härifrån",
+      "new": "Resvägar härifrån",
+      "reason": "Route",
+      "context": "ShortcutsWidget:86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes no longer load forever now and then.",
+      "old": "Rutter laddar inte längre ibland i evighet.",
+      "new": "Sökningen efter resvägar fastnar inte längre.",
+      "reason": "Ladevorgang",
+      "context": "ReleaseStory:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date and the weekday's colour.",
+      "old": "Rutter en annan dag visar datum och veckodagens färg.",
+      "new": "För resor en annan dag visas datum och veckodagens färg.",
+      "reason": "Datum",
+      "context": "ReleaseStory:209"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date, and every weekday has its own colour.",
+      "old": "Resor en annan dag visar sitt datum, och varje veckodag har sin egen färg.",
+      "new": "För resor en annan dag visas datumet. Varje veckodag har sin egen färg.",
+      "reason": "Datum"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Rutterna använder bara resor som dina biljetter täcker, t.ex. inget ICE med Deutschlandticket.",
+      "new": "Du ser bara turer där dina biljetter gäller. Med Deutschlandticket visas till exempel inga ICE-tåg.",
+      "reason": "Gültigkeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes that have already left are marked.",
+      "old": "Resor som redan har gått är markerade.",
+      "new": "Avgångar som redan har gått är markerade.",
+      "reason": "Abfahrten",
+      "context": "ReleaseStory:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes to Home, Work or your own places with one tap.",
+      "old": "Rutter hem, till jobbet eller dina egna platser med ett tryck.",
+      "new": "Hitta resvägar hem, till jobbet eller till dina egna platser med ett tryck.",
+      "reason": "Route",
+      "context": "ShortcutsWidget:11"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a stop with the star on its departures first.",
+      "old": "Spara först en hållplats med stjärnan vid dess avgångar.",
+      "new": "Tryck först på stjärnan på en hållplats avgångstavla för att spara hållplatsen.",
+      "reason": "Position des Sterns",
+      "context": "SettingsView:331"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save as commute",
+      "old": "Spara som pendling",
+      "new": "Spara som pendlingssträcka",
+      "reason": "Pendelstrecke",
+      "context": "ItineraryDetailView:329"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Spara hållplatser från avgångstavlan, linjer från en resa, förbindelser från Planera, eller lägg till platser med +.",
+      "new": "Spara hållplatser från avgångstavlan, linjer från en resa och förbindelser under ”Planera”. Lägg till platser med +.",
+      "reason": "Tab",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved walks keep their path instead of a straight line.",
+      "old": "Sparade promenader behåller sin väg i stället för en rak linje.",
+      "new": "Sparade gångsträckor följer den faktiska vägen i stället för en rak linje.",
+      "reason": "Wegführung",
+      "context": "ReleaseStory:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search where your thumb is.",
+      "old": "Sök där tummen är.",
+      "new": "Sökfältet inom räckhåll för tummen.",
+      "reason": "Daumenreichweite",
+      "context": "ReleaseStory:224"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "Del %lld: den behållna förbindelsen går inte längre att nå.",
+      "new": "Delsträcka %lld: du hinner inte längre med förbindelsen du valde att behålla.",
+      "reason": "Festgehaltene Verbindung",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Set up a commute",
+      "old": "Ställ in pendling",
+      "new": "Lägg till en pendlingssträcka",
+      "reason": "Pendelstrecke",
+      "context": "FavoritesView:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Setting Work no longer removes Home.",
+      "old": "Att ange Jobb tar inte längre bort Hem.",
+      "new": "När du anger ”Jobb” tas ”Hem” inte längre bort.",
+      "reason": "Feldnamen",
+      "context": "ReleaseStory:246"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.",
+      "old": "Genvägar finns även under I närheten, i widgetar och i appen Genvägar.",
+      "new": "Genvägar finns även under ”I närheten”, i widgetar och i appen Genvägar.",
+      "reason": "Tab"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show all routes",
+      "old": "Visa alla resor",
+      "new": "Visa alla resvägar",
+      "reason": "Route",
+      "context": "PlanQuickFilters:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show me around",
+      "old": "Visa mig runt",
+      "new": "Visa mig appen",
+      "reason": "Onboarding",
+      "context": "OnboardingView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show routes",
+      "old": "Visa resor",
+      "new": "Visa resvägar",
+      "reason": "Route",
+      "context": "PlanQuickFilters:49"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shows the best ways from where you are to one of your saved places, leaving now.",
+      "old": "Visar de bästa vägarna härifrån till en av dina sparade platser, med avgång nu.",
+      "new": "Visar de bästa resvägarna härifrån till en av dina sparade platser om du åker nu.",
+      "reason": "Route",
+      "context": "PublitIntents:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Sign in on publit.eu, also with your authenticator app or a passkey (beta).",
+      "old": "Logga in på publit.eu, även med din autentiseringsapp eller en nyckel (beta).",
+      "new": "Logga in på publit.eu, även med en autentiseringsapp eller en inloggningsnyckel (beta).",
+      "reason": "Passkey"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Smidigare stationskarta",
+      "new": "Smidigare hållplatskarta",
+      "reason": "Kartenname",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station map opens again",
+      "old": "Stationskartan öppnas igen",
+      "new": "Hållplatskartan öppnas igen",
+      "reason": "Kartenname",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plan is off",
+      "old": "Stationskartan är av",
+      "new": "Stationskartan är avstängd",
+      "reason": "Zustand",
+      "context": "StationPlanView:24"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Step-free (lifts only)",
+      "old": "Stegfritt (endast hissar)",
+      "new": "Utan trappor (endast hissar)",
+      "reason": "Stufenfreier Zugang",
+      "context": "StationPlanView:98"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Hållplatser från Transitous. Adresser och platser från OpenStreetMap och Apple Kartor, så att även husnummer hittas. Det du skriver och området runt dig skickas till Apple, som för kartan.",
+      "new": "Hållplatserna kommer från Transitous. Adresser och platser hämtas från OpenStreetMap och Apple Kartor så att du även hittar husnummer. Precis som när du använder kartan skickas det du skriver och uppgifter om området runt dig till Apple.",
+      "reason": "Datenweitergabe",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+      "old": "Stopp på vägen, din resa på låsskärmen, dina biljetter inbyggda. Det mesta började som en önskan från dig. Tack.",
+      "new": "Stopp längs vägen, resan på låsskärmen och biljetterna direkt i appen. Det mesta började som önskemål från er. Tack.",
+      "reason": "Funktionswünsche"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops on the way with their times.",
+      "old": "Stopp på vägen med sina tider.",
+      "new": "Hållplatser längs vägen med tider.",
+      "reason": "Haltestellen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Suggest commutes",
+      "old": "Föreslå pendling",
+      "new": "Föreslå pendlingssträckor",
+      "reason": "Pendelstrecke",
+      "context": "SmartRoutingViews:290"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Suggest other ways",
+      "old": "Föreslå andra vägar",
+      "new": "Föreslå andra resvägar",
+      "reason": "Route",
+      "context": "SmartRoutingViews:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Svep en tur för nästa eller en annan väg.",
+      "new": "Svep på en tur för att se nästa avgång eller en annan resväg.",
+      "reason": "Wischgeste",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a pass: Publit hides the rides it doesn't cover.",
+      "old": "Tryck på ett kort: Publit döljer resor som det inte gäller för.",
+      "new": "Tryck på en periodbiljett så döljer Publit turer där den inte gäller.",
+      "reason": "Gültigkeit",
+      "context": "ReleaseStory:233"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a row to set it.",
+      "old": "Tryck på en rad för att ställa in den.",
+      "new": "Tryck på en rad för att ange adressen.",
+      "reason": "Adressbezug",
+      "context": "GuidedTour:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the map key to open it.",
+      "old": "Tryck på kartknappen för att öppna den.",
+      "new": "Tryck på kartknappen för att öppna kartan.",
+      "reason": "Unklarer Bezug",
+      "context": "GuidedTour:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Testers asked",
+      "old": "Testare önskade",
+      "new": "På testarnas önskemål",
+      "reason": "Satzfragment",
+      "context": "ReleaseStoryView:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Nearby map everywhere",
+      "old": "Kartan från I närheten överallt",
+      "new": "Kartan från ”I närheten” i hela appen",
+      "reason": "Tab",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "Stadsvyn visar alla bussar lugnt i bakgrunden. Platser utan tidtabellsdata säger vad som saknas.",
+      "new": "I stadsvyn syns alla bussar diskret i bakgrunden. I områden utan tidtabellsdata får du veta vilka uppgifter som saknas.",
+      "reason": "Orte sprechen nicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "Liveresan visar ditt spår, och en rad berättar hur färska tiderna är.",
+      "new": "När du följer resan i realtid ser du vilket spår tåget går från och när tiderna senast uppdaterades.",
+      "reason": "Echtzeit und Gleis",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.",
+      "old": "Kartan kommer från OpenStreetMap (Inställningar → Karta). Kartstilar, 3D, platser och trafik gäller Apple Kartor.",
+      "new": "Kartan kommer från OpenStreetMap (Inställningar → Karta). Kartstilar, 3D, platser och trafik finns bara i Apple Kartor.",
+      "reason": "Verfügbarkeit",
+      "context": "StationMapView:940"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "Kartan fyller skärmen och avgångarna ligger i en panel du drar upp, med sökningen alltid överst. Av: bara listan.",
+      "new": "Kartan fyller skärmen. Dra upp panelen för att se avgångarna. ”Vart nu?” syns alltid högst upp. Om du stänger av funktionen visas bara listan.",
+      "reason": "Fehlender Feldname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+      "old": "Järnvägsnätet på en karta, din resa i en blick och datum du inte blandar ihop. Mycket kom från din feedback. Tack.",
+      "new": "Järnvägsnätet på en karta, en översikt över din resa och tydliga datum. Mycket bygger på era synpunkter. Tack.",
+      "reason": "Lehnübersetzung",
+      "context": "ReleaseStory:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "Resan stannar inte där i tid, så ett annat sätt visas.",
+      "new": "Du hinner inte dit med den här turen, så du får se en annan resväg.",
+      "reason": "Rechtzeitige Ankunft",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens again when you let go.",
+      "old": "Stationskartan öppnas igen när du släpper.",
+      "new": "Hållplatskartan öppnas igen när du släpper listan.",
+      "reason": "Kartenname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens reliably again.",
+      "old": "Stationskartan öppnas pålitligt igen.",
+      "new": "Hållplatskartan öppnas utan problem igen.",
+      "reason": "Kartenname",
+      "context": "ReleaseStory:201"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The stations around you with their next departures, always up to date. Tap a station for its full board.",
+      "old": "Stationerna runt dig med sina nästa avgångar, alltid aktuella. Tryck på en station för hela avgångstavlan.",
+      "new": "Se stationer i närheten och deras kommande avgångar, alltid uppdaterade. Tryck på en station för att se hela avgångstavlan.",
+      "reason": "Satzbau",
+      "context": "GuidedTour:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "Vägen fram till resan förblir som den är. Från den nya hållplatsen letar Publit vidare.",
+      "new": "Resvägen fram till påstigningen ändras inte. Från den nya hållplatsen söker Publit en väg vidare.",
+      "reason": "Umstieg",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "These routes include a long walk: up to %lld min to or from the stop.",
+      "old": "De här resorna innehåller en lång promenad: upp till %lld min till eller från hållplatsen.",
+      "new": "På de här resvägarna behöver du gå långt, upp till %lld min till eller från hållplatsen.",
+      "reason": "Fußweg",
+      "context": "Reach:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This connection can no longer be reached.",
+      "old": "Den här förbindelsen går inte längre att nå.",
+      "new": "Du hinner inte längre med den här förbindelsen.",
+      "reason": "Verpasste Verbindung",
+      "context": "SectionPlanSectionViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This file is not a Wallet pass Publit can read.",
+      "old": "Filen är inget Wallet-kort som Publit kan läsa.",
+      "new": "Publit kan inte läsa filen som ett kort för Plånbok.",
+      "reason": "App-Name",
+      "context": "WalletPassImport:12"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+      "old": "Tåg och linjer ser ut som på stationen: S-Bahn blå, Railjet röda, och kartan matchar linjemärket.",
+      "new": "Tåg och linjer har samma färger som på stationen. S-Bahn visas i blått och Railjet i rött. Färgerna på kartan stämmer med linjemärkena.",
+      "reason": "Kongruenz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "Resor du gör ofta visas under Sparat som pendling att ställa in. Stannar på din enhet.",
+      "new": "Resor du gör ofta visas under ”Sparat”. Där kan du lägga till dem som pendlingssträckor. Uppgifterna stannar på din enhet.",
+      "reason": "Pendelstrecke und Daten",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "old": "Resor, linjer och stationer visar dig med din riktning, hållplatserna med namn och platsknappen.",
+      "new": "På kartorna för resor, linjer och stationer ser du var du är och åt vilket håll du tittar. Där visas också hållplatsernas namn och platsknappen.",
+      "reason": "Blickrichtung",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+      "old": "Skriv en adress, en hållplats eller en plats. Publit hittar vägen från där du är, med avgång nu.",
+      "new": "Skriv in en adress, en hållplats eller en plats. Publit hittar en resväg från din nuvarande plats med avgång nu.",
+      "reason": "Route und Standort",
+      "context": "GuidedTour:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "Upp till två timmar innan letar Publit upp förbindelsen: ”Gå kl. …” tio minuter innan du måste gå, och en notis om den är försenad eller inställd. Stannar på din enhet.",
+      "new": "Publit söker efter en förbindelse upp till två timmar i förväg. Tio minuter innan du behöver ge dig av får du notisen ”Gå kl. …”. Du får också en notis vid förseningar eller inställda avgångar. Uppgifterna stannar på din enhet.",
+      "reason": "Benachrichtigung und Daten",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "VOR, Wien och varje förbundslands biljett använder bara resor i sin region.",
+      "new": "Med biljetter för VOR, Wien och de olika förbundsländerna visas bara turer inom respektive område.",
+      "reason": "Gültigkeit",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Vehicles as icons",
+      "old": "Fordon som bilder",
+      "new": "Fordon som symboler",
+      "reason": "Kartensymbole",
+      "context": "SettingsView:408"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Waiting buses stay visible on the map.",
+      "old": "Väntande bussar syns kvar på kartan.",
+      "new": "Väntande bussar syns fortfarande på kartan.",
+      "reason": "Wortstellung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wallet passes and your own ticket",
+      "old": "Wallet-kort och din egen biljett",
+      "new": "Kort från Plånbok och din egen biljett",
+      "reason": "App-Name",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Varnad innan ett byte spricker",
+      "new": "Varning om du riskerar att missa ett byte",
+      "reason": "Umstiegswarnung",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Way back",
+      "old": "Tillbaka",
+      "new": "Återresa",
+      "reason": "Rückfahrt statt Zurück-Taste",
+      "context": "CommuteViews:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "När en resa ställs in, ett byte troligen missas eller resan blir försenad letar Publit efter en bättre väg från kommande hållplatser och säger när du är framme.",
+      "new": "Om en tur ställs in, om du riskerar att missa ett byte eller om du blir försenad söker Publit efter en bättre resväg från kommande hållplatser och visar när du kan vara framme.",
+      "reason": "Anschluss und Route",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wherever there's open timetable data, Publit works like at home. Where data is missing, it says so.",
+      "old": "Överallt där det finns öppna tidtabeller fungerar Publit som hemma. Där data saknas säger den det.",
+      "new": "Publit fungerar som hemma överallt där det finns öppna tidtabellsdata. Om uppgifter saknas får du veta det.",
+      "reason": "Offene Daten statt offener Fahrpläne",
+      "context": "ReleaseStory:241"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With a Deutschlandticket you get all regional routes.",
+      "old": "Med Deutschlandticket får du alla regionala resor.",
+      "new": "Med Deutschlandticket visas alla regionala förbindelser.",
+      "reason": "Verbindung",
+      "context": "ReleaseStory:252"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With “Arrive by”, Plan no longer lists a route that runs from your destination back to your start.",
+      "old": "Med ”Framme senast” visar Planera inte längre rutter som går från målet tillbaka till starten.",
+      "new": "Med ”Framme senast” visar ”Planera” inte längre resvägar från målet tillbaka till startpunkten.",
+      "reason": "Tab und Route",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Du ser när livetider är inaktuella.",
+      "new": "Du ser när realtidsuppgifterna är inaktuella.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "Du åkte den %lld dagar, oftast framme senast %@. Publit kan säga när du ska gå och när den är försenad.",
+      "new": "Du har rest den här sträckan under %lld dagar och oftast varit framme senast kl. %@. Publit kan säga till när du behöver gå och varna dig vid förseningar.",
+      "reason": "Unklarer Bezug",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ is saved in Tickets.",
+      "old": "Ditt %@ finns sparat i Biljetter.",
+      "new": "Du hittar %@ under ”Biljetter”.",
+      "reason": "Unbekannter Genus",
+      "context": "RouteOptionsView:113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your Deutschlandticket is saved in Tickets.",
+      "old": "Din Deutschlandticket finns i Biljetter.",
+      "new": "Deutschlandticket finns under ”Biljetter”.",
+      "reason": "Produktname ohne Genus"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your address, found.",
+      "old": "Din adress, hittad.",
+      "new": "Nu hittar du din adress.",
+      "reason": "Satzfragment",
+      "context": "ReleaseStory:219"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ is unlikely",
+      "old": "Ditt byte i %@ hinns troligen inte",
+      "new": "Du hinner troligen inte byta vid %@",
+      "reason": "Aktive Warnung",
+      "context": "Reroute:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ may not work.",
+      "old": "Ditt byte vid %@ kanske inte hinns med.",
+      "new": "Du kanske inte hinner byta vid %@.",
+      "reason": "Aktive Warnung",
+      "context": "LiveTripView:759"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute",
+      "old": "Din pendling",
+      "new": "Din pendlingssträcka",
+      "reason": "Pendelstrecke",
+      "context": "CommuteViews:299"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute, watched.",
+      "old": "Din pendling, bevakad.",
+      "new": "Koll på din pendlingssträcka.",
+      "reason": "Pendelstrecke",
+      "context": "ReleaseStory:132"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled",
+      "old": "Din anslutning i %@ är inställd",
+      "new": "Din anslutning vid %@ är inställd",
+      "reason": "Haltestelle",
+      "context": "Reroute:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled – tap for other routes",
+      "old": "Din anslutning vid %@ är inställd – tryck för andra resvägar",
+      "new": "Din anslutning vid %@ är inställd – tryck för att se andra resvägar",
+      "reason": "Handlung wie bei Anschlusswarnung",
+      "context": "ChangeWatch:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "Din anslutning vid %@ är osannolik – %lld alternativ",
+      "new": "Du riskerar att missa anslutningen vid %@ – %lld alternativ",
+      "reason": "Verpasster Anschluss",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "Din anslutning vid %@ är osannolik – tryck för andra resvägar",
+      "new": "Du riskerar att missa anslutningen vid %@ – tryck för att se andra resvägar",
+      "reason": "Verpasster Anschluss",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail (optional)",
+      "old": "Din e-post (valfritt)",
+      "new": "Din e-postadress (valfritt)",
+      "reason": "Adresse statt Post",
+      "context": "WishesView:29"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.",
+      "old": "Din e-post är inte offentlig: bara Elija ser den, för att fråga vad du menar. Raderas senast efter 12 månader.",
+      "new": "Din e-postadress är inte offentlig. Bara Elija ser den för att kunna ställa följdfrågor. Adressen raderas senast efter 12 månader.",
+      "reason": "Adresse statt Post",
+      "context": "WishesView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your own cycling speed.",
+      "old": "Din egen cykelfart.",
+      "new": "Din egen cykelhastighet.",
+      "reason": "Optionsname",
+      "context": "ReleaseStory:191"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+      "old": "Din resa stannar på låsskärmen och på Apple Watch, och påminnelsen kommer en hållplats före din.",
+      "new": "Resan visas på låsskärmen och på Apple Watch. Du får en påminnelse en hållplats innan du ska kliva av.",
+      "reason": "Aussteigen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your section plans",
+      "old": "Dina planer i delar",
+      "new": "Dina resplaner med delsträckor",
+      "reason": "Abschnitt",
+      "context": "SectionPlanView:239"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics and your year in review, computed on your device.",
+      "old": "Din statistik och ditt år i backspegeln, beräknat på din enhet.",
+      "new": "Din statistik och ditt år i sammandrag beräknas på din enhet.",
+      "reason": "Jahresrückblick und Kongruenz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "Dina biljetter, inbyggda.",
+      "new": "Dina biljetter direkt i appen.",
+      "reason": "Tickets in App"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip at a glance.",
+      "old": "Din resa i en blick.",
+      "new": "Översikt över din resa.",
+      "reason": "Lehnübersetzung",
+      "context": "ReleaseStory:179"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+      "old": "Din resa i rutor, varje buss på kartan och linjer i sina egna färger. Det mesta kom från din feedback. Tack.",
+      "new": "Din resa i rutor, varje buss på kartan och linjer i sina egna färger. Det mesta bygger på era synpunkter. Tack.",
+      "reason": "Ansprache im Dank an alle"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Din resa i rutor, varje buss på kartan, linjer i egna färger och din egen statistik. Det mesta kom från er feedback. Tack.",
+      "new": "Din resa i rutor, varje buss på kartan, linjer i egna färger och din egen statistik. Det mesta bygger på era synpunkter. Tack.",
+      "reason": "Einheitlicher Dank an alle"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip now follows the %1$@ that left at %2$@. Arrival: %3$@.",
+      "old": "Din resa följer nu %1$@ som gick %2$@. Ankomst: %3$@.",
+      "new": "Publit följer nu %1$@ som avgick kl. %2$@. Ankomst kl. %3$@.",
+      "reason": "Verfolgter Zug und Uhrzeiten",
+      "context": "RunSwitch:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your update, explained",
+      "old": "Din uppdatering, förklarad",
+      "new": "Så fungerar nyheterna i uppdateringen",
+      "reason": "Lehnübersetzung",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Zooma ut och se järnvägsnätet och fjärrtåg live över gränserna. Inställningar → Karta döljer linjer eller fordon.",
+      "new": "Zooma ut för att se järnvägsnätet och följa fjärrtåg över landsgränserna i realtid. Under Inställningar → Karta kan du dölja linjer eller fordon.",
+      "reason": "Echtzeit und Handlung",
+      "context": "ReleaseStory:175"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route to ${place} in ${applicationName}",
+      "old": "Rutt till ${place} i ${applicationName}",
+      "new": "Resväg till ${place} i ${applicationName}",
+      "reason": "Route"
+    }
+  ]
+}

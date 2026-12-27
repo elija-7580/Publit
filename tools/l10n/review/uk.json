@@ -1,0 +1,2273 @@
+{
+  "language": "uk",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 617,
+  "changed": 286,
+  "highlights": [
+    261,
+    76,
+    30,
+    213,
+    53,
+    106,
+    126,
+    249,
+    72,
+    184
+  ],
+  "nativeReview": [
+    "Чи достатньо зрозуміло, що «Залишити цей маршрут» фіксує вибір на одному відрізку, а «Зберегти маршрут» додає його до збережених?",
+    "Чи зрозуміло, що «Я вже не в транспорті» підтверджує вихід із поїзда або автобуса? Чи є коротший варіант без указання статі?",
+    "Чи вдале формулювання «Віджети й дані на циферблаті» для елементів Apple Watch? Перевірте на годиннику з українською мовою."
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://app.uz.gov.ua/start",
+    "https://booking.uz.gov.ua/faq/13",
+    "https://uz-vezemo.uz.gov.ua/delayform",
+    "https://ukrpas.ua/bus-stations/ukraine/kiev/avtostantsiia-zaliznychna-kyiv",
+    "https://ukrpas.ua/blog/yak-obraty-avtobusnyi-reis",
+    "https://support.apple.com/uk-ua/111112",
+    "https://support.apple.com/uk-ua/guide/shortcuts/apd096cd65c6/ios",
+    "https://support.apple.com/uk-ua/guide/iphone/iph28f50d10d/27/ios/27"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer lists routes the wrong way round.",
+      "old": "«Прибуття» більше не показує маршрути у зворотний бік.",
+      "new": "З параметром «Прибути до» маршрути у зворотному напрямку більше не з’являються.",
+      "reason": "Optionsname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer swaps where you board and get off.",
+      "old": "«Прибуття о» більше не плутає посадку й висадку.",
+      "new": "З параметром «Прибути до» Publit більше не плутає місця посадки й висадки.",
+      "reason": "Optionsname",
+      "context": "ReleaseStory:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ from %@, arrive %@.",
+      "old": "%@ о %@ від %@, прибуття %@.",
+      "new": "%@ о %@ із зупинки «%@», прибуття о %@.",
+      "reason": "Ortsname ohne Beugung",
+      "context": "CommuteMonitor:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ times around the Earth",
+      "old": "%@ раза навколо Землі",
+      "new": "Кількість обертів навколо Землі: %@",
+      "reason": "Zahlenunabhängiger Kasus",
+      "context": "YearReviewView:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@: get off at",
+      "old": "%@: вийти на",
+      "new": "%@: вийти на зупинці",
+      "reason": "Ortsname ohne Beugung",
+      "context": "ChangePointView:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld bugs fixed",
+      "old": "%lld виправлених помилок",
+      "new": "Виправлено помилок: %lld",
+      "reason": "Zahlenunabhängiger Kasus",
+      "context": "ReleaseStoryView:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1–10 min late",
+      "old": "1–10 хв запізнення",
+      "new": "Затримка 1–10 хв",
+      "reason": "Verspätung",
+      "context": "TravelStatsSections:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A better way, in time.",
+      "old": "Кращий шлях, вчасно.",
+      "new": "Кращий маршрут, щоб прибути вчасно.",
+      "reason": "Pünktliche Ankunft",
+      "context": "ReleaseStory:136"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A busy server no longer empties the route list.",
+      "old": "Перевантажений сервер більше не очищає список маршрутів.",
+      "new": "Список маршрутів більше не зникає, коли сервер перевантажений.",
+      "reason": "Serverlast",
+      "context": "ReleaseStory:250"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A damaged timetable or pass file no longer closes the app.",
+      "old": "Пошкоджений файл розкладу чи квитка більше не закриває застосунок.",
+      "new": "Застосунок більше не закривається через пошкоджений файл розкладу чи квитка.",
+      "reason": "Absturz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "Нагадування про вихід у будь-якій поїздці, прямо з відправлень.",
+      "new": "Увімкніть нагадування про вихід для будь-якого рейсу прямо на табло відправлень.",
+      "reason": "Abfahrtstafel",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A guided tour through the app: Settings → Community.",
+      "old": "Екскурсія застосунком: Налаштування → Спільнота.",
+      "new": "Огляд застосунку: Налаштування → Спільнота.",
+      "reason": "App-Rundgang",
+      "context": "ReleaseStory:208"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A lighter Plan form.",
+      "old": "Легша форма планування.",
+      "new": "Простіша форма на вкладці «Планувати».",
+      "reason": "Tab"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A quick tour",
+      "old": "Короткий тур",
+      "new": "Короткий огляд",
+      "reason": "App-Rundgang",
+      "context": "OnboardingView:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "Лінія поїздки на мапі йде справжніми коліями.",
+      "new": "Лінія на мапі проходить саме тими коліями, якими їде поїзд.",
+      "reason": "Streckenverlauf"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A saved trip without rides no longer closes the app.",
+      "old": "Збережена поїздка без рейсів більше не закриває застосунок.",
+      "new": "Застосунок більше не закривається через збережену поїздку без рейсів.",
+      "reason": "Absturz",
+      "context": "ReleaseStory:153"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along.",
+      "old": "Оригінал квитка (PDF або фото) залишається на пристрої, де ви його додали; його дані й код переносяться.",
+      "new": "Оригінал квитка (PDF або фото) залишається на пристрої, на якому ви його додали. Дані й код квитка синхронізуються.",
+      "reason": "Synchronisierung",
+      "context": "SettingsView:605"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Приблизно на %@ більше до платформи, ніж запланований шлях (враховано)",
+      "new": "До платформи йти приблизно на %@ далі, ніж заплановано (уже враховано)",
+      "reason": "Zusätzliche Gehstrecke",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Додай картку Wallet або власний квиток, і Publit покаже поїздки, які він покриває.",
+      "new": "Додайте картку з «Гаманця» або власний квиток, і Publit покаже доступні вам рейси.",
+      "reason": "Anrede und App-Name"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a ticket from a PDF, a photo or a screenshot. It stays on your iPhone, ready for inspections, even offline.",
+      "old": "Додай квиток із PDF, фото чи знімка екрана. Він лишається на твоєму iPhone, готовий до перевірки, навіть офлайн.",
+      "new": "Додайте квиток із PDF-файлу, фото чи знімка екрана. Він залишиться на вашому iPhone, і ви зможете показати його під час перевірки навіть без інтернету.",
+      "reason": "Anrede",
+      "context": "GuidedTour:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Додавай зупинки, будь на місці до певного часу, залишайся на ніч. Кожен відрізок має власну поїздку.",
+      "new": "Додайте зупинки, задайте найпізніший час прибуття або зупиніться на ніч. Для кожного відрізка виберіть окремий рейс.",
+      "reason": "Anrede und Frist"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Додавайте квитки з файлів карток Wallet і плануйте подорож навколо квитка, який уже маєте.",
+      "new": "Додавайте квитки з файлів карток «Гаманця» і плануйте подорож за квитком, який уже маєте.",
+      "reason": "App-Name und Ticket als Grundlage",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "All your tickets",
+      "old": "Усі твої квитки",
+      "new": "Усі ваші квитки",
+      "reason": "Anrede",
+      "context": "GuidedTour:72"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "Дозвольте місцезнаходження для віджетів Publit у Параметрах.",
+      "new": "У «Параметрах» надайте віджетам Publit доступ до вашої геопозиції.",
+      "reason": "Standortzugriff",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Almost everything in this update started as a message, a vote or a bug report. Thank you.",
+      "old": "Майже все в цьому оновленні почалося з повідомлення, голосу чи звіту про помилку. Дякую.",
+      "new": "Майже все в цьому оновленні почалося з повідомлення, голосу чи звіту про помилку. Дякуємо.",
+      "reason": "Absender wie übrige Hinweise",
+      "context": "ReleaseStory:215"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Already on board?",
+      "old": "Вже в салоні?",
+      "new": "Ви вже в транспорті?",
+      "reason": "Einstieg",
+      "context": "ReleaseStory:144"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "And many smaller ones. Thanks to everyone who reported them.",
+      "old": "І багато дрібніших. Дякую всім, хто про них повідомив.",
+      "new": "І ще багато дрібних помилок. Дякуємо всім, хто про них повідомив.",
+      "reason": "Absender und fehlendes Objekt",
+      "context": "ReleaseStoryView:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Anywhere nearby opens reliably.",
+      "old": "«Будь-де поблизу» відкривається надійно.",
+      "new": "«Будь-де поблизу» відкривається без збоїв.",
+      "reason": "Lehnübersetzung",
+      "context": "ReleaseStory:200"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Around large stations, the line on the map no longer runs over tracks your train never takes.",
+      "old": "Біля великих вокзалів лінія на мапі більше не проходить коліями, якими ваш потяг не їде.",
+      "new": "Біля великих вокзалів лінія на мапі більше не проходить коліями, якими ваш поїзд не їде.",
+      "reason": "Zugbezeichnung",
+      "context": "Notes113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Прибуття до місця призначення з живим часом. Запізнення менше 1 хв вважається вчасно.",
+      "new": "Прибуття до місця призначення за даними в реальному часі. Якщо затримка менша за хвилину, вважається, що ви прибули вчасно.",
+      "reason": "Pünktlichkeit",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive by: only routes your way",
+      "old": "Прибути до: лише у вашому напрямку",
+      "new": "«Прибути до» — лише у вашому напрямку",
+      "reason": "Optionsname",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrives %@, %@ too late",
+      "old": "Прибуття %@, на %@ пізно",
+      "new": "Прибуття о %@, на %@ пізніше, ніж потрібно",
+      "reason": "Verfehltes Zeitlimit",
+      "context": "SectionPlanStopViews:242"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At the stop, Publit switches to the ride by itself.",
+      "old": "На зупинці Publit сам перемкнеться на поїздку.",
+      "new": "На зупинці Publit автоматично перейде до відстеження рейсу.",
+      "reason": "Automatischer Wechsel",
+      "context": "LiveTripView:466"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Austrian regional trains show their line, like \"R 44\".",
+      "old": "Австрійські регіональні потяги показують лінію, наприклад «R 44».",
+      "new": "Для австрійських регіональних поїздів видно позначення лінії, наприклад «R 44».",
+      "reason": "Zugbezeichnung",
+      "context": "ReleaseStory:249"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Back to the planned connection",
+      "old": "Повернутися до запланованого сполучення",
+      "new": "Повернутися до запланованого маршруту",
+      "reason": "Verbindung als Route",
+      "context": "RunSwitchRow:36"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Back to this stage",
+      "old": "Назад до цього етапу",
+      "new": "Повернутися до цього відрізка",
+      "reason": "Abschnitt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Based on %lld past trips",
+      "old": "На основі %lld минулих рейсів",
+      "new": "Кількість попередніх поїздок для розрахунку: %lld",
+      "reason": "Zahlenunabhängiger Kasus",
+      "context": "SmartRoutingViews:97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be there by",
+      "old": "Бути там до",
+      "new": "Прибути до",
+      "reason": "Ankunftsfrist",
+      "context": "ReleaseStoryView:694"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Better: %@ at %@ from %@, arrive %@.",
+      "old": "Краще: %1$@ о %2$@ з %3$@, прибуття %4$@.",
+      "new": "Кращий варіант: %1$@ о %2$@ із зупинки «%3$@», прибуття о %4$@.",
+      "reason": "Ortsname ohne Beugung",
+      "context": "Reroute:195"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "Велосипедні маршрути плануються у вашому темпі, за бажанням з Apple Здоров’я.",
+      "new": "Publit враховує вашу швидкість, коли планує веломаршрут. За бажанням ці дані можна отримувати із застосунку «Здоровʼя».",
+      "reason": "App-Name und Tempo",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Buttons, lists and loading look the same everywhere.",
+      "old": "Кнопки, списки й завантаження всюди виглядають однаково.",
+      "new": "Кнопки, списки й індикатори завантаження всюди мають однаковий вигляд.",
+      "reason": "Ladeanzeige"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ against the same distance by car, with the German Environment Agency's averages per passenger kilometre (car 154 g, long-distance trains 29 g, local trains, trams and metros 54 g, buses 83 g). Computed and kept on this device only.",
+      "old": "CO₂ порівняно з тією самою відстанню автомобілем, за середніми Федерального відомства довкілля Німеччини на пасажиро-кілометр (авто 154 г, далекі поїзди 29 г, приміські поїзди, трамвай і метро 54 г, автобус 83 г). Обчислюється й зберігається лише на цьому пристрої.",
+      "new": "Викиди CO₂ порівнюються з викидами за поїздку на ту саму відстань автомобілем. Для розрахунку використано середні дані Федерального відомства з питань довкілля Німеччини на пасажиро-кілометр (авто — 154 г, поїзди далекого сполучення — 29 г, приміські поїзди, трамвай і метро — 54 г, автобус — 83 г). Результат обчислюється й зберігається лише на цьому пристрої.",
+      "reason": "Emissionsvergleich",
+      "context": "TravelStatsSections:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ saved against the car",
+      "old": "CO₂ зекономлено порівняно з авто",
+      "new": "Зменшення викидів CO₂ порівняно з поїздкою на авто",
+      "reason": "Emissionen",
+      "context": "TravelStatsSections:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at",
+      "old": "Пересадка в",
+      "new": "Місце пересадки",
+      "reason": "Feld ohne lose Präposition",
+      "context": "ChangePointView:79"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ may be tight",
+      "old": "Пересадка в %@ може бути впритул",
+      "new": "На зупинці «%@» може бути замало часу для пересадки",
+      "reason": "Zeitreserve und Kasus",
+      "context": "PlanView:950"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at…",
+      "old": "Пересадка в…",
+      "new": "Пересадка на зупинці…",
+      "reason": "Ortsname ohne Beugung",
+      "context": "SectionPlanSectionViews:147"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Відсоток для пересадки з’являється лише там, де Publit виміряв реальні запізнення; деінде — Оцінка.",
+      "new": "Publit показує у відсотках імовірність встигнути на пересадку, лише якщо є виміри фактичних затримок. Інакше ви побачите «Оцінка».",
+      "reason": "Messwerte",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Пересадки, що вдаються: щонайменше дві хвилини, перевірені справжнім шляхом пішки.",
+      "new": "На пересадку є щонайменше дві хвилини. Враховано фактичну відстань, яку треба пройти пішки.",
+      "reason": "Fußweg"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "Виберіть Deutschlandticket, KlimaTicket, GA та інші в параметрах маршруту; маршрути залишаються в межах їх дії.",
+      "new": "У розділі «Параметри маршруту» виберіть проїзний, наприклад Deutschlandticket, KlimaTicket або GA. Ви побачите лише маршрути, на яких він діє.",
+      "reason": "Gültigkeit und Optionsname",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
+      "old": "Виберіть радіус навколо мети, і Publit знайде зупинку, де вас можуть забрати.",
+      "new": "Виберіть радіус пошуку навколо місця призначення, і Publit знайде зупинку, де вас зможуть забрати.",
+      "reason": "Reiseziel",
+      "context": "ReleaseStory:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes",
+      "old": "Щоденні поїздки",
+      "new": "Регулярні поїздки",
+      "reason": "Pendelstrecke",
+      "context": "FavoritesView:390"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Щоденні маршрути, що попереджають заздалегідь, кращий шлях, коли плани змінюються, і твоя власна статистика. Більшість — з ваших відгуків. Дякуємо.",
+      "new": "Завчасні сповіщення для регулярних поїздок, кращі маршрути в разі зміни планів і ваша власна статистика. Більшість новинок з’явилася завдяки вашим відгукам. Дякуємо.",
+      "reason": "Anrede und Pendelstrecke",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connection kept",
+      "old": "Сполучення збережено",
+      "new": "Маршрут залишено без змін",
+      "reason": "Festgehaltene Route statt gespeichert",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Countdowns are on time after the phone wakes up.",
+      "old": "Зворотні відліки точні після пробудження телефона.",
+      "new": "Після виходу телефона з режиму сну таймери знову показують правильний час.",
+      "reason": "Reaktivierung",
+      "context": "ReleaseStory:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "DB trains and local transport in Germany",
+      "old": "Поїзди DB і міський транспорт у Німеччині",
+      "new": "Поїзди DB і місцевий транспорт у Німеччині",
+      "reason": "Nahverkehr außerhalb der Stadt",
+      "context": "OwnTicket:89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Deleted tickets stay deleted.",
+      "old": "Видалені квитки лишаються видаленими.",
+      "new": "Видалені квитки більше не з’являються.",
+      "reason": "Doppelung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Departed",
+      "old": "Відправився",
+      "new": "Рейс уже відправився",
+      "reason": "Genusbezug",
+      "context": "PlanView:966"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Disruption at %@: %@",
+      "old": "Порушення руху: %@: %@",
+      "new": "Порушення руху на зупинці «%@»: %@",
+      "reason": "Doppelter Doppelpunkt",
+      "context": "DisruptionMarks:67"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "End tour",
+      "old": "Завершити тур",
+      "new": "Завершити огляд",
+      "reason": "App-Rundgang",
+      "context": "TourOverlay:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Enter your flight from %@ and arrive in good time.",
+      "old": "Вкажіть свій рейс із %@ і прибудьте вчасно.",
+      "new": "Вкажіть свій рейс з аеропорту «%@», щоб дістатися туди вчасно.",
+      "reason": "Flughafenname",
+      "context": "FlightViews:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated from your last location and the stop times.",
+      "old": "Оцінено за твоїм останнім місцезнаходженням і розкладом.",
+      "new": "Оцінка за вашою останньою геопозицією та часом проходження зупинок.",
+      "reason": "Anrede und Haltezeiten",
+      "context": "RideEstimate:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Europe, at a glance.",
+      "old": "Європа з першого погляду.",
+      "new": "Уся Європа як на долоні.",
+      "reason": "Lehnübersetzung",
+      "context": "ReleaseStory:169"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Everything at a glance.",
+      "old": "Усе з першого погляду.",
+      "new": "Усе як на долоні.",
+      "reason": "Lehnübersetzung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Faster way while you walk",
+      "old": "Швидший шлях під час ходьби",
+      "new": "Швидший маршрут, поки ви йдете до зупинки",
+      "reason": "Alternative statt Gehtempo",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Finds the stops within a radius you choose, nearest first. Pass them on to “Next departures” or use their name, distance and coordinates in your shortcut.",
+      "old": "Знаходить зупинки у вибраному радіусі, найближчу першою. Передайте їх у «Найближчі відправлення» або використайте назву, відстань і координати у своїй швидкій команді.",
+      "new": "Знаходить зупинки у вибраному радіусі й показує найближчі першими. Передайте їх дії «Найближчі відправлення» або використайте назву, відстань і координати у своїй швидкій команді.",
+      "reason": "Bezug zur Aktion",
+      "context": "PublitIntents:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Flying to (optional)",
+      "old": "Куди летите (необов'язково)",
+      "new": "Куди летите (необов’язково)",
+      "reason": "Apostroph",
+      "context": "FlightViews:113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Follow it on the lock screen and in the Dynamic Island.",
+      "old": "Стежте за ним на заблокованому екрані та в Dynamic Island.",
+      "new": "Стежте за поїздкою на екрані блокування та в Dynamic Island.",
+      "reason": "Genusbezug",
+      "context": "TripView:244"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Follow on lock screen",
+      "old": "Стежити на заблокованому екрані",
+      "new": "Стежити на екрані блокування",
+      "reason": "Sperrbildschirm",
+      "context": "TripView:83"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.",
+      "old": "Для виходу зі станції Publit запитує в OpenStreetMap (Overpass) номер виходу. Передається лише місце виходу.",
+      "new": "Коли ви виходите зі станції, Publit запитує номер виходу в OpenStreetMap (Overpass). Застосунок передає лише координати виходу.",
+      "reason": "Datenrichtung",
+      "context": "SettingsView:638"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@: %@ at %@, arrive %@.",
+      "old": "Вийдіть у %1$@: %2$@ о %3$@, прибуття %4$@.",
+      "new": "Вийдіть на зупинці «%1$@». Далі — %2$@ о %3$@, прибуття о %4$@.",
+      "reason": "Ortsname ohne Beugung",
+      "context": "Reroute:194"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get-off alert: a notification with sound before your stop, so you know when to get off.",
+      "old": "Сповіщення про вихід: сповіщення зі звуком перед твоєю зупинкою, щоб ти знав, коли виходити.",
+      "new": "Нагадування про вихід: перед вашою зупинкою ви отримаєте звукове сповіщення, щоб знати, коли виходити.",
+      "reason": "Anrede und Genus",
+      "context": "SettingsView:375"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Got off",
+      "old": "Я вийшов",
+      "new": "Я вже не в транспорті",
+      "reason": "Schaltfläche ohne Genus",
+      "context": "LiveTripView:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Guided, live",
+      "old": "Супровід наживо",
+      "new": "Супровід у реальному часі",
+      "reason": "Echtzeit",
+      "context": "GuidedTour:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hide a line you never take.",
+      "old": "Приховай лінію, якою ніколи не їздиш.",
+      "new": "Приховайте лінію, якою ніколи не їздите.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:156"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home addresses with a house number are found.",
+      "old": "Адреси з номером будинку знаходяться.",
+      "new": "Тепер можна знайти домашню адресу за номером будинку.",
+      "reason": "Hausnummer",
+      "context": "ReleaseStory:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home tonight.",
+      "old": "Сьогодні ще вдома.",
+      "new": "Додому ще сьогодні.",
+      "reason": "Richtung statt Aufenthalt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home, Work, your own shortcuts and departures near you, on the Home Screen and on the Apple Watch face.",
+      "old": "Дім, робота, ваші ярлики та відправлення поруч на початковому екрані й циферблаті Apple Watch.",
+      "new": "«Дім», «Робота», ваші ярлики та найближчі відправлення на початковому екрані й циферблаті Apple Watch.",
+      "reason": "Feldnamen",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Чесні шанси пересадки",
+      "new": "Які шанси встигнути на пересадку?",
+      "reason": "Lehnübersetzung",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Скільки тривають ваші пересадки — з розпочатих поїздок. Залишається на цьому iPhone.",
+      "new": "За даними розпочатих поїздок Publit визначає, скільки часу вам потрібно на пересадки. Дані залишаються на цьому iPhone.",
+      "reason": "Zeit und Daten",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Якщо рейс скасовано або пересадка не вдасться, поїздка наживо запропонує кращий шлях від наступних зупинок.",
+      "new": "Якщо рейс скасовано або ви не встигаєте на пересадку, під час супроводу поїздки Publit запропонує кращий маршрут із наступних зупинок.",
+      "reason": "Fahrtverlauf",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep this connection",
+      "old": "Зберегти це сполучення",
+      "new": "Залишити цей маршрут",
+      "reason": "Festhalten statt speichern",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Залишається на цій поїздці, бо ви ще їдете.",
+      "new": "Publit і далі показує цей рейс, бо ви ще не вийшли.",
+      "reason": "Fahrtanzeige",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Last shows the latest you can leave and still get there, and a late train stays in the list.",
+      "old": "«Останній» показує, коли найпізніше можна вирушити й усе одно доїхати, а запізнілий потяг лишається в списку.",
+      "new": "«Останній» показує, коли найпізніше можна вирушити, щоб дістатися місця призначення. Поїзд, що затримується, залишається в списку.",
+      "reason": "Zugbezeichnung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Запізнення, а поїздка вже перейшла далі? Залиште її на екрані, доки не вийдете.",
+      "new": "Ваш рейс затримується, а Publit уже показує наступний відрізок? Залиште поточний рейс на екрані до виходу.",
+      "reason": "Abschnittswechsel",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Потяги із запізненням: поїздка наживо лишається з тобою в потязі.",
+      "new": "Навіть якщо поїзд затримується, Publit супроводжує вас до виходу з поїзда.",
+      "reason": "Anrede und Echtzeit",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Later connections were searched too. Try another time, or show all routes.",
+      "old": "Пошукали й пізніші сполучення. Спробуйте інший час або покажіть усі маршрути.",
+      "new": "Publit перевірив і пізніші маршрути. Спробуйте інший час або перегляньте всі маршрути.",
+      "reason": "Verbindung als Route",
+      "context": "PlanView:716"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learn from my trips",
+      "old": "Навчатися з моїх поїздок",
+      "new": "Учитися на моїх поїздках",
+      "reason": "Präposition",
+      "context": "SmartRoutingViews:279"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "Навчено на %lld пересадках. Залишається на цьому iPhone.",
+      "new": "Кількість пересадок для розрахунку: %lld. Дані залишаються на цьому iPhone.",
+      "reason": "Zahlenunabhängiger Kasus",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave %@ at %@",
+      "old": "Вирушити з %@ о %@",
+      "new": "%@ — вирушити о %@",
+      "reason": "Ortsname ohne Beugung",
+      "context": "SectionPlanStopViews:264"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave at %@: %@",
+      "old": "Виходьте о %@: %@",
+      "new": "Вирушайте о %@: %@",
+      "reason": "Hinweistext",
+      "context": "CommuteMonitor:123"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave by %@",
+      "old": "Вирушайте до %@",
+      "new": "Вирушайте не пізніше ніж о %@",
+      "reason": "Abfahrtsfrist",
+      "context": "FlightViews:28"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Line colours on the map match the badges again.",
+      "old": "Кольори ліній на мапі знову збігаються зі значками.",
+      "new": "Кольори ліній на мапі знову збігаються з кольорами значків.",
+      "reason": "Farbbezug",
+      "context": "ReleaseStory:152"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live Activity: stops instead of time",
+      "old": "Активність наживо: зупинки замість часу",
+      "new": "Дії наживо: зупинки замість часу",
+      "reason": "Apple-Bezeichnung",
+      "context": "SettingsView:367"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live around you",
+      "old": "Наживо навколо вас",
+      "new": "Транспорт поруч у реальному часі",
+      "reason": "Echtzeit",
+      "context": "ReleaseStoryView:960"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from %@. Not updated since.",
+      "old": "Живі дані від %@. Відтоді не оновлювалися.",
+      "new": "Дані в реальному часі станом на %@. Відтоді вони не оновлювалися.",
+      "reason": "Echtzeit",
+      "context": "LiveMap:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live departures",
+      "old": "Відправлення наживо",
+      "new": "Відправлення в реальному часі",
+      "reason": "Echtzeit",
+      "context": "GuidedTour:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live notification: stops instead of time",
+      "old": "Сповіщення наживо: зупинки замість часу",
+      "new": "Сповіщення в реальному часі: зупинки замість часу",
+      "reason": "Echtzeit",
+      "context": "SettingsScreenK:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live on your lock screen.",
+      "old": "Наживо на екрані блокування.",
+      "new": "У реальному часі на екрані блокування.",
+      "reason": "Echtzeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Живі часи беруться з правильного напрямку.",
+      "new": "Дані в реальному часі тепер відповідають напрямку руху.",
+      "reason": "Echtzeit und Richtung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Час автобусів навколо Лісабона наживо",
+      "new": "Відправлення автобусів в околицях Лісабона в реальному часі",
+      "reason": "Echtzeit",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Час наживо оновлюється кожні 30 секунд під час поїздки.",
+      "new": "Під час поїздки дані в реальному часі оновлюються кожні 30 секунд.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Local and regional transport in Germany",
+      "old": "Міський і регіональний транспорт у Німеччині",
+      "new": "Місцевий і регіональний транспорт у Німеччині",
+      "reason": "Nahverkehr außerhalb der Stadt",
+      "context": "OwnTicket:88"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Location needed",
+      "old": "Потрібне місцезнаходження",
+      "new": "Потрібен доступ до геопозиції",
+      "reason": "Standortzugriff",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Longer wait: %lld min at %@",
+      "old": "Довше очікування: %lld хв у %@",
+      "new": "Довше очікування: %lld хв на зупинці «%@»",
+      "reason": "Ortsname ohne Beugung",
+      "context": "LongerWait:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Made for every day.",
+      "old": "Створено для кожного дня.",
+      "new": "Для щоденних поїздок.",
+      "reason": "Alltagsfahrten",
+      "context": "ReleaseStory:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+      "old": "Зроби збережене сполучення щоденним маршрутом: Publit скаже, коли виходити, і заздалегідь попередить про затримки.",
+      "new": "Налаштуйте регулярну поїздку за збереженим маршрутом. Publit підкаже, коли вирушати, і заздалегідь попередить про затримки.",
+      "reason": "Anrede und Pendelstrecke",
+      "context": "ReleaseStory:133"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Дані карти © учасники OpenStreetMap. Шляхи — прямі лінії через найближчий ліфт, ескалатор чи сходи, а не маршрут коридорами.",
+      "new": "Дані мапи © учасники OpenStreetMap. Прямі лінії ведуть через найближчий ліфт, ескалатор чи сходи. Вони не показують точного шляху коридорами.",
+      "reason": "Wegführung",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map line follows your ride",
+      "old": "Лінія на мапі йде за вашою поїздкою",
+      "new": "Лінія на мапі повторює ваш маршрут",
+      "reason": "Streckenverlauf",
+      "context": "Notes113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing something in Publit? Suggest it or vote for other ideas. The most wanted ones come first. You find the list any time in Settings.",
+      "old": "Чогось бракує в Publit? Запропонуйте або проголосуйте за інші ідеї. Найбажаніші йдуть першими. Список завжди є в Налаштуваннях.",
+      "new": "Чогось бракує в Publit? Запропонуйте свою ідею або проголосуйте за інші. Найпопулярніші ідеї відображаються першими. Список завжди доступний у розділі «Налаштування».",
+      "reason": "Fehlendes Objekt und Rubrik"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing something? Suggest it, or vote for what others want. No account needed.",
+      "old": "Чогось бракує? Запропонуйте або голосуйте за побажання інших. Без облікового запису.",
+      "new": "Чогось бракує? Запропонуйте свою ідею або проголосуйте за побажання інших. Обліковий запис не потрібен.",
+      "reason": "Fehlendes Objekt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing: %@",
+      "old": "Відсутні: %@",
+      "new": "Бракує даних: %@",
+      "reason": "Ein oder mehrere Einträge",
+      "context": "Coverage:199"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Modes, walking and changes as tiles you tap, instead of long lists.",
+      "old": "Види транспорту, пішки й пересадки — плитками, на які торкаєшся, а не довгими списками.",
+      "new": "Вибирайте види транспорту, пішохідні відрізки й пересадки дотиком до плиток, не гортаючи довгих списків.",
+      "reason": "Anrede und Kasus"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "Поруч може показувати першим найближче відправлення і знаходить лінії за назвою.",
+      "new": "На вкладці «Поруч» можна показувати найближче відправлення першим і шукати лінії за назвою.",
+      "reason": "Tab",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby is a map.",
+      "old": "Поруч — це мапа.",
+      "new": "На вкладці «Поруч» тепер є мапа.",
+      "reason": "Tab",
+      "context": "ReleaseStory:228"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "New commute",
+      "old": "Нова щоденна поїздка",
+      "new": "Нова регулярна поїздка",
+      "reason": "Pendelstrecke",
+      "context": "FavoritesView:385"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "Без GPS: Publit розміщує транспорт між зупинками за його часом, тож він може бути неточним там, де перевізник не надсилає живі дані.",
+      "new": "Без GPS Publit визначає приблизне розташування транспорту між зупинками за часом їх проходження. Якщо перевізник не передає даних у реальному часі, позиція на мапі може бути неточною.",
+      "reason": "Position und Echtzeit",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection is fully covered by your tickets. Change them in Route options to see all.",
+      "old": "Жодне сполучення повністю не покривається вашими квитками. Змініть їх у параметрах маршруту, щоб побачити всі.",
+      "new": "Немає маршрутів, на яких ваші квитки діють на всіх відрізках. Щоб побачити всі маршрути, змініть вибір квитків у розділі «Параметри маршруту».",
+      "reason": "Gültigkeit und Optionsname",
+      "context": "PlanModel:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "Немає сполучень у межах вашого ліміту пішки %lld хв. Довша піша ділянка в Параметрах маршруту може знайти більше.",
+      "new": "Немає маршрутів, де потрібно йти пішки не більш як %lld хв. Спробуйте збільшити час на ходьбу в розділі «Параметри маршруту».",
+      "reason": "Gehzeit",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No longer on the lock screen.",
+      "old": "Більше не на заблокованому екрані.",
+      "new": "Більше не відображається на екрані блокування.",
+      "reason": "Sperrbildschirm",
+      "context": "TripView:232"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No other connection arrives in time.",
+      "old": "Жодне інше сполучення не прибуває вчасно.",
+      "new": "Немає іншого маршруту, за яким ви прибудете вчасно.",
+      "reason": "Fahrgast erreicht Ziel",
+      "context": "CommuteMonitor:95"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No place found in what was shared. Share a place or a pin from a map app.",
+      "old": "У надісланому не знайдено місця. Поділіться місцем або позначкою з програми карт.",
+      "new": "У надісланих даних не знайдено місця. Поділіться місцем або міткою із застосунку з мапами.",
+      "reason": "Kartenmarkierung",
+      "context": "ShareViewController:93"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No route with line %@ found.",
+      "old": "Маршрут з лінією %@ не знайдено.",
+      "new": "Не знайдено маршруту з лінією %@.",
+      "reason": "Kasus",
+      "context": "PlanModel:562"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No second vehicle next to you on the live map.",
+      "old": "Жодного другого транспорту поруч на живій мапі.",
+      "new": "На мапі в реальному часі транспорт поруч із вами більше не відображається двічі.",
+      "reason": "Echtzeit und Doppelung",
+      "context": "ReleaseStory:255"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stray straight lines across the city when zooming out.",
+      "old": "Під час віддалення більше немає випадкових прямих ліній через місто.",
+      "new": "Коли ви зменшуєте масштаб мапи, більше не з’являються випадкові прямі лінії через усе місто.",
+      "reason": "Zoom"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No walk to the stop you start at or are standing at.",
+      "old": "Без пішого шляху до зупинки, з якої ви рушаєте чи де стоїте.",
+      "new": "Якщо ви вже на початковій зупинці, Publit не додає до маршруту пішохідний відрізок до неї.",
+      "reason": "Gehstrecke",
+      "context": "ReleaseStory:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Не знайдено шляху вчасно до цього місця. Виберіть іншу зупинку.",
+      "new": "Не знайдено маршруту, за яким ви дістанетеся сюди вчасно. Виберіть іншу зупинку.",
+      "reason": "Rechtzeitige Ankunft statt rechtzeitiger Suche",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way on from this place to your destination. Choose another stop.",
+      "old": "Немає шляху від цього місця до пункту призначення. Виберіть іншу зупинку.",
+      "new": "Звідси немає маршруту до місця призначення. Виберіть іншу зупинку.",
+      "reason": "Route",
+      "context": "ChangePointView:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not possible in time from here. Start earlier or stay shorter.",
+      "old": "Звідси вчасно не встигнути. Вирушайте раніше або залишайтеся коротше.",
+      "new": "Звідси ви не встигнете. Вирушайте раніше або скоротіть час зупинки.",
+      "reason": "Doppelung",
+      "context": "SectionPlanStopViews:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not reliable here",
+      "old": "Тут ненадійно",
+      "new": "Дані тут ненадійні",
+      "reason": "Zuverlässigkeit der Daten",
+      "context": "CoverageBanner:22"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Повідомлення від Publit, наприклад про зміну розкладу, угорі в розділі Поруч.",
+      "new": "Угорі вкладки «Поруч» з’являються повідомлення від Publit, наприклад про зміну розкладу.",
+      "reason": "Tab",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a later %@",
+      "old": "У наступному %@",
+      "new": "Пізніший рейс %@",
+      "reason": "Später statt unmittelbar danach",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "Під час розпочатої поїздки Publit перевіряє кожну пересадку за даними в реальному часі й попереджає з альтернативами, коли вона стає малоймовірною.",
+      "new": "Після початку поїздки Publit перевіряє кожну пересадку за даними в реальному часі. Якщо ви ризикуєте не встигнути на наступний рейс, Publit попередить вас і запропонує інші маршрути.",
+      "reason": "Anschluss und Echtzeit",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On an earlier %@",
+      "old": "У попередньому %@",
+      "new": "Раніший рейс %@",
+      "reason": "Früher statt unmittelbar davor",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On the walk to your stop, Publit shows another way that arrives earlier.",
+      "old": "Дорогою до зупинки Publit показує інший маршрут, який прибуває раніше.",
+      "new": "Поки ви йдете до зупинки, Publit показує інший маршрут, за яким ви прибудете раніше.",
+      "reason": "Fahrgast erreicht Ziel",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On these days Publit finds the connection that gets you there in time.",
+      "old": "У ці дні Publit знаходить сполучення, яким ви встигнете вчасно.",
+      "new": "У вибрані дні Publit знаходить маршрут, за яким ви прибудете вчасно.",
+      "reason": "Doppelung und Route",
+      "context": "CommuteViews:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One big button at the bottom, and routes in timetable order. Drag to compare.",
+      "old": "Одна велика кнопка внизу й маршрути за розкладом. Потягніть, щоб порівняти.",
+      "new": "Унизу — одна велика кнопка. Маршрути впорядковано за часом відправлення. Потягніть, щоб порівняти.",
+      "reason": "Sortierung",
+      "context": "ReleaseStory:225"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.",
+      "old": "Одна хвилина просто в застосунку: Publit показує важливі місця, а ти їх пробуєш. Можна пропустити будь-коли.",
+      "new": "За хвилину Publit покаже основні функції застосунку, і ви зможете їх випробувати. Огляд можна пропустити будь-коли.",
+      "reason": "Anrede und Onboarding",
+      "context": "OnboardingView:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "Один дотик — і додому чи на роботу, звідусіль. Задай їх зараз або будь-коли пізніше.",
+      "new": "Знайдіть маршрут додому чи на роботу одним дотиком, хоч би де ви були. Додайте адреси зараз або згодом.",
+      "reason": "Anrede und Adressen",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open Publit on your iPhone once to bring your tickets here.",
+      "old": "Один раз відкрийте Publit на iPhone, щоб отримати тут свої квитки.",
+      "new": "Один раз відкрийте Publit на iPhone, щоб перенести квитки на годинник.",
+      "reason": "Gerätebezug",
+      "context": "WatchTicketsView:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "old": "Відкрийте поїздку в маршруті й виберіть іншу зупинку чи будь-яке місце для пересадки; Publit спланує шлях звідти.",
+      "new": "Відкрийте рейс у маршруті й виберіть іншу зупинку або будь-яке місце для пересадки. Publit спланує решту поїздки звідти.",
+      "reason": "Reiseabschnitt",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at.",
+      "old": "OpenStreetMap малює карту станцій з лініями й транспортом; карти маршрутів і поїздок лишаються в Apple Картах. Зображення карти надходять з openstreetmap.org, який бачить вашу IP-адресу й область, яку ви переглядаєте.",
+      "new": "Для мапи зупинок із лініями й транспортом Publit використовує OpenStreetMap, а для мап маршрутів і поїздок — як і раніше, Карти Apple. Зображення мапи надходять із сайту openstreetmap.org, який бачить вашу IP-адресу й ділянку мапи, яку ви переглядаєте.",
+      "reason": "Kartenname und Daten",
+      "context": "SettingsView:428"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Options for this section",
+      "old": "Параметри цієї ділянки",
+      "new": "Параметри цього відрізка",
+      "reason": "Abschnitt",
+      "context": "SectionPlanSectionViews:200"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Over 10 min late",
+      "old": "Понад 10 хв запізнення",
+      "new": "Затримка понад 10 хв",
+      "reason": "Verspätung",
+      "context": "TravelStatsSections:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "PDF, image or Wallet pass",
+      "old": "PDF, зображення або картка Wallet",
+      "new": "PDF, зображення або картка з «Гаманця»",
+      "reason": "App-Name",
+      "context": "PassImportView:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Park & Ride no longer drives almost all the way.",
+      "old": "Park & Ride більше не їде авто майже всю дорогу.",
+      "new": "З Park & Ride вам більше не доведеться їхати автомобілем майже весь шлях.",
+      "reason": "Fahrer statt Parkplatz",
+      "context": "ReleaseStory:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.",
+      "old": "Обери початок, призначення й час: сьогодні ввечері, наступного тижня, через кордони. Потяги, автобуси, трамваї та пороми в одному пошуку.",
+      "new": "Виберіть місце відправлення, пункт призначення й час. Сплануйте поїздку на сьогоднішній вечір чи наступний тиждень, навіть за кордон. Поїзди, автобуси, трамваї й пороми в одному пошуку.",
+      "reason": "Anrede und Zugbezeichnung",
+      "context": "GuidedTour:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan around this ticket",
+      "old": "Спланувати навколо цього квитка",
+      "new": "Планувати за цим квитком",
+      "reason": "Ticket als Grundlage",
+      "context": "PassDetailView:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan for later",
+      "old": "Плануй наперед",
+      "new": "Плануйте заздалегідь",
+      "reason": "Anrede",
+      "context": "GuidedTour:64"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections and choose for each one how you travel and which departure you take.",
+      "old": "Плануй частинами й обирай для кожної, як їдеш і яке відправлення береш.",
+      "new": "Плануйте поїздку відрізками й для кожного вибирайте вид транспорту та конкретний рейс.",
+      "reason": "Anrede und Abschnitt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections.",
+      "old": "Плануй відрізками.",
+      "new": "Плануйте відрізками.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "Планування показує лише маршрути, що їдуть цією лінією.",
+      "new": "На вкладці «Планувати» видно лише маршрути, що включають цю лінію.",
+      "reason": "Tab",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.",
+      "old": "Publit перевіряє тип поїзда і де починається та закінчується кожна поїздка. Туристичні й гірські залізниці, доплати та окремі винятки не враховано; у разі сумніву запитайте перевізника.",
+      "new": "Publit перевіряє тип поїзда, а також початкову й кінцеву станції кожного рейсу. Туристичні й гірські залізниці, доплати та окремі винятки не враховано. Якщо сумніваєтеся, зверніться до перевізника.",
+      "reason": "Satzbau",
+      "context": "RouteOptionsView:370"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.",
+      "old": "Publit не знайшов станції цього квитка. Перевірте «Звідки» і «Куди» на квитку або сплануйте частинами самі.",
+      "new": "Publit не знайшов станцій, зазначених у квитку. Перевірте поля «Звідки» й «Куди» у квитку або сплануйте поїздку відрізками самостійно.",
+      "reason": "Kasus und Abschnitt",
+      "context": "TicketRoutePlanView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit in CarPlay, and iCloud keeps your devices in sync.",
+      "old": "Publit у CarPlay, а iCloud синхронізує твої пристрої.",
+      "new": "Publit у CarPlay, а iCloud синхронізує ваші пристрої.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:161"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "Publit відкривається з відправленнями цієї зупинки; «Готово» веде до «Поруч».",
+      "new": "Після запуску Publit показує відправлення з цієї зупинки. Натисніть «Готово», щоб перейти на вкладку «Поруч».",
+      "reason": "Tab und Schaltfläche"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit remembers this here and sends it anonymously, so the hint gets better.",
+      "old": "Publit запам’ятає це тут і анонімно надішле, щоб підказка стала кращою.",
+      "new": "Publit збереже вашу відповідь на пристрої й надішле її анонімно, щоб уточнити підказку.",
+      "reason": "Datenweitergabe",
+      "context": "ExitAdviceViews:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Потягніть список у «Поруч» далеко вниз і відпустіть: карта станцій знову відкривається, як і має.",
+      "new": "На вкладці «Поруч» протягніть список далеко вниз і відпустіть. Мапа зупинок знову відкривається, як і раніше.",
+      "reason": "Kartenname und Tab",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Потягніть список у «Поруч» далеко вниз і відпустіть: карта станцій відкриється просто з карти вгорі.",
+      "new": "На вкладці «Поруч» протягніть список далеко вниз і відпустіть. Мапа зупинок відкриється прямо з мапи вгорі.",
+      "reason": "Kartenname und Tab",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Readable on Apple Watch",
+      "old": "Розбірливо на Apple Watch",
+      "new": "Текст на Apple Watch легко читати",
+      "reason": "Lesbarkeit",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Regional KlimaTickets",
+      "old": "Регіональні KlimaTicket",
+      "new": "Регіональні проїзні KlimaTicket",
+      "reason": "Kongruenz",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Reverse journey",
+      "old": "Розвернути подорож",
+      "new": "Змінити напрямок поїздки",
+      "reason": "Reiserichtung",
+      "context": "SectionPlanView:120"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Поїздка, пересадка й наступна поїздка мають власні картки. Гортай їх, з хвилинами до твоєї зупинки й пересадки.",
+      "new": "Кожен рейс і кожна пересадка мають окрему картку. Гортайте картки, щоб дізнатися, скільки хвилин залишилося до вашої зупинки й до наступного рейсу.",
+      "reason": "Anrede und Anschluss"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options at a glance.",
+      "old": "Параметри маршруту з першого погляду.",
+      "new": "Огляд параметрів маршруту.",
+      "reason": "Lehnübersetzung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options no longer hide behind each other.",
+      "old": "Параметри маршруту більше не ховаються один за одним.",
+      "new": "Параметри маршруту більше не перекривають один одного.",
+      "reason": "Überdeckung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+      "old": "Параметри маршруту, Будь-де поблизу та Планування частинами стоять поруч трьома плитками.",
+      "new": "Три плитки розташовано поруч: «Параметри маршруту», «Будь-де поблизу» й «Планувати відрізками».",
+      "reason": "Optionsnamen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side.",
+      "old": "Параметри маршруту, Будь-де поблизу та Планувати відрізками стоять поруч.",
+      "new": "«Параметри маршруту», «Будь-де поблизу» й «Планувати відрізками» розташовано поруч.",
+      "reason": "Optionsnamen",
+      "context": "ReleaseStory:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route to %@",
+      "old": "Маршрут до %@",
+      "new": "Маршрут до місця «%@»",
+      "reason": "Ortsname ohne Beugung",
+      "context": "PublitIntents:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes are in timetable order, the next day is marked.",
+      "old": "Маршрути за розкладом, наступний день позначено.",
+      "new": "Маршрути впорядковано за часом відправлення. Рейси на наступний день позначено окремо.",
+      "reason": "Sortierung",
+      "context": "ReleaseStory:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes no longer load forever now and then.",
+      "old": "Маршрути більше не завантажуються іноді безкінечно.",
+      "new": "Завантаження маршрутів більше не зависає.",
+      "reason": "Ladevorgang",
+      "context": "ReleaseStory:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date and the weekday's colour.",
+      "old": "Маршрути на інший день показують дату й колір дня тижня.",
+      "new": "Для маршрутів на інший день видно дату й колір відповідного дня тижня.",
+      "reason": "Datumsanzeige",
+      "context": "ReleaseStory:209"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date, and every weekday has its own colour.",
+      "old": "Маршрути на інший день показують дату, а кожен день тижня має свій колір.",
+      "new": "Для маршрутів на інший день видно дату. Кожен день тижня має свій колір.",
+      "reason": "Datumsanzeige"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Маршрути використовують лише поїздки, які покривають ваші квитки, напр. без ICE з Deutschlandticket.",
+      "new": "Маршрути включають лише рейси, на яких діють ваші квитки. Наприклад, з Deutschlandticket ви не побачите поїздів ICE.",
+      "reason": "Gültigkeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes that have already left are marked.",
+      "old": "Маршрути, що вже вирушили, позначено.",
+      "new": "Рейси, що вже відправилися, позначено окремо.",
+      "reason": "Fahrzeug statt Route fährt ab",
+      "context": "ReleaseStory:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a connection or a line in one direction, and see right away when the next one leaves.",
+      "old": "Збережіть маршрут або лінію в одному напрямку й одразу бачте, коли наступне відправлення.",
+      "new": "Збережіть маршрут або лінію в одному напрямку, щоб одразу бачити час наступного відправлення.",
+      "reason": "Unnatürlicher Imperativ",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a stop with the star on its departures first.",
+      "old": "Спершу збережіть зупинку зірочкою у її відправленнях.",
+      "new": "Спершу збережіть зупинку, натиснувши зірочку на табло відправлень.",
+      "reason": "Position des Sterns",
+      "context": "SettingsView:331"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save as commute",
+      "old": "Зберегти як щоденну поїздку",
+      "new": "Зберегти як регулярну поїздку",
+      "reason": "Pendelstrecke",
+      "context": "ItineraryDetailView:329"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Зберігайте зупинки з табло відправлень, лінії з поїздки, маршрути з Планування або додавайте місця через +.",
+      "new": "Зберігайте зупинки з табло відправлень, лінії з поїздки, а маршрути з вкладки «Планувати». Додавайте місця кнопкою +.",
+      "reason": "Tab",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved in Tickets",
+      "old": "Збережено в Квитках",
+      "new": "Збережено в розділі «Квитки»",
+      "reason": "Tab",
+      "context": "RouteOptionsView:351"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit.",
+      "old": "Збережені місця, лінії та сполучення, ваші налаштування й квитки на кожному iPhone та iPad з вашим обліковим записом Apple. Усе йде через ваш власний iCloud, а не через Publit.",
+      "new": "Збережені місця, лінії та маршрути, ваші налаштування й квитки доступні на кожному iPhone та iPad із вашим обліковим записом Apple. Дані синхронізуються через ваш iCloud без участі Publit.",
+      "reason": "Route und Synchronisierung",
+      "context": "SettingsView:604"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved trips show their line with all stops.",
+      "old": "Збережені поїздки показують свою лінію з усіма зупинками.",
+      "new": "У збережених поїздках видно лінію з усіма зупинками.",
+      "reason": "Satzbezug"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved walks keep their path instead of a straight line.",
+      "old": "Збережені пішохідні шляхи зберігають маршрут замість прямої.",
+      "new": "Збережені пішохідні відрізки відображаються за фактичним маршрутом замість прямої лінії.",
+      "reason": "Gehstrecke",
+      "context": "ReleaseStory:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search flights",
+      "old": "Шукати рейси",
+      "new": "Шукати авіарейси",
+      "reason": "Flüge",
+      "context": "FlightViews:42"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search where your thumb is.",
+      "old": "Пошук там, де ваш великий палець.",
+      "new": "До пошуку легко дотягнутися великим пальцем.",
+      "reason": "Daumenreichweite",
+      "context": "ReleaseStory:224"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "Ділянка %lld: збережене сполучення вже не встигнути.",
+      "new": "Відрізок %lld: ви вже не встигнете на рейс за маршрутом, який вирішили залишити.",
+      "reason": "Festgehaltene Route",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Set up a commute",
+      "old": "Налаштувати щоденний маршрут",
+      "new": "Налаштувати регулярну поїздку",
+      "reason": "Pendelstrecke",
+      "context": "FavoritesView:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Setting Work no longer removes Home.",
+      "old": "Задання Роботи більше не видаляє Дім.",
+      "new": "Коли ви задаєте адресу «Робота», адреса «Дім» більше не видаляється.",
+      "reason": "Feldnamen",
+      "context": "ReleaseStory:246"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show me around",
+      "old": "Покажи застосунок",
+      "new": "Показати можливості застосунку",
+      "reason": "App-Rundgang",
+      "context": "OnboardingView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shows the best ways from where you are to one of your saved places, leaving now.",
+      "old": "Показує найкращі шляхи звідси до одного з ваших збережених місць, з відправленням зараз.",
+      "new": "Показує найкращі маршрути звідси до одного з ваших збережених місць, якщо вирушити зараз.",
+      "reason": "Abfahrt jetzt",
+      "context": "PublitIntents:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Плавніша карта станцій",
+      "new": "Мапа зупинок працює плавніше",
+      "reason": "Kartenname",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
+      "old": "Почни маршрут, і Publit супроводжує тебе: затримки, колії, пересадки й де виходити, також на заблокованому екрані та в Apple Watch.",
+      "new": "Почніть поїздку, і Publit підкаже, де виходити, а також повідомить про затримки, номери колій і пересадки. Усе це видно й на екрані блокування та на Apple Watch.",
+      "reason": "Anrede und Gleis",
+      "context": "GuidedTour:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station map opens again",
+      "old": "Карта станцій знову відкривається",
+      "new": "Мапа зупинок знову відкривається",
+      "reason": "Kartenname",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plans come from OpenStreetMap. Turn on “Exit numbers from OpenStreetMap” in Settings to load them.",
+      "old": "Плани станцій беруться з OpenStreetMap. Увімкніть «Номери виходів з OpenStreetMap» у Налаштуваннях, щоб їх завантажити.",
+      "new": "Плани станцій надходять з OpenStreetMap. Щоб завантажити їх, у розділі «Налаштування» увімкніть «Номери виходів з OpenStreetMap».",
+      "reason": "Optionsname",
+      "context": "StationPlanView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations, lines and vehicles moving live, from your street to trains across borders.",
+      "old": "Станції, лінії та транспорт у русі наживо, від твоєї вулиці до потягів через кордони.",
+      "new": "Зупинки, лінії та рух транспорту в реальному часі — від вашої вулиці до міжнародних поїздів.",
+      "reason": "Anrede, Zug und Echtzeit",
+      "context": "GuidedTour:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Зупинки з Transitous. Адреси й місця з OpenStreetMap і Карт Apple, тож знаходяться й номери будинків. Введений текст і місцевість навколо вас надсилаються Apple, як і для мапи.",
+      "new": "Дані про зупинки надходять із Transitous, а про адреси й місця — з OpenStreetMap і Карт Apple. Тож можна знайти й номери будинків. Як і під час роботи з мапою, Apple отримує введений текст і дані про місцевість навколо вас.",
+      "reason": "Datenweitergabe",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+      "old": "Проміжні зупинки, твоя поїздка на екрані блокування, твої квитки прямо в застосунку. Майже все почалося з твого побажання. Дякуємо.",
+      "new": "Проміжні зупинки, ваша поїздка на екрані блокування й квитки в самому застосунку. Майже все це з’явилося завдяки вашим побажанням. Дякуємо.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops nearby in Shortcuts and Siri, with a radius you choose.",
+      "old": "Зупинки поблизу в Швидких командах і Siri, у вибраному радіусі.",
+      "new": "Шукайте зупинки у вибраному радіусі в «Швидких командах» і за допомогою Siri.",
+      "reason": "App-Name",
+      "context": "ReleaseStory:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops on the way with their times.",
+      "old": "Зупинки дорогою з їхнім часом.",
+      "new": "Зупинки на маршруті з часом прибуття.",
+      "reason": "Haltezeiten"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Проведи поїздку, щоб побачити наступну або інший шлях.",
+      "new": "Проведіть пальцем по рейсу, щоб побачити наступний рейс або інший маршрут.",
+      "reason": "Anrede und Geste",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe actions are readable in dark mode.",
+      "old": "Дії гортанням читаються в темному режимі.",
+      "new": "У темному режимі добре видно назви дій, що з’являються після змахування.",
+      "reason": "Wischgeste",
+      "context": "ReleaseStory:256"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take exit %1$@ towards %2$@",
+      "old": "Виходьте через вихід %1$@ у бік %2$@",
+      "new": "Скористайтеся виходом %1$@ (напрямок — %2$@)",
+      "reason": "Doppelung und Kasus",
+      "context": "WalkGuide:30"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take exit %@",
+      "old": "Виходьте через вихід %@",
+      "new": "Скористайтеся виходом %@",
+      "reason": "Doppelung",
+      "context": "WalkGuide:31"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take the next one",
+      "old": "Сісти на наступний",
+      "new": "Поїхати наступним рейсом",
+      "reason": "Fehlender Bezug",
+      "context": "ItineraryDetailView:1160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take the tour",
+      "old": "Пройти тур",
+      "new": "Почати огляд застосунку",
+      "reason": "App-Rundgang",
+      "context": "SettingsView:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap + to add one.",
+      "old": "Торкнися +, щоб додати.",
+      "new": "Торкніться +, щоб додати квиток.",
+      "reason": "Anrede und Objekt",
+      "context": "GuidedTour:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap To and enter a destination.",
+      "old": "Торкнися «Куди» і введи пункт призначення.",
+      "new": "Торкніться поля «Куди» й введіть пункт призначення.",
+      "reason": "Anrede",
+      "context": "GuidedTour:66"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a pass: Publit hides the rides it doesn't cover.",
+      "old": "Торкніться проїзного: Publit сховає поїздки, які він не покриває.",
+      "new": "Торкніться проїзного, і Publit приховає рейси, на яких він не діє.",
+      "reason": "Gültigkeit",
+      "context": "ReleaseStory:233"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a row to set it.",
+      "old": "Торкнися рядка, щоб задати.",
+      "new": "Торкніться рядка, щоб указати адресу.",
+      "reason": "Anrede und Bezugswort",
+      "context": "GuidedTour:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a station to open it.",
+      "old": "Торкнися станції, щоб відкрити її.",
+      "new": "Торкніться зупинки, щоб відкрити її.",
+      "reason": "Anrede",
+      "context": "GuidedTour:58"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the field to try it.",
+      "old": "Торкнися поля, щоб спробувати.",
+      "new": "Торкніться поля, щоб спробувати.",
+      "reason": "Anrede",
+      "context": "GuidedTour:54"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the map key to open it.",
+      "old": "Торкнися кнопки мапи, щоб відкрити її.",
+      "new": "Торкніться кнопки мапи, щоб відкрити її.",
+      "reason": "Anrede",
+      "context": "GuidedTour:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
+      "old": "Торкнися трамвая біля «Куди зараз?», вибери транспорт, у якому сидиш, і плануй звідти.",
+      "new": "Торкніться значка трамвая біля поля «Куди зараз?», виберіть транспорт, яким їдете, і плануйте подальшу поїздку.",
+      "reason": "Anrede und Symbol",
+      "context": "ReleaseStory:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "Вигляд міста спокійно показує всі автобуси на тлі. Місця без даних про розклади кажуть, чого бракує.",
+      "new": "На мапі міста всі автобуси видно на задньому плані. Якщо для певної місцевості немає розкладів, Publit підкаже, яких даних бракує.",
+      "reason": "Orte sprechen nicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "Поїздка наживо показує вашу платформу, а рядок — наскільки свіжий час.",
+      "new": "Під час супроводу поїздки в реальному часі видно номер колії та час останнього оновлення даних.",
+      "reason": "Echtzeit und Gleis",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.",
+      "old": "Карта з OpenStreetMap (Налаштування → Карта). Стилі, 3D, місця й трафік — лише для Apple Карт.",
+      "new": "Мапа з OpenStreetMap (Налаштування → Мапа). Стилі мапи, 3D, місця й дані про дорожній рух доступні лише в Картах Apple.",
+      "reason": "Optionsname und Verkehr",
+      "context": "StationMapView:940"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "Карта заповнює екран, а відправлення — на панелі, яку витягуєте вгору, з пошуком завжди зверху. Вимкнено: лише список.",
+      "new": "Мапа займає весь екран. Потягніть панель угору, щоб побачити відправлення. Поле «Куди зараз?» завжди вгорі. Якщо вимкнути цю функцію, залишиться лише список.",
+      "reason": "Feldname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map sits on top of stops, rides and lines, and opens full screen.",
+      "old": "Мапа стоїть угорі в зупинках, поїздках і лініях та відкривається на весь екран.",
+      "new": "Мапа відображається вгорі на екранах зупинок, поїздок і ліній та відкривається на весь екран.",
+      "reason": "Kartenposition"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The next departure at the stop nearest to you or at a saved stop.",
+      "old": "Найближче відправлення з найближчої або збереженої зупинки.",
+      "new": "Наступне відправлення з найближчої або збереженої зупинки.",
+      "reason": "Doppelung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The next departures at the stop nearest to you.",
+      "old": "Найближчі відправлення з найближчої зупинки.",
+      "new": "Наступні відправлення з найближчої зупинки.",
+      "reason": "Doppelung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+      "old": "Залізнична мережа на одній мапі, ваша поїздка з першого погляду й дати, які не сплутати. Багато чого прийшло з ваших відгуків. Дякуємо.",
+      "new": "Залізнична мережа на одній мапі, огляд поїздки й дати, які легко розрізнити. Багато новинок з’явилося завдяки вашим відгукам. Дякуємо.",
+      "reason": "Lehnübersetzung",
+      "context": "ReleaseStory:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "Ця поїздка не зупиняється там вчасно, тому показано інший шлях.",
+      "new": "Цим рейсом ви не дістанетеся туди вчасно, тому показано інший маршрут.",
+      "reason": "Fahrgast erreicht Ziel",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens again when you let go.",
+      "old": "Мапа станції знову відкривається, коли відпускаєш.",
+      "new": "Відпустіть список, і мапа зупинок знову відкриється.",
+      "reason": "Anrede und Kartenname"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens reliably again.",
+      "old": "Мапа станцій знову надійно відкривається.",
+      "new": "Мапа зупинок знову відкривається без збоїв.",
+      "reason": "Kartenname",
+      "context": "ReleaseStory:201"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The stations around you with their next departures, always up to date. Tap a station for its full board.",
+      "old": "Станції навколо тебе з найближчими відправленнями, завжди актуально. Торкнися станції, щоб побачити повне табло.",
+      "new": "Зупинки поруч із вами й актуальні дані про найближчі відправлення. Торкніться зупинки, щоб побачити повне табло відправлень.",
+      "reason": "Anrede",
+      "context": "GuidedTour:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "Шлях до цієї поїздки залишається як є. Від нової зупинки Publit шукає, як їхати далі.",
+      "new": "Маршрут до місця посадки на цей рейс не зміниться. Від нової зупинки Publit спланує решту поїздки.",
+      "reason": "Umstieg",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "There is no timetable for this date. Choose a date closer to today.",
+      "old": "Для цієї дати немає розкладу. Обери дату ближче до сьогодні.",
+      "new": "На цю дату немає розкладу. Виберіть дату, ближчу до сьогоднішнього дня.",
+      "reason": "Anrede und Kasus",
+      "context": "TransitousClient:516"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "These routes include a long walk: up to %lld min to or from the stop.",
+      "old": "Ці маршрути містять довгу пішу ділянку: до %lld хв до зупинки або від неї.",
+      "new": "На цих маршрутах доведеться довго йти пішки. Дорога до зупинки або від неї займе до %lld хв.",
+      "reason": "Gehstrecke",
+      "context": "Reach:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This connection can no longer be reached.",
+      "old": "Це сполучення вже не встигнути.",
+      "new": "На цей рейс ви вже не встигнете.",
+      "reason": "Kasus und Bedeutung",
+      "context": "SectionPlanSectionViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This e-mail address does not look right. Leave the field empty or check it, please.",
+      "old": "Ця адреса пошти виглядає неправильно. Залиш поле порожнім або перевір її.",
+      "new": "Схоже, в адресі електронної пошти є помилка. Залиште поле порожнім або перевірте адресу.",
+      "reason": "Anrede",
+      "context": "WishesView:179"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This file is not a Wallet pass Publit can read.",
+      "old": "Цей файл не є карткою Wallet, яку Publit може прочитати.",
+      "new": "Publit не може прочитати цей файл як картку «Гаманця».",
+      "reason": "App-Name",
+      "context": "WalletPassImport:12"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This wish already exists – just vote for it.",
+      "old": "Таке побажання вже є – просто проголосуйте за нього.",
+      "new": "Таке побажання вже є — просто проголосуйте за нього.",
+      "reason": "Gedankenstrich",
+      "context": "WishesView:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Too late at %@",
+      "old": "Запізнення: %@",
+      "new": "%@ — ви прибудете запізно",
+      "reason": "Ort statt Dauer der Verspätung",
+      "context": "SectionPlanView:324"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tour",
+      "old": "Тур",
+      "new": "Огляд застосунку",
+      "reason": "App-Rundgang",
+      "context": "OnboardingView:126"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Train to %@",
+      "old": "Потяг до %@",
+      "new": "Поїзд до «%@»",
+      "reason": "Zugbezeichnung",
+      "context": "FlightViews:47"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+      "old": "Потяги й лінії виглядають як на станції: S-Bahn синій, Railjet червоні, а мапа збігається зі значком.",
+      "new": "Поїзди й лінії мають ті самі кольори, що й на станції. S-Bahn позначено синім, а Railjet — червоним. Кольори на мапі збігаються з кольорами значків.",
+      "reason": "Zugbezeichnung und Kongruenz"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips over time",
+      "old": "Поїздки з часом",
+      "new": "Як змінювалася кількість поїздок",
+      "reason": "Statistik statt Zeitreisen",
+      "context": "TravelStatsSections:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "Поїздки, які ви часто робите, з’являться у Збережених як регулярна поїздка для налаштування. Залишається на вашому пристрої.",
+      "new": "Часті поїздки з’являються на вкладці «Збережене». Там їх можна налаштувати як регулярні. Дані залишаються на вашому пристрої.",
+      "reason": "Tab und Daten",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+      "old": "Поїздки, кілометри, час, який забрали затримки, і твій підсумок року — лише на твоєму телефоні.",
+      "new": "Поїздки, кілометри, час, втрачений через затримки, і ваші підсумки року — лише на вашому телефоні.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "old": "Поїздки, лінії та станції показують вас із напрямком, зупинки з назвами й кнопку геопозиції.",
+      "new": "На мапах поїздок, ліній і зупинок видно ваше розташування й напрямок погляду, назви зупинок і кнопку геопозиції.",
+      "reason": "Blickrichtung",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Turn on Learn from my trips and Publit learns how long your changes take, on your iPhone only.",
+      "old": "Увімкніть «Навчатися з моїх поїздок», і Publit дізнається, скільки тривають ваші пересадки, лише на вашому iPhone.",
+      "new": "Увімкніть «Учитися на моїх поїздках», і Publit визначить, скільки часу вам потрібно на пересадки. Дані обробляються лише на вашому iPhone.",
+      "reason": "Optionsname",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+      "old": "Введи адресу, зупинку чи місце. Publit знайде шлях звідти, де ти є, з відправленням зараз.",
+      "new": "Введіть адресу, зупинку чи місце. Publit знайде маршрут із вашого поточного місця, якщо вирушити зараз.",
+      "reason": "Anrede",
+      "context": "GuidedTour:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "До двох годин наперед Publit шукає сполучення: «Виходьте о …» за десять хвилин до виходу і сповіщення, якщо воно запізнюється чи скасоване. Залишається на вашому пристрої.",
+      "new": "Publit починає шукати маршрут заздалегідь, щонайбільше за дві години. За десять хвилин до виходу ви отримаєте нагадування «Вирушайте о …». Якщо рейс затримується чи його скасовано, ви отримаєте сповіщення. Дані залишаються на вашому пристрої.",
+      "reason": "Hinweistext und Daten",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Use exit %@",
+      "old": "Вихід %@",
+      "new": "Скористайтеся виходом %@",
+      "reason": "Handlungsanweisung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "VOR, Відень і квитки кожної землі використовують лише поїздки у своєму регіоні.",
+      "new": "Для квитків VOR, Відня та окремих федеральних земель показано лише рейси в межах відповідного регіону.",
+      "reason": "Gültigkeit",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wallet passes and your own ticket",
+      "old": "Картки Wallet і ваш власний квиток",
+      "new": "Картки «Гаманця» та ваш власний квиток",
+      "reason": "App-Name",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Попередження, перш ніж пересадка зірветься",
+      "new": "Попередження про ризик не встигнути на пересадку",
+      "reason": "Umstiegswarnung",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Way back",
+      "old": "Назад",
+      "new": "Зворотна поїздка",
+      "reason": "Rückfahrt statt Zurück-Taste",
+      "context": "CommuteViews:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "Коли поїздку скасовано, пересадка навряд чи вдасться або поїздка запізнюється, Publit шукає кращий шлях від наступних зупинок і каже, коли ви прибудете.",
+      "new": "Якщо рейс скасовано, вам бракує часу на пересадку або ви їдете із затримкою, Publit шукає кращий маршрут із наступних зупинок і повідомляє час прибуття.",
+      "reason": "Anschluss und Verzögerung",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wherever there's open timetable data, Publit works like at home. Where data is missing, it says so.",
+      "old": "Скрізь, де є відкриті розклади, Publit працює як удома. Де даних бракує, він про це скаже.",
+      "new": "Скрізь, де є відкриті дані про розклад руху, Publit працює як удома. Якщо даних бракує, застосунок повідомить про це.",
+      "reason": "Offene Fahrplandaten",
+      "context": "ReleaseStory:241"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Widgets and complications",
+      "old": "Віджети та ускладнення",
+      "new": "Віджети й дані на циферблаті",
+      "reason": "Uhranzeige statt Komplikationen",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With “Arrive by”, Plan no longer lists a route that runs from your destination back to your start.",
+      "old": "З опцією «Прибути до» Планування більше не показує маршрут, який веде від пункту призначення назад до початку.",
+      "new": "Якщо вибрати «Прибути до», на вкладці «Планувати» більше не з’являється маршрут у зворотному напрямку — від місця призначення до початкової точки.",
+      "reason": "Tab",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Видно, коли час наживо застарів.",
+      "new": "Ви бачите, коли дані в реальному часі втрачають актуальність.",
+      "reason": "Echtzeit",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can take this tour again any time in Settings.",
+      "old": "Ти можеш пройти цей тур знову будь-коли в Налаштуваннях.",
+      "new": "Ви можете будь-коли повторити огляд застосунку в розділі «Налаштування».",
+      "reason": "Anrede und App-Rundgang",
+      "context": "GuidedTour:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "Ви їздили так %lld днів, зазвичай прибуваючи до %@. Publit може підказати, коли виходити і коли є запізнення.",
+      "new": "Кількість днів, коли ви їздили цим маршрутом: %lld. Зазвичай ви прибували до %@. Publit може підказати, коли вирушати, і попередити про затримки.",
+      "reason": "Zahlenunabhängiger Kasus",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ in review",
+      "old": "Ваш %@ рік у підсумках",
+      "new": "Ваші підсумки за %@ рік",
+      "reason": "Jahresrückblick",
+      "context": "TravelStatsSections:27"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ is saved in Tickets.",
+      "old": "Ваш %@ збережено в Квитках.",
+      "new": "%@ збережено в розділі «Квитки».",
+      "reason": "Tab und Genus",
+      "context": "RouteOptionsView:113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your Deutschlandticket is saved in Tickets.",
+      "old": "Ваш Deutschlandticket збережено в Квитках.",
+      "new": "Ваш Deutschlandticket збережено в розділі «Квитки».",
+      "reason": "Tab"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ is unlikely",
+      "old": "Пересадка в %@ навряд чи вдасться",
+      "new": "На зупинці «%@» ви навряд чи встигнете пересісти",
+      "reason": "Ortsname ohne Beugung",
+      "context": "Reroute:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ may not work.",
+      "old": "Пересадка в %@ може не вдатися.",
+      "new": "На зупинці «%@» ви можете не встигнути пересісти.",
+      "reason": "Ortsname ohne Beugung",
+      "context": "LiveTripView:759"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute",
+      "old": "Твоя щоденна поїздка",
+      "new": "Ваша регулярна поїздка",
+      "reason": "Anrede und Pendelstrecke",
+      "context": "CommuteViews:299"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute, watched.",
+      "old": "Твій щоденний маршрут під наглядом.",
+      "new": "Ваші регулярні поїздки під контролем.",
+      "reason": "Anrede und Pendelstrecke",
+      "context": "ReleaseStory:132"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled",
+      "old": "Ваша пересадка в %@ скасована",
+      "new": "Наступний рейс із зупинки «%@» скасовано",
+      "reason": "Anschluss statt Umstieg",
+      "context": "Reroute:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled – tap for other routes",
+      "old": "Ваш пересадковий рейс у %@ скасовано – торкніться для інших маршрутів",
+      "new": "Наступний рейс із зупинки «%@» скасовано. Торкніться, щоб побачити інші маршрути.",
+      "reason": "Anschluss und Handlung",
+      "context": "ChangeWatch:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "Пересадка в %@ навряд чи вдасться – %lld альтернатив",
+      "new": "«%@» — ви можете не встигнути на наступний рейс. Інших варіантів: %lld",
+      "reason": "Anschluss und Zahlenform",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "Пересадка в %@ навряд чи вдасться – торкніться для інших маршрутів",
+      "new": "«%@» — ви можете не встигнути на наступний рейс. Торкніться, щоб побачити інші маршрути.",
+      "reason": "Anschluss und Handlung",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail (optional)",
+      "old": "Твоя ел. пошта (необов’язково)",
+      "new": "Ваша електронна адреса (необов’язково)",
+      "reason": "Anrede",
+      "context": "WishesView:29"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.",
+      "old": "Твоя пошта не публічна: її бачить лише Elija, щоб перепитати, що ти маєш на увазі. Видаляється щонайпізніше через 12 місяців.",
+      "new": "Ваша електронна адреса не оприлюднюється. Її бачить лише Elija, щоб за потреби уточнити деталі. Адресу буде видалено щонайпізніше через 12 місяців.",
+      "reason": "Anrede und Datenschutz",
+      "context": "WishesView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your own statistics.",
+      "old": "Твоя власна статистика.",
+      "new": "Ваша власна статистика.",
+      "reason": "Anrede",
+      "context": "ReleaseStory:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your own town comes first in the place search.",
+      "old": "Твоє місто йде першим у пошуку місць.",
+      "new": "У результатах пошуку місць першим з’являється ваше місто.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+      "old": "Твоя поїздка лишається на екрані блокування та на Apple Watch, а сповіщення приходить за одну зупинку до твоєї.",
+      "new": "Ваша поїздка залишається на екрані блокування й на Apple Watch. Ви отримаєте сповіщення за одну зупинку до виходу.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your section plans",
+      "old": "Ваші плани за ділянками",
+      "new": "Ваші плани поїздок за відрізками",
+      "reason": "Abschnitt",
+      "context": "SectionPlanView:239"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics and your year in review, computed on your device.",
+      "old": "Твоя статистика й підсумки року, пораховані на твоєму пристрої.",
+      "new": "Ваша статистика й підсумки року обчислюються на вашому пристрої.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics fill up as you save or start trips. Every trip that is over counts.",
+      "old": "Статистика наповнюється, коли ви зберігаєте або починаєте поїздки. Враховується кожна завершена поїздка.",
+      "new": "Статистика оновлюється, коли ви зберігаєте або починаєте поїздки. Враховується кожна завершена поїздка.",
+      "reason": "Statistik",
+      "context": "TravelStatsSections:43"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets go to your paired Apple Watch only, so you can show the code on your wrist. Turn this off to keep them on the iPhone.",
+      "old": "Ваші квитки надсилаються лише на спарений Apple Watch, щоб код можна було показати із зап’ястя. Вимкніть це, щоб вони залишалися на iPhone.",
+      "new": "Квитки надсилаються лише на Apple Watch, з яким створено пару, щоб ви могли показати код на годиннику. Вимкніть цю функцію, щоб квитки залишалися лише на iPhone.",
+      "reason": "Gerätekopplung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "Твої квитки, вбудовані.",
+      "new": "Ваші квитки в самому застосунку.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip at a glance.",
+      "old": "Ваша поїздка з першого погляду.",
+      "new": "Огляд вашої поїздки.",
+      "reason": "Lehnübersetzung",
+      "context": "ReleaseStory:179"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+      "old": "Твоя поїздка в картках, кожен автобус на мапі й лінії у власних кольорах. Більшість — з твоїх відгуків. Дякуємо.",
+      "new": "Ваша поїздка в картках, кожен автобус на мапі й лінії у власних кольорах. Більшість новинок з’явилася завдяки вашим відгукам. Дякуємо.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Твоя поїздка в плитках, кожен автобус на мапі, лінії у власних кольорах і твоя власна статистика. Більшість прийшла з ваших відгуків. Дякуємо.",
+      "new": "Ваша поїздка в картках, кожен автобус на мапі, лінії у власних кольорах і ваша власна статистика. Більшість новинок з’явилася завдяки вашим відгукам. Дякуємо.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles.",
+      "old": "Твоя поїздка в картках.",
+      "new": "Ваша поїздка в картках.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip now follows the %1$@ that left at %2$@. Arrival: %3$@.",
+      "old": "Твоя поїздка тепер стежить за %1$@, що вирушив о %2$@. Прибуття: %3$@.",
+      "new": "Тепер Publit стежить за рейсом %1$@, що вирушив о %2$@. Прибуття о %3$@.",
+      "reason": "Verfolgter Zug und Anrede",
+      "context": "RunSwitch:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip on the Apple Watch now has light text on a dark card.",
+      "old": "Ваша поїздка на Apple Watch тепер має світлий текст на темній картці.",
+      "new": "На Apple Watch дані про поїздку тепер відображаються світлим текстом на темній картці.",
+      "reason": "Uhranzeige",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip runs %lld min late",
+      "old": "Ваша поїздка запізнюється на %lld хв",
+      "new": "Ваш рейс затримується на %lld хв",
+      "reason": "Verspätung betrifft den aktuellen Reisestand",
+      "context": "Reroute:182"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your update, explained",
+      "old": "Ваше оновлення, пояснене",
+      "new": "Що змінилося в оновленні",
+      "reason": "Lehnübersetzung",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Віддаліть мапу, щоб бачити залізничну мережу й поїзди далекого сполучення наживо через кордони. Налаштування → Мапа приховує лінії чи транспорт.",
+      "new": "Зменште масштаб мапи, щоб побачити залізничну мережу й рух поїздів далекого сполучення в різних країнах у реальному часі. Приховати лінії або транспорт можна в меню «Налаштування» → «Мапа».",
+      "reason": "Echtzeit und Handlung",
+      "context": "ReleaseStory:175"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "“I'm already on board” finds your vehicle, also when it runs late.",
+      "old": "«Я вже в транспорті» знаходить твій транспорт, навіть коли він запізнюється.",
+      "new": "Функція «Я вже в транспорті» знаходить ваш рейс, навіть якщо він затримується.",
+      "reason": "Anrede"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Route to ${place} in ${applicationName}",
+      "old": "Маршрут до ${place} у ${applicationName}",
+      "new": "Маршрут до місця ${place} у застосунку ${applicationName}",
+      "reason": "Orts- und App-Name"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Take me to ${place} with ${applicationName}",
+      "old": "Відвези мене до ${place} з ${applicationName}",
+      "new": "Проклади маршрут до місця ${place} у застосунку ${applicationName}",
+      "reason": "Siri-Absicht und Kasus"
+    }
+  ]
+}

@@ -1,0 +1,2012 @@
+{
+  "language": "hu",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 615,
+  "changed": 252,
+  "highlights": [
+    23,
+    28,
+    34,
+    47,
+    95,
+    106,
+    114,
+    130,
+    137,
+    237
+  ],
+  "nativeReview": [
+    "Érthető a „Napi útvonal” akkor is, ha az utas csak a hét bizonyos napjain jár arra?",
+    "Az órán egyértelmű, hogy az „Elindulásig” az otthonról való elindulásra, az „Indulásig” pedig a járat indulására utal?",
+    "A VoiceOver felolvasásából kiderül, hogy a „Mozgólépcső: 0. szint → 1. szint” a 0. szintről az 1. szintre vezet?"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://www.mavcsoport.hu/mav-szemelyszallitas/gyik/utazastervezes-menetrendek-forgalmi-valtozasok",
+    "https://www.mavcsoport.hu/mav-szemelyszallitas/belfoldi-utazas/mar-zsebben-elfer-allomasi-utastajekoztatas-mikorindulhu",
+    "https://www.mavcsoport.hu/mav-szemelyszallitas/szolgaltatasok/csaladi-utazas/belfold/utazastervezes",
+    "https://bkk.hu/menetrend-utazastervezes/",
+    "https://bkk.hu/jegyek-es-berletek/budapestgo/"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer lists routes the wrong way round.",
+      "old": "Az „Érkezés” már nem mutat fordított irányú útvonalakat.",
+      "new": "Az „Érkezés legkésőbb” beállítással már nem jelennek meg fordított irányú útvonalak.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer swaps where you board and get off.",
+      "old": "Az „Érkezés eddig” már nem cseréli fel a fel- és leszállást.",
+      "new": "Az „Érkezés legkésőbb” beállítás már nem cseréli fel a fel- és a leszállás helyét.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ from %@, arrive %@.",
+      "old": "%@ %@-kor innen: %@, érkezés %@.",
+      "new": "%@ indulása: %@, innen: %@. Érkezés: %@.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "CommuteMonitor:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ is cancelled",
+      "old": "A(z) %@ %@-kor elmarad",
+      "new": "%@ (%@) kimarad",
+      "reason": "Ausfall ohne variablen Artikel",
+      "context": "CommuteMonitor:94"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is %lld min late",
+      "old": "A(z) %@ %lld percet késik",
+      "new": "%@ késése: %lld perc",
+      "reason": "Übliche Verspätungsangabe im Fahrgastverkehr",
+      "context": "CommuteMonitor:91"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of the way around the Earth",
+      "old": "%@ a Föld körüli útból",
+      "new": "A Föld kerületének %@-a",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "YearReviewView:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of your kilometres",
+      "old": "%@ a kilométereidből",
+      "new": "A megtett kilométerekből %@",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "YearReviewView:243"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ on time",
+      "old": "%@ pontos",
+      "new": "%@ pontosan érkezett",
+      "reason": "Pünktlichkeitsanteil",
+      "context": "TravelStatsSections:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ times around the Earth",
+      "old": "%@ Föld körüli kör",
+      "new": "Ennyiszer kerülted volna meg a Földet: %@",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "YearReviewView:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld rides",
+      "old": "%lld út",
+      "new": "%lld járat",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld trips",
+      "old": "%lld út",
+      "new": "%lld utazás",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1 ride",
+      "old": "1 út",
+      "new": "1 járat",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1 trip",
+      "old": "1 út",
+      "new": "1 utazás",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A better way, in time.",
+      "old": "Jobb út, időben.",
+      "new": "Időben találsz jobb útvonalat.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ReleaseStory:136"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A busy server no longer empties the route list.",
+      "old": "A túlterhelt szerver már nem üríti ki a listát.",
+      "new": "Túlterhelt szerver esetén sem tűnnek el az útvonalak a listáról.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ReleaseStory:250"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A damaged timetable or pass file no longer closes the app.",
+      "old": "Egy sérült menetrend- vagy bérletfájl már nem zárja be az appot.",
+      "new": "Az app már nem áll le sérült menetrend- vagy jegyfájl miatt.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "Leszállási emlékeztető bármely járaton, az indulásokból.",
+      "new": "Az indulási listából bármelyik járathoz beállíthatsz leszállási értesítést.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A guided tour through the app: Settings → Community.",
+      "old": "Bemutató az appon keresztül: Beállítások → Közösség.",
+      "new": "Az app bemutatója a Beállítások → Közösség menüpontban.",
+      "reason": "Rundgang durch die App präzisiert",
+      "context": "ReleaseStory:208"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A lighter Plan form.",
+      "old": "Könnyebb tervezés.",
+      "new": "Egyszerűbb űrlap a Tervezés lapon.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "Az út vonala a térképen a valódi síneket követi.",
+      "new": "A térképen a vonat útvonala a tényleges vágányokat követi.",
+      "reason": "Gleisbezug der eingezeichneten Fahrt präzisiert"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A saved trip without rides no longer closes the app.",
+      "old": "Egy mentett, utazások nélküli út már nem zárja be az appot.",
+      "new": "Az app már nem áll le, ha egy mentett utazásban nincs egyetlen járat sem.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:153"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along.",
+      "old": "A jegy eredetije (PDF vagy fotó) azon az eszközön marad, ahol hozzáadtad; az adatai és a kódja átkerülnek.",
+      "new": "A jegy eredeti példánya (PDF vagy fotó) azon az eszközön marad, amelyiken hozzáadtad. A többi eszközre csak a jegy adatai és a kódja kerülnek át.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:605"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Kb. %@ -rel több a peronig, mint a tervezett gyaloglás (beszámítva)",
+      "new": "A peronig a tervezettnél ennyivel kell többet gyalogolnod: kb. %@ (már beleszámítva)",
+      "reason": "Zusatzstrecke in Metern",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Adj hozzá egy Wallet-kártyát vagy saját jegyet, és a Publit megmutatja, mely utakra érvényes.",
+      "new": "Adj hozzá egy Wallet-kártyát vagy saját jegyet, és a Publit megmutatja, mely járatokra érvényes.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a ticket from a PDF, a photo or a screenshot. It stays on your iPhone, ready for inspections, even offline.",
+      "old": "Adj hozzá jegyet PDF-ből, fotóból vagy képernyőképből. Az iPhone-odon marad, ellenőrzésre készen, offline is.",
+      "new": "Adj hozzá jegyet PDF-ből, fotóból vagy képernyőképből. A jegy az iPhone-odon marad, így ellenőrzéskor offline is bemutathatod.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "GuidedTour:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Adj hozzá megállókat, érj oda egy adott időre, maradj éjszakára. Minden szakasz saját utat kap.",
+      "new": "Adj hozzá megállókat, állíts be érkezési időt vagy tervezz be egy éjszakázást. Minden szakaszhoz külön járatot választhatsz.",
+      "reason": "Planung in Teilstrecken verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Adj hozzá jegyeket Wallet-kártyafájlokból, és tervezd az utad egy meglévő jegyed köré.",
+      "new": "Adj hozzá jegyeket Wallet-kártyafájlokból, és tervezz útvonalat a már meglévő jegyedhez.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ahead",
+      "old": "Előre",
+      "new": "Egyenesen",
+      "reason": "Fußwegführung präzisiert",
+      "context": "ReleaseStoryView:506"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "All public transport in Austria",
+      "old": "Minden tömegközlekedés Ausztriában",
+      "new": "Ausztria teljes közösségi közlekedése",
+      "reason": "Ortsübliches Wort für Nahverkehr",
+      "context": "OwnTicket:90"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "All public transport in Switzerland",
+      "old": "Minden tömegközlekedés Svájcban",
+      "new": "Svájc teljes közösségi közlekedése",
+      "reason": "Ortsübliches Wort für Nahverkehr",
+      "context": "OwnTicket:100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "Engedélyezd a helyadatokat a Publit widgetjeinek a Beállításokban.",
+      "new": "A Beállításokban engedélyezd, hogy a Publit widgetjei hozzáférjenek a helyzetedhez.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Almost everything in this update started as a message, a vote or a bug report. Thank you.",
+      "old": "Ebben a frissítésben szinte minden egy üzenettel, szavazattal vagy hibajelentéssel kezdődött. Köszönöm.",
+      "new": "Ebben a frissítésben szinte minden egy üzenettel, szavazattal vagy hibajelentéssel kezdődött. Köszönjük!",
+      "reason": "Anrede",
+      "context": "ReleaseStory:215"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "And many smaller ones. Thanks to everyone who reported them.",
+      "old": "És sok kisebb. Köszönet mindenkinek, aki jelezte.",
+      "new": "És még sok kisebb hiba. Köszönjük mindenkinek, aki jelezte őket!",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStoryView:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Érkezések a célhoz élő időkkel. 1 percnél kisebb késés pontosnak számít.",
+      "new": "A célba érkezések valós idejű adatok alapján. Az 1 percnél kisebb késés még pontos érkezésnek számít.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive back by",
+      "old": "Vissza eddig",
+      "new": "Visszaérkezés legkésőbb",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "CommuteViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrives %@, %@ too late",
+      "old": "Érkezés %@, %@ késéssel",
+      "new": "Érkezés: %@. Ennyivel később a megadott időnél: %@",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "SectionPlanStopViews:242"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At the stop, Publit switches to the ride by itself.",
+      "old": "A megállóban a Publit magától átvált az utazásra.",
+      "new": "A megállóban a Publit automatikusan átvált a járatra.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:466"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Austrian regional trains show their line, like \"R 44\".",
+      "old": "Az osztrák regionális vonatok a vonalukat mutatják, pl. „R 44”.",
+      "new": "Az osztrák regionális vonatoknál már a járatszám is látszik, például „R 44”.",
+      "reason": "Liniennummer und Fahrt unterschieden",
+      "context": "ReleaseStory:249"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Back to the planned connection",
+      "old": "Vissza a tervezett járathoz",
+      "new": "Vissza a tervezett útvonalhoz",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "RunSwitchRow:36"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Based on %lld past trips",
+      "old": "%lld korábbi járat alapján",
+      "new": "%lld korábbi utazás alapján",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "SmartRoutingViews:97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be at the airport by %@ (%lld min before)",
+      "old": "A repülőtéren %@-ig (%lld perccel előtte)",
+      "new": "Legkésőbb ekkor érj a repülőtérre: %@ (%lld perccel indulás előtt)",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "FlightViews:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be there by",
+      "old": "Ott lenni eddig",
+      "new": "Érkezés legkésőbb",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "ReleaseStoryView:694"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Better: %@ at %@ from %@, arrive %@.",
+      "old": "Jobb: %1$@ %2$@-kor innen: %3$@, érkezés %4$@.",
+      "new": "Jobb útvonal: %1$@, indulás: %2$@, innen: %3$@. Érkezés: %4$@.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "Reroute:195"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "A kerékpáros útvonalak a te tempódhoz igazodnak, ha szeretnéd, az Apple Egészségből.",
+      "new": "A Publit a te tempóddal tervez kerékpáros útvonalat. Ha szeretnéd, az Apple Egészség appból veszi át a sebességedet.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ saved against the car",
+      "old": "CO₂ megtakarítás az autóhoz képest",
+      "new": "CO₂-megtakarítás az autóhoz képest",
+      "reason": "Bindestrich nach Formel",
+      "context": "TravelStatsSections:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ may be tight",
+      "old": "Az átszállás itt szoros lehet: %@",
+      "new": "Kevés lehet az idő az átszállásra itt: %@",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "PlanView:950"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Az átszállásoknál csak ott jelenik meg százalék, ahol a Publit mérte a valódi késéseket; máshol Becslés áll.",
+      "new": "A Publit csak ott mutatja százalékban a sikeres átszállás esélyét, ahol mérte a tényleges késéseket. Máshol a „Becslés” felirat jelenik meg.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Átszállások, amelyek sikerülnek: legalább két perc, a valódi gyaloglással ellenőrizve.",
+      "new": "Legalább két perc jut az átszállásra. A Publit a tényleges gyalogutat is figyelembe veszi.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "Válaszd a Deutschlandticketet, KlimaTicketet, GA-t és másokat az útvonal-beállításokban; az útvonalak az érvényességükön belül maradnak.",
+      "new": "Az Útvonal-beállításokban válaszd ki a jegyedet vagy bérletedet (például Deutschlandticket, KlimaTicket vagy GA). Csak olyan útvonalakat látsz, amelyekre érvényes.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
+      "old": "Válassz sugarat a célod körül, és a Publit megtalálja a megállót, ahol felvehetnek.",
+      "new": "Add meg a keresési sugarat. A Publit az úti célod körül keres egy megállót, ahol felvehetnek.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "ReleaseStory:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commute",
+      "old": "Ingázás",
+      "new": "Napi útvonal",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "CommuteViews:93"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes",
+      "old": "Napi utak",
+      "new": "Napi útvonalak",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "FavoritesView:390"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Ingázás, ami időben figyelmeztet, jobb út, ha változik a terv, és saját statisztikád. A legtöbb a visszajelzéseitekből jött. Köszönjük.",
+      "new": "Időben szólunk, ha gond van a napi útvonaladon, jobb útvonalat javaslunk, ha változik a terved, és saját statisztikákat is kapsz. A legtöbb ötlet tőletek származik. Köszönjük!",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connection kept",
+      "old": "Járat megtartva",
+      "new": "Útvonal megtartva",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connections",
+      "old": "Járatok",
+      "new": "Útvonalak",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "FavoritesView:124"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Countdowns are on time after the phone wakes up.",
+      "old": "A visszaszámlálás pontos, amikor a telefon felébred.",
+      "new": "A visszaszámlálás a telefon felébresztése után is pontos.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Days with a trip",
+      "old": "Nap utazással",
+      "new": "Utazással töltött napok",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "YearReviewView:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Disruption at %@: %@",
+      "old": "Forgalmi zavar: %@: %@",
+      "new": "Forgalmi zavar (%@): %@",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "DisruptionMarks:67"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Dropped pin",
+      "old": "Gombostű",
+      "new": "Megjelölt hely",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "ChooseOnMapView:118"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Dynamic Island opens again",
+      "old": "A Dynamic Island újra kinyílik",
+      "new": "A Dynamic Island újra megnyílik",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "Notes106"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Enter your flight from %@ and arrive in good time.",
+      "old": "Add meg a járatodat innen: %@, és érj oda időben.",
+      "new": "Add meg az innen induló repülőjáratodat, hogy időben kiérj a repülőtérre: %@",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "FlightViews:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Escalator from floor %@ to %@",
+      "old": "Mozgólépcső a(z) %@. szintről a(z) %@. szintre",
+      "new": "Mozgólépcső: %@. szint → %@. szint",
+      "reason": "Artikel bei variablen Etagen vermieden",
+      "context": "StationPlanView:169"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated from your last location and the stop times.",
+      "old": "Becsült érték az utolsó helyzeted és a menetrend alapján.",
+      "new": "Becslés az utolsó ismert helyzeted és a megállóhelyi időpontok alapján.",
+      "reason": "Zeitangaben an Halten präzisiert",
+      "context": "RideEstimate:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Faster way while you walk",
+      "old": "Gyorsabb út gyaloglás közben",
+      "new": "Gyorsabb útvonal, amíg a megállóhoz sétálsz",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Finds the stops within a radius you choose, nearest first. Pass them on to “Next departures” or use their name, distance and coordinates in your shortcut.",
+      "old": "Megkeresi a megállókat a választott sugáron belül, a legközelebbit elöl. Add tovább őket a „Következő indulások” műveletnek, vagy használd a nevüket, távolságukat és koordinátáikat a parancsodban.",
+      "new": "A megadott körzetben lévő megállókat távolság szerint sorolja fel, a legközelebbivel kezdve. Add át őket a „Következő indulások” műveletnek, vagy használd a nevüket, a távolságukat és a koordinátáikat a parancsodban.",
+      "reason": "Sortierung nach Abfahrtszeit klargestellt",
+      "context": "PublitIntents:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.",
+      "old": "Az állomásból kivezető utakhoz a Publit az OpenStreetMaptől (Overpass) kérdezi le a kijárat számát. Csak a kijárat helyét kapja meg.",
+      "new": "Az állomásról kivezető gyalogutakhoz a Publit az OpenStreetMap (Overpass) szolgáltatástól kéri le a kijárat számát. A szolgáltatásnak csak a kijárat helyét küldi el.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:638"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "From your bike rides in Apple Health",
+      "old": "A kerékpározásaidból az Apple Egészség appban",
+      "new": "Az Apple Egészség appban rögzített kerékpáros utak alapján",
+      "reason": "Natürliche Satzstellung",
+      "context": "SmartRoutingViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@: %@ at %@, arrive %@.",
+      "old": "Szállj le itt: %1$@: %2$@ %3$@-kor, érkezés %4$@.",
+      "new": "Szállj le itt: %1$@. Tovább: %2$@, indulás: %3$@, érkezés: %4$@.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "Reroute:194"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get-off alert: a notification with sound before your stop, so you know when to get off.",
+      "old": "Leszállási figyelmeztetés: hangos értesítés a megállód előtt, hogy tudd, mikor kell leszállni.",
+      "new": "Leszállási értesítés: a megállód előtt hangjelzést kapsz, hogy tudd, mikor kell leszállnod.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "SettingsView:375"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hide a line you never take.",
+      "old": "Rejts el egy vonalat, amellyel sosem utazol.",
+      "new": "Rejtsd el azt a vonalat, amelyen sosem utazol.",
+      "reason": "Linienbezeichnung",
+      "context": "ReleaseStory:156"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home addresses with a house number are found.",
+      "old": "A házszámos címek megtalálhatók.",
+      "new": "A Publit már házszámmal együtt is megtalálja az otthoni címedet.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Őszinte átszállási esélyek",
+      "new": "Milyen eséllyel éred el a csatlakozást?",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hours on board",
+      "old": "Óra úton",
+      "new": "Járművön töltött órák",
+      "reason": "Dauer im Fahrzeug",
+      "context": "YearReviewView:426"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Mennyi ideig tartanak az átszállásaid, az elindított utazásaidból. Ezen az iPhone-on marad.",
+      "new": "A Publit az elindított utazásaid alapján méri fel, mennyi időre van szükséged az átszálláshoz. Az adatok csak ezen az iPhone-on maradnak.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Ha egy járat kimarad vagy egy átszállás nem jön össze, az élő utazás jobb utat ajánl a következő megállóktól.",
+      "new": "Ha kimarad egy járat, vagy nem éred el a csatlakozást, a Publit utazás közben jobb útvonalat ajánl a következő megállóktól.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep my trip",
+      "old": "Maradok az utamnál",
+      "new": "Eredeti útvonal megtartása",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "LiveTripView:1333"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep this connection",
+      "old": "Járat megtartása",
+      "new": "Útvonal megtartása",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Ennél az útnál marad, mert még utazol.",
+      "new": "Még nem szálltál le, ezért továbbra is ezt a járatot látod.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Késik, és az út már továbblépett? Maradjon a képernyőn, amíg le nem szállsz.",
+      "new": "Késik a járatod, de a Publit már a következő szakaszt mutatja? Tartsd a képernyőn az aktuális járatot, amíg le nem szállsz.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Késő vonatok: az élő utazás veled marad a vonaton.",
+      "new": "Ha késik a vonatod, a Publit akkor is a vonatot mutatja, amíg le nem szállsz.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Later connections were searched too. Try another time, or show all routes.",
+      "old": "A későbbi járatokat is átnéztük. Próbálj másik időpontot, vagy mutasd az összes útvonalat.",
+      "new": "A Publit későbbi indulással is keresett útvonalakat. Próbálj másik időpontot, vagy nézd meg az összes útvonalat.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "PlanView:716"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "%lld átszállásból tanulva. Ezen az iPhone-on marad.",
+      "new": "%lld átszállás alapján. Az adatok csak ezen az iPhone-on maradnak.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave by %@",
+      "old": "Indulj %@-ig",
+      "new": "Legkésőbb ekkor indulj: %@",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "FlightViews:28"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave empty to use where you are.",
+      "old": "Hagyd üresen a jelenlegi helyed használatához.",
+      "new": "Hagyd üresen, ha a jelenlegi helyzetedet szeretnéd használni.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "PublitIntents:83"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave in",
+      "old": "Indulj",
+      "new": "Elindulásig",
+      "reason": "Countdown analog zu Indulásig",
+      "context": "PublitWidgets:250"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Lift from floor %@ to %@",
+      "old": "Lift a(z) %@. szintről a(z) %@. szintre",
+      "new": "Lift: %@. szint → %@. szint",
+      "reason": "Artikel bei variablen Etagen vermieden",
+      "context": "StationPlanView:168"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Line colours on the map match the badges again.",
+      "old": "A vonalak színei a térképen újra egyeznek a jelvényekkel.",
+      "new": "A járatjelzések és a térképen látható vonalak színe újra megegyezik.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "ReleaseStory:152"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from %@. Not updated since.",
+      "old": "Élő adatok: %@. Azóta nem frissültek.",
+      "new": "Az utolsó valós idejű adatok időpontja: %@. Azóta nem frissültek.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "LiveMap:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live departures",
+      "old": "Élő indulások",
+      "new": "Valós idejű indulások",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "GuidedTour:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Az élő időpontok a helyes irányból jönnek.",
+      "new": "A valós idejű adatok már a megfelelő menetirányhoz tartoznak.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Valós idejű buszidők Lisszabon környékén",
+      "new": "Valós idejű menetrendi adatok Lisszabon környékének buszjáratairól",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Az élő idők utazás közben 30 másodpercenként frissülnek.",
+      "new": "Utazás közben a valós idejű adatok 30 másodpercenként frissülnek.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Longest trip",
+      "old": "Leghosszabb út",
+      "new": "Leghosszabb utazás",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "YearReviewView:155"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Lost to delays",
+      "old": "Késések miatt elvesztve",
+      "new": "Késések miatt elvesztett idő",
+      "reason": "Übliche Verspätungsangabe im Fahrgastverkehr",
+      "context": "YearReviewView:310"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+      "old": "Tegyél egy mentett kapcsolatot ingázássá: a Publit megmondja, mikor indulj, és időben figyelmeztet a késésekre.",
+      "new": "Állíts be egy mentett útvonalat napi útvonalként. A Publit szól, mikor indulj, és időben figyelmeztet a késésekre.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:133"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make this a commute?",
+      "old": "Beállítod ingázásként?",
+      "new": "Beállítod napi útvonalként?",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "CommuteViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Térképadatok © OpenStreetMap közreműködők. Az utak egyenes vonalak a legközelebbi liften, mozgólépcsőn vagy lépcsőn át, nem útvonal a folyosókon.",
+      "new": "Térképadatok © OpenStreetMap közreműködői. Az egyenes vonalak a legközelebbi lift, mozgólépcső vagy lépcső felé mutatnak. Nem követik a folyosók vonalát.",
+      "reason": "Fußwegführung präzisiert",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Missing something in Publit? Suggest it or vote for other ideas. The most wanted ones come first. You find the list any time in Settings.",
+      "old": "Hiányzik valami a Publitból? Javasold, vagy szavazz mások ötleteire. A legkeresettebbek kerülnek előre. A listát bármikor megtalálod a Beállításokban.",
+      "new": "Hiányzik valami a Publitból? Tegyél javaslatot, vagy szavazz mások ötleteire. A legtöbb szavazatot kapott ötletek kerülnek előre. A listát mindig eléred a Beállításokban.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "A Közelben előre teheti a következő indulást, és név szerint megtalálja a vonalakat.",
+      "new": "„A közelben” lapon előre sorolhatod a következő indulást, és név szerint is kereshetsz vonalakat.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby is a map.",
+      "old": "A Közelben egy térkép.",
+      "new": "„A közelben” lapon mostantól térképet látsz.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:228"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "New commute",
+      "old": "Új napi út",
+      "new": "Új napi útvonal",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "FavoritesView:385"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "Nincs GPS: a Publit a menetidők alapján helyezi el a járművet a megállók között, ezért ott tévedhet, ahol az üzemeltető nem küld élő időket.",
+      "new": "GPS nélkül a Publit a menetidők alapján becsüli meg, hol jár a jármű két megálló között. A becslés pontatlan lehet, ha a szolgáltató nem küld valós idejű adatokat.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No account",
+      "old": "Nincs fiók",
+      "new": "Nem kell fiók",
+      "reason": "Kontopflicht verneint",
+      "context": "OnboardingView:98"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No bike rides found in Apple Health yet.",
+      "old": "Még nincs kerékpározás az Apple Egészség appban.",
+      "new": "Az Apple Egészség appban még nincs rögzített kerékpáros út.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "SmartRoutingViews:260"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection is fully covered by your tickets. Change them in Route options to see all.",
+      "old": "Egyik járatot sem fedik le teljesen a jegyeid. Módosítsd őket az útvonal-beállításokban, hogy mindet lásd.",
+      "new": "Egyetlen útvonal sincs, amelynek minden szakaszára érvényesek a jegyeid. Ha az összes útvonalat látni szeretnéd, módosítsd a jegybeállításokat az Útvonal-beállításokban.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "PlanModel:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "Nincs kapcsolat a(z) %lld perces gyaloglási korláton belül. Hosszabb gyaloglással az Útvonal-beállításokban több is lehet.",
+      "new": "Legfeljebb %lld perc gyaloglással nem találtunk útvonalat. Ha az Útvonal-beállításokban hosszabb gyaloglást is engedélyezel, több találatot kaphatsz.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No crash on older Apple Watches.",
+      "old": "Nincs összeomlás a régebbi Apple Watchokon.",
+      "new": "Az app régebbi Apple Watchokon sem áll le váratlanul.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No crash on the first launch on a Mac.",
+      "old": "Nincs összeomlás az első indításkor Macen.",
+      "new": "Macen az app már az első indításkor sem áll le váratlanul.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No other connection arrives in time.",
+      "old": "Más járat nem ér oda időben.",
+      "new": "Más útvonalon nem érnél oda időben.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "CommuteMonitor:95"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No place found in what was shared. Share a place or a pin from a map app.",
+      "old": "A megosztott tartalomban nincs hely. Ossz meg egy helyet vagy gombostűt egy térképalkalmazásból.",
+      "new": "A megosztott tartalomban nem található helyadat. Ossz meg egy helyet vagy egy megjelölt pontot egy térképappból.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "ShareViewController:93"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No route with line %@ found.",
+      "old": "Nincs útvonal a(z) %@ járattal.",
+      "new": "Nem található útvonal ezzel a járattal: %@.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "PlanModel:562"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stray straight lines across the city when zooming out.",
+      "old": "Kicsinyítéskor már nincsenek eltévedt egyenes vonalak a városon át.",
+      "new": "Kicsinyítéskor már nem jelennek meg a várost átszelő felesleges egyenes vonalak.",
+      "reason": "Kartendarstellung genauer beschrieben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No walk to the stop you start at or are standing at.",
+      "old": "Nincs gyaloglás ahhoz a megállóhoz, ahol indulsz vagy állsz.",
+      "new": "A Publit nem tervez gyalogutat a kiindulási megállóhoz vagy ahhoz a megállóhoz, ahol már ott vagy.",
+      "reason": "Fußwegführung präzisiert",
+      "context": "ReleaseStory:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Nem találtunk időben utat ide. Válassz másik megállót.",
+      "new": "Nincs olyan útvonal, amelyen időben ideérnél. Válassz másik megállót.",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Publit-üzenetek, például menetrendváltásról, a Közelben tetején.",
+      "new": "„A közelben” lap tetején jelennek meg a Publit üzenetei, például a menetrendváltozásokról.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "Elindított utazásnál a Publit élő időkkel újraellenőriz minden átszállást, és alternatívákkal figyelmeztet, ha valószínűtlenné válik.",
+      "new": "Az utazás elindítása után a Publit valós idejű adatok alapján újra ellenőriz minden átszállást. Ha valószínűleg lekésed a csatlakozást, figyelmeztet, és más útvonalakat ajánl.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On the walk to your stop, Publit shows another way that arrives earlier.",
+      "old": "A megálló felé gyalogolva a Publit másik utat mutat, amely korábban érkezik.",
+      "new": "Amíg a megállóhoz sétálsz, a Publit másik útvonalat mutat, amelyen hamarabb célba érsz.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On these days Publit finds the connection that gets you there in time.",
+      "old": "Ezeken a napokon a Publit megkeresi a járatot, amellyel időben odaérsz.",
+      "new": "Ezeken a napokon a Publit olyan útvonalat keres, amelyen időben odaérsz.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "CommuteViews:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One big button at the bottom, and routes in timetable order. Drag to compare.",
+      "old": "Egy nagy gomb alul, és menetrendi sorrendben a járatok. Húzd az összehasonlításhoz.",
+      "new": "Alul egy nagy gomb, felette az útvonalak indulási sorrendben. Húzással összehasonlíthatod őket.",
+      "reason": "Sortierung nach Abfahrtszeit klargestellt",
+      "context": "ReleaseStory:225"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.",
+      "old": "Egy perc, közvetlenül az appban: a Publit megmutatja a fontos helyeket, te pedig kipróbálod őket. Bármikor kihagyhatod.",
+      "new": "A Publit egy perc alatt megmutatja a legfontosabb funkciókat, és rögtön ki is próbálhatod őket. A bemutatót bármikor átugorhatod.",
+      "reason": "Rundgang durch die App präzisiert",
+      "context": "OnboardingView:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "Egy koppintással haza vagy a munkahelyre, bárhonnan. Állítsd be most vagy bármikor később.",
+      "new": "Egy koppintással haza vagy a munkahelyedre, bárhonnan. Állítsd be a címeket most vagy később.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "old": "Nyiss meg egy járatot egy útvonalon, és válassz másik megállót vagy bármilyen helyet az átszálláshoz; a Publit onnan tervezi tovább.",
+      "new": "Nyiss meg egy járatot az útvonalon, és válassz másik megállót vagy átszállási helyet. A Publit onnan tervezi meg az út hátralévő részét.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at.",
+      "old": "Az OpenStreetMap rajzolja az állomástérképet a vonalakkal és járművekkel; az útvonal- és úttérképek az Apple Térképen maradnak. A térképképek az openstreetmap.org-ról jönnek, amely látja az IP-címedet és a nézett területet.",
+      "new": "A megállótérképet a vonalakkal és a járművekkel az OpenStreetMap biztosítja. Az útvonalakhoz és az utazásokhoz továbbra is az Apple Térképeket használjuk. A térképrészleteket az openstreetmap.org küldi, így látja az IP-címedet és azt, hogy melyik területet nézed.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:428"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Park & Ride no longer drives almost all the way.",
+      "old": "A P+R már nem autózik szinte végig.",
+      "new": "A P+R már nem tervez szinte a célig tartó autóutat.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ReleaseStory:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.",
+      "old": "Válassz indulást, célt és időpontot: ma este, jövő héten, határokon át. Vonatok, buszok, villamosok és kompok egy keresésben.",
+      "new": "Válassz kiindulópontot, úti célt és időpontot. Tervezhetsz ma estére, jövő hétre vagy akár külföldre is. Vonatok, buszok, villamosok és kompok egyetlen kereséssel.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "GuidedTour:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Picked up nearby.",
+      "old": "Felvétel a közelben.",
+      "new": "A közelben jönnek érted.",
+      "reason": "Kontext Abholung",
+      "context": "ReleaseStory:183"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan around this ticket",
+      "old": "Tervezés e jegy köré",
+      "new": "Tervezés ezzel a jeggyel",
+      "reason": "Einheitliche Ticketbezeichnung",
+      "context": "PassDetailView:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections and choose for each one how you travel and which departure you take.",
+      "old": "Tervezz szakaszokban, és mindegyiknél válaszd ki, hogyan utazol és melyik indulással.",
+      "new": "Tervezz szakaszonként, és minden szakaszhoz válaszd ki, mivel utazol és melyik járattal indulsz.",
+      "reason": "Planung in Teilstrecken verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "A tervező csak azokat az útvonalakat mutatja, amelyek ezt a járatot használják.",
+      "new": "A Tervezés lapon csak olyan útvonalak jelennek meg, amelyeken ezzel a járattal utazhatsz.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.",
+      "old": "A Publit ellenőrzi a vonat fajtáját, és hogy hol kezdődik és végződik minden út. A turista- és hegyi vasutak, pótdíjak és egyes kivételek nem szerepelnek; kétség esetén kérdezd a szolgáltatót.",
+      "new": "A Publit ellenőrzi a vonat típusát, valamint az egyes járatok indulási és végállomását. A turistavasutakat, a hegyi vasutakat, a felárakat és az egyedi kivételeket nem veszi figyelembe. Ha bizonytalan vagy, kérdezd meg a szolgáltatót.",
+      "reason": "Zuschlag und Strafgebühr unterschieden",
+      "context": "RouteOptionsView:370"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.",
+      "old": "A Publit nem találta a jegy állomásait. Ellenőrizd a Honnan és Hová mezőt a jegyen, vagy tervezz szakaszokban.",
+      "new": "A Publit nem találta a jegyen szereplő állomásokat. Ellenőrizd a jegyen a „Honnan” és a „Hová” mezőt, vagy tervezd meg az utat szakaszonként.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "TicketRoutePlanView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit follows your ride and alerts you one stop before yours.",
+      "old": "A Publit követi az utad, és egy megállóval előbb szól.",
+      "new": "A Publit követi a járatodat, és a leszállás előtt egy megállóval szól.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:237"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit in CarPlay, and iCloud keeps your devices in sync.",
+      "old": "Publit a CarPlayben, és az iCloud szinkronban tartja az eszközeidet.",
+      "new": "A Publit már a CarPlayben is elérhető, az iCloud pedig szinkronban tartja az eszközeidet.",
+      "reason": "Gerätesynchronisierung präzisiert",
+      "context": "ReleaseStory:161"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "A Publit ennek a megállónak az indulásaival nyílik meg; a Kész A közelben nézetre visz.",
+      "new": "A Publit megnyitáskor ennek a megállónak az indulásait mutatja. Koppints a „Kész” gombra, ha „A közelben” nézetre szeretnél váltani.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit remembers this here and sends it anonymously, so the hint gets better.",
+      "old": "A Publit ezt itt megjegyzi, és névtelenül elküldi, hogy a tipp jobb legyen.",
+      "new": "A Publit ezen az eszközön menti a javításodat, és névtelenül továbbítja, hogy pontosabb javaslatot adhasson.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "ExitAdviceViews:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit uses open timetable data (Transitous). Where it is missing, connections can be incomplete or wrong.",
+      "old": "A Publit nyílt menetrendi adatokat használ (Transitous). Ahol ezek hiányoznak, a járatok hiányosak vagy hibásak lehetnek.",
+      "new": "A Publit nyílt menetrendi adatokat használ (Transitous). Ahol ezek hiányoznak, a tervezett útvonalak hiányosak vagy hibásak lehetnek.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "CoverageBanner:35"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Húzza le jó messzire a Közelben listáját, és engedje el: az állomástérkép újra megnyílik, ahogy kell.",
+      "new": "„A közelben” lapon húzd jó hosszan lefelé a listát, majd engedd el. A megállótérkép újra megnyílik.",
+      "reason": "Du und Sie vermischt",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Húzd a „Közelben” listát jó messzire lefelé, és engedd el: az állomástérkép közvetlenül a felső térképből nyílik meg.",
+      "new": "„A közelben” lapon húzd jó hosszan lefelé a listát, majd engedd el. A megállótérkép közvetlenül a fenti térképből nyílik meg.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Remove commute",
+      "old": "Ingázás törlése",
+      "new": "Napi útvonal törlése",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "CommuteViews:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Az utazás, az átszállás és a következő utazás külön kártyát kap. Lapozz végig, a megállódig és a csatlakozásodig hátralévő percekkel.",
+      "new": "Az aktuális járat, az átszállás és a következő járat külön kártyát kap. Lapozz, hogy lásd, hány perc van még a megállódig és a csatlakozásig.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+      "old": "Az útvonal-beállítások, a Bárhol a közelben és a Szakaszos tervezés három csempeként egymás mellett állnak.",
+      "new": "Az „Útvonal-beállítások”, a „Bárhol a közelben” és a „Tervezés szakaszonként” három egymás melletti csempén jelenik meg.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side.",
+      "old": "Az Útvonal-beállítások, a Bárhol a közelben és a Tervezés szakaszonként egymás mellett vannak.",
+      "new": "Az „Útvonal-beállítások”, a „Bárhol a közelben” és a „Tervezés szakaszonként” egymás mellett található.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes are in timetable order, the next day is marked.",
+      "old": "A járatok menetrendi sorrendben, a következő nap jelölve.",
+      "new": "Az útvonalak indulási sorrendben jelennek meg. A Publit jelzi a napváltást.",
+      "reason": "Sortierung nach Abfahrtszeit klargestellt",
+      "context": "ReleaseStory:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes no longer load forever now and then.",
+      "old": "Az útvonalak már nem töltenek néha a végtelenségig.",
+      "new": "Az útvonalak betöltése már nem akad el.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date and the weekday's colour.",
+      "old": "A más napi útvonalak mutatják a dátumot és a hét napjának színét.",
+      "new": "Ha másik napra tervezel, az útvonalaknál a dátum és az adott nap színe is látszik.",
+      "reason": "Farbzuordnung des Tages klargestellt",
+      "context": "ReleaseStory:209"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes on another day show their date, and every weekday has its own colour.",
+      "old": "A más napra eső útvonalak mutatják a dátumot, és minden hétköznapnak saját színe van.",
+      "new": "Ha másik napra tervezel, az útvonalaknál a dátum is látszik. A hét minden napjának saját színe van.",
+      "reason": "Farbzuordnung des Tages klargestellt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Az útvonalak csak a jegyeid által lefedett utakat használják, pl. Deutschlandtickettel nincs ICE.",
+      "new": "A Publit csak olyan járatokkal tervez, amelyekre a jegyeid érvényesek. Deutschlandtickettel például nem ajánl ICE-t.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes that have already left are marked.",
+      "old": "A már elment útvonalak meg vannak jelölve.",
+      "new": "A Publit jelzi, ha az útvonal első járata már elindult.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a connection or a line in one direction, and see right away when the next one leaves.",
+      "old": "Ments egy járatot vagy egy vonalat egy irányban, és rögtön látod, mikor indul a következő.",
+      "new": "Ments el egy útvonalat vagy egy vonalat az egyik irányban, és azonnal látod, mikor indul a következő járat.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a stop with the star on its departures first.",
+      "old": "Előbb ments el egy megállót a csillaggal az indulásainál.",
+      "new": "Először ments el egy megállót az indulási listán látható csillaggal.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "SettingsView:331"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save as commute",
+      "old": "Mentés napi útként",
+      "new": "Mentés napi útvonalként",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ItineraryDetailView:329"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save connection",
+      "old": "Járat mentése",
+      "new": "Útvonal mentése",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "PlanView:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save connections and lines",
+      "old": "Ments járatokat és vonalakat",
+      "new": "Útvonalak és vonalak mentése",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Ments megállókat az indulási táblájukról, vonalakat egy járatból, járatokat a Tervezésből, vagy adj hozzá helyeket a + gombbal.",
+      "new": "Megállókat az indulási tábláról, vonalakat egy utazásból, útvonalakat pedig a Tervezés lapról menthetsz. Helyeket a + gombbal adhatsz hozzá.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved connection",
+      "old": "Mentett járat",
+      "new": "Mentett útvonal",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "PlanView:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit.",
+      "old": "Mentett helyek, vonalak és útvonalak, a beállításaid és a jegyeid minden iPhone-on és iPaden az Apple-fiókoddal. A saját iCloudodon keresztül megy, nem a Publiton át.",
+      "new": "A mentett helyek, vonalak és útvonalak, a beállításaid és a jegyeid minden olyan iPhone-on és iPaden elérhetők, amelyen az Apple-fiókoddal jelentkeztél be. A szinkronizálás a saját iCloud-fiókodon keresztül történik, a Publit közreműködése nélkül.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:604"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved trips show their line with all stops.",
+      "old": "A mentett utak minden megállóval mutatják a vonalukat.",
+      "new": "A mentett utazásoknál a vonal összes megállója látszik.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved walks keep their path instead of a straight line.",
+      "old": "A mentett gyalogutak megtartják az útvonalukat egyenes helyett.",
+      "new": "A mentett gyalogutaknál egyenes vonal helyett a tényleges útvonal látszik.",
+      "reason": "Fußwegführung präzisiert",
+      "context": "ReleaseStory:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search flights",
+      "old": "Járatok keresése",
+      "new": "Repülőjáratok keresése",
+      "reason": "Flug und ÖPNV unterschieden",
+      "context": "FlightViews:42"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search where your thumb is.",
+      "old": "Keresés ott, ahol a hüvelykujjad van.",
+      "new": "A kereső kézre esik.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:224"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "%lld. szakasz: a megtartott járat már nem érhető el.",
+      "new": "%lld. szakasz: a kiválasztott útvonal első járatát már nem éred el.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Set up a commute",
+      "old": "Ingázás beállítása",
+      "new": "Napi útvonal beállítása",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "FavoritesView:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Setting Work no longer removes Home.",
+      "old": "A Munka beállítása már nem törli az Otthont.",
+      "new": "A Munkahely beállításakor már nem törlődik az Otthon címe.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:246"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.",
+      "old": "A parancsikonok a Közelben képernyőn, a widgetekben és a Parancsok appban is megvannak.",
+      "new": "A parancsikonokat „A közelben” képernyőn, a widgetekben és a Parancsok appban is megtalálod.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show me around",
+      "old": "Mutasd meg",
+      "new": "Mutasd meg az appot",
+      "reason": "Rundgang durch die App präzisiert",
+      "context": "OnboardingView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shows the best ways from where you are to one of your saved places, leaving now.",
+      "old": "Megmutatja a legjobb utakat innen egy mentett helyedre, most indulva.",
+      "new": "Megmutatja a legjobb útvonalakat a jelenlegi helyzetedtől az egyik mentett helyedig, ha most indulsz.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "PublitIntents:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Gördülékenyebb állomástérkép",
+      "new": "Gördülékenyebben működik a megállótérkép",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stairs from floor %@ to %@",
+      "old": "Lépcső a(z) %@. szintről a(z) %@. szintre",
+      "new": "Lépcső: %@. szint → %@. szint",
+      "reason": "Artikel bei variablen Etagen vermieden",
+      "context": "StationPlanView:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
+      "old": "Indíts el egy útvonalat, és a Publit végigkísér: késések, vágányok, átszállások és hol kell leszállni, a zárolási képernyőn és az Apple Watchon is.",
+      "new": "Indíts el egy utazást, és a Publit végigkísér. Jelzi a késéseket, mutatja a vágányszámot és azt, hogy hol kell átszállnod vagy leszállnod. Mindezt a zárolási képernyőn és az Apple Watchodon is láthatod.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "GuidedTour:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station map opens again",
+      "old": "Az állomástérkép újra megnyílik",
+      "new": "A megállótérkép újra megnyílik",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plan is off",
+      "old": "Az állomás alaprajza ki van kapcsolva",
+      "new": "Az állomási alaprajzok megjelenítése ki van kapcsolva",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "StationPlanView:24"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations, lines and vehicles moving live, from your street to trains across borders.",
+      "old": "Állomások, vonalak és mozgó járművek élőben, a te utcádtól a határokon átmenő vonatokig.",
+      "new": "Megállók, vonalak és a járművek mozgása valós időben, az utcádban közlekedő busztól a határon áthaladó vonatokig.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "GuidedTour:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stay overnight",
+      "old": "Itt éjszakázni",
+      "new": "Éjszakázás itt",
+      "reason": "Button",
+      "context": "SectionPlanStopViews:85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Step-free (lifts only)",
+      "old": "Lépcső nélkül (csak lift)",
+      "new": "Lépcsőmentes (csak lifttel)",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "StationPlanView:98"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Still on board",
+      "old": "Még utazom",
+      "new": "Még a járművön vagyok",
+      "reason": "Weiterfahrt im aktuellen Fahrzeug verdeutlicht",
+      "context": "LiveTripView:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Megállók a Transitoustól. Címek és helyek az OpenStreetMapből és az Apple Térképekből, így a házszámok is megtalálhatók. Amit beírsz, és a környéked az Apple-hez kerül, mint a térképnél.",
+      "new": "A megállók adatai a Transitoustól, a címek és a helyek az OpenStreetMapből és az Apple Térképekből származnak. Így házszámra is kereshetsz. A térképhez hasonlóan a kereséskor beírt szöveget és a környéked adatait is megkapja az Apple.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+      "old": "Köztes megállók, az utad a zárolási képernyőn, a jegyeid beépítve. A legtöbb a te kívánságodként indult. Köszönjük.",
+      "new": "Köztes megállók, az utad a zárolási képernyőn, a jegyeid közvetlenül az appban. A legtöbb újdonságot ti kértétek. Köszönjük!",
+      "reason": "Einheitliche Ticketbezeichnung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between.",
+      "old": "Megállók útközben.",
+      "new": "Köztes megállók.",
+      "reason": "Zwischenziel und Haltestelle unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Suggest commutes",
+      "old": "Ingázás javaslása",
+      "new": "Napi útvonalak javaslása",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "SmartRoutingViews:290"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Suggest other ways",
+      "old": "Más utak javaslata",
+      "new": "Más útvonalak javaslása",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SmartRoutingViews:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Húzd el a járatot a következőért vagy egy másik útért.",
+      "new": "Húzd el az ujjad a járaton, hogy lásd a következő járatot vagy egy másik útvonalat.",
+      "reason": "Wisch- oder Druckgeste korrekt beschrieben",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe actions are readable in dark mode.",
+      "old": "A csúsztatási műveletek sötét módban is olvashatók.",
+      "new": "A csúsztatással elérhető műveletek felirata sötét módban is olvasható.",
+      "reason": "Wisch- oder Druckgeste korrekt beschrieben",
+      "context": "ReleaseStory:256"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take exit %1$@ towards %2$@",
+      "old": "Használd a(z) %1$@ kijáratot %2$@ felé",
+      "new": "Kijárat: %1$@, %2$@ felé",
+      "reason": "Artikel vor variabler Ausgangsnummer vermieden",
+      "context": "WalkGuide:30"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take exit %@",
+      "old": "Használd a(z) %@ kijáratot",
+      "new": "Kijárat: %@",
+      "reason": "Artikel vor variabler Ausgangsnummer vermieden",
+      "context": "WalkGuide:31"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a pass: Publit hides the rides it doesn't cover.",
+      "old": "Koppints egy bérletre: a Publit elrejti, amit nem fed le.",
+      "new": "Koppints egy bérletre, és a Publit elrejti azokat a járatokat, amelyekre a bérlet nem érvényes.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "ReleaseStory:233"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the map key to open it.",
+      "old": "Koppints a térkép gombra a megnyitásához.",
+      "new": "A térkép megnyitásához koppints a térkép ikonjára.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "GuidedTour:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Dynamic Island opens again on a long press.",
+      "old": "A Dynamic Island hosszú nyomásra ismét kinyílik.",
+      "new": "Ha hosszan megnyomod a Dynamic Islandet, újra megnyílik.",
+      "reason": "Wisch- oder Druckgeste korrekt beschrieben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Nearby map everywhere",
+      "old": "A Közelben térkép mindenhol",
+      "new": "„A közelben” térképe mindenhol",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "A városnézet minden buszt visszafogottan, a háttérben mutat. A menetrendi adatok nélküli helyek megmondják, mi hiányzik.",
+      "new": "Városnézetben az összes busz látható a háttérben. Ahol hiányos a menetrend, a Publit jelzi, mely adatok hiányoznak.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The code is on its way from your iPhone.",
+      "old": "A kód úton van az iPhone-odról.",
+      "new": "Az iPhone-od éppen küldi a kódot.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "WatchTicketsView:142"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "Az élő utazás mutatja a vágányodat, egy sor pedig azt, mennyire frissek az idők.",
+      "new": "Utazás közben látod a vágányszámot és azt is, mennyire frissek a menetrendi adatok.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.",
+      "old": "A térkép az OpenStreetMaptől jön (Beállítások → Térkép). A stílusok, a 3D, a helyek és a forgalom az Apple Térképhez tartoznak.",
+      "new": "A térkép az OpenStreetMapből származik (Beállítások → Térkép). A térképstílusok, a 3D, a helyek és a forgalmi adatok csak az Apple Térképekben érhetők el.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "StationMapView:940"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "A térkép kitölti a képernyőt, az indulások egy felhúzható panelen vannak, a kereséssel mindig felül. Ki: csak a lista.",
+      "new": "A térkép kitölti a képernyőt, az indulásokat egy felhúzható panelen láthatod. A „Hová most?” mező mindig felül marad. Ha kikapcsolod, csak a lista látszik.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map sits on top of stops, rides and lines, and opens full screen.",
+      "old": "A térkép a megállók, utak és vonalak tetején van, és teljes képernyőn nyílik meg.",
+      "new": "A megállók, járatok és vonalak adatlapjának tetején látható térkép teljes képernyőn is megnyitható.",
+      "reason": "Kartendarstellung genauer beschrieben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The nearest departures are %@ away, about %lld min on foot.",
+      "old": "A legközelebbi indulások %@ távolságra vannak, gyalog kb. %lld perc.",
+      "new": "A legközelebbi megálló, ahonnan járat indul, %@ távolságra van, gyalog kb. %lld perc.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden",
+      "context": "Reach:110"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+      "old": "A vasúthálózat egy térképen, az utad egy pillantással és dátumok, amelyeket nem lehet összekeverni. Sok minden a visszajelzéseidből jött. Köszönjük.",
+      "new": "A vasúthálózat egy térképen, az utazásod egy pillantással áttekinthető, a dátumok pedig egyértelműek. Sok ötletet tőletek kaptunk. Köszönjük!",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "A járat nem áll meg ott időben, ezért egy másik utat mutatunk.",
+      "new": "Ezzel a járattal nem érnél oda időben, ezért másik útvonalat mutatunk.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride on your ticket",
+      "old": "A jegyeden szereplő út",
+      "new": "A jegyeden szereplő járat",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "SectionPlanSectionViews:124"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens again when you let go.",
+      "old": "Az állomástérkép ismét kinyílik, amikor elengeded.",
+      "new": "Ha elengeded, újra megnyílik a megállótérkép.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens reliably again.",
+      "old": "Az állomástérkép ismét megbízhatóan megnyílik.",
+      "new": "A megállótérkép újra minden alkalommal megnyílik.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:201"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "Az út eddig a járatig változatlan marad. Az új megállótól a Publit keresi a folytatást.",
+      "new": "Az útvonalad a felszállásig változatlan marad. A Publit az új megállótól tervezi meg az utad hátralévő részét.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "These routes include a long walk: up to %lld min to or from the stop.",
+      "old": "Ezek az útvonalak hosszú gyaloglást tartalmaznak: legfeljebb %lld perc a megállóig vagy onnan.",
+      "new": "Ezeken az útvonalakon sokat kell gyalogolnod, akár %lld percet is a megállóig vagy onnan.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden",
+      "context": "Reach:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This connection can no longer be reached.",
+      "old": "Ez a járat már nem érhető el.",
+      "new": "Ezen az útvonalon az első járatot már nem éred el.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanSectionViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tickets on the watch are turned off in the Publit settings on your iPhone.",
+      "old": "A jegyek az órán ki vannak kapcsolva a Publit beállításaiban az iPhone-odon.",
+      "new": "Az iPhone-odon a Publit beállításaiban ki van kapcsolva a jegyek megjelenítése az órán.",
+      "reason": "Natürliche Satzstellung",
+      "context": "WatchTicketsView:15"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "To my flight",
+      "old": "A járatomhoz",
+      "new": "A repülőjáratomhoz",
+      "reason": "Flug und ÖPNV unterschieden",
+      "context": "FlightViews:60"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Too late at %@",
+      "old": "Késés itt: %@",
+      "new": "Túl későn érkezel ide: %@",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "SectionPlanView:324"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+      "old": "A vonatok és vonalak úgy néznek ki, mint az állomáson: az S-Bahn kék, a Railjetek pirosak, és a térkép egyezik a jelvénnyel.",
+      "new": "A vonatok és a vonalak színe olyan, mint az állomáson. Az S-Bahn kék, a Railjet piros. A térképen a vonalak színe megegyezik a járatjelzésekével.",
+      "reason": "Kartendarstellung genauer beschrieben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trip overview",
+      "old": "Útáttekintés",
+      "new": "Utazás áttekintése",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:371"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips",
+      "old": "Utak",
+      "new": "Utazások",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStoryDemos:552"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips over time",
+      "old": "Utak időben",
+      "new": "Utazások időbeli alakulása",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you still have saved are counted again.",
+      "old": "A még mentett utak újra beszámítanak.",
+      "new": "A korábban mentett, azóta sem törölt utazások újra beleszámítanak.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:67"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "A gyakori útjaid a Mentettek között ingázásként jelennek meg beállításra. Az eszközödön marad.",
+      "new": "A Mentett lapon a gyakran megtett útjaidat napi útvonalként állíthatod be. Az adatok az eszközödön maradnak.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+      "old": "Utak, kilométerek, a késések miatt elvesztett idő és az éved összefoglalója, csak a telefonodon.",
+      "new": "Utazások, kilométerek, a késések miatt elvesztett idő és az éves összefoglalód, csak a telefonodon.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "old": "A járatok, vonalak és állomások mutatják, merre nézel, a megállók nevét és a helymeghatározás gombot.",
+      "new": "A járatok, vonalak és állomások térképén látod, hol vagy és merre nézel. A megállók neve és a helymeghatározás gombja is megjelenik.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+      "old": "Írj be egy címet, megállót vagy helyet. A Publit megtalálja az utat onnan, ahol vagy, azonnali indulással.",
+      "new": "Írj be egy címet, megállót vagy helyet. A Publit azonnali indulással tervez útvonalat a jelenlegi helyzetedtől.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "GuidedTour:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "Legfeljebb két órával előtte a Publit megkeresi a járatot: „Indulj …-kor” tíz perccel indulás előtt, és értesítés, ha késik vagy elmarad. Az eszközödön marad.",
+      "new": "A Publit akár két órával korábban megkeresi az útvonalat. Tíz perccel azelőtt, hogy el kell indulnod, megkapod az „Indulj …-kor” értesítést. Akkor is szól, ha késik vagy kimarad a járat. Az adatok az eszközödön maradnak.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Use exit %@",
+      "old": "Használd a(z) %@ kijáratot",
+      "new": "Kijárat: %@",
+      "reason": "Artikel vor variabler Ausgangsnummer vermieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "A VOR, Bécs és a tartományok jegyei csak a saját régiójuk útjait használják.",
+      "new": "A VOR, Bécs és az egyes tartományok jegyeivel a Publit csak az adott régión belüli járatokkal tervez.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Vehicles as icons",
+      "old": "Járművek képként",
+      "new": "Járművek ikonként",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "SettingsView:408"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wallet passes and your own ticket",
+      "old": "Wallet-kártyák és saját jegyed",
+      "new": "Wallet-kártyák és a saját jegyed",
+      "reason": "Grammatik des Bedienelements korrigiert",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Figyelmeztetés, mielőtt egy átszállás elúszik",
+      "new": "A Publit szól, mielőtt lekésnéd a csatlakozást",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "Ha egy következő járat elmarad, egy átszállás valószínűleg nem sikerül vagy az út késik, a Publit jobb utat keres a következő megállóktól, és megmondja, mikor érkezel.",
+      "new": "Kimarad valamelyik következő járat, valószínűleg lekésed a csatlakozást, vagy késésben vagy? A Publit jobb útvonalat keres a következő megállóktól, és jelzi, mikor érnél célba.",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With a Deutschlandticket you get all regional routes.",
+      "old": "Deutschlandtickettel minden regionális járatot látsz.",
+      "new": "Deutschlandtickettel az összes regionális útvonalat látod.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ReleaseStory:252"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Year in review",
+      "old": "Évértékelő",
+      "new": "Éves összefoglaló",
+      "reason": "Rückblick statt Bewertung",
+      "context": "YearReviewView:120"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Látod, ha az élő idők elavultak.",
+      "new": "Látod, ha a valós idejű menetrendi adatok már nem frissek.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "%lld napon utaztál így, általában %@-ig érkezve. A Publit szól, mikor indulj és mikor késik.",
+      "new": "%lld napon utaztál ezen az útvonalon, és általában legkésőbb ekkor érkeztél meg: %@. A Publit szólhat, mikor indulj, és jelzi, ha késik a járat.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ in review",
+      "old": "Visszatekintés: %@",
+      "new": "Éves összefoglalód: %@",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "TravelStatsSections:27"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ is saved in Tickets.",
+      "old": "A(z) %@ el van mentve a Jegyek között.",
+      "new": "Mentve a Jegyek között: %@.",
+      "reason": "Artikel vor variablem Namen vermieden",
+      "context": "RouteOptionsView:113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your Deutschlandticket is saved in Tickets.",
+      "old": "A Deutschlandticketed el van mentve a Jegyekben.",
+      "new": "A Deutschlandticketedet megtalálod a Jegyek között.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your address, found.",
+      "old": "A címed, megtalálva.",
+      "new": "Megvan a címed.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:219"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ is unlikely",
+      "old": "Az átszállásod itt: %@ valószínűleg nem sikerül",
+      "new": "Valószínűleg nem lesz időd átszállni itt: %@",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Reroute:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ may not work.",
+      "old": "Lehet, hogy nem éred el az átszállást itt: %@.",
+      "new": "Lehet, hogy nem lesz időd átszállni itt: %@.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "LiveTripView:759"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute",
+      "old": "Napi utad",
+      "new": "A napi útvonalad",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "CommuteViews:299"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute, watched.",
+      "old": "Az ingázásod szemmel tartva.",
+      "new": "A Publit figyeli a napi útvonaladat.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:132"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled",
+      "old": "A csatlakozásod itt: %@ elmarad",
+      "new": "Kimarad a csatlakozó járat itt: %@",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "Reroute:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled – tap for other routes",
+      "old": "A csatlakozásod itt elmarad: %@ – koppints más útvonalakért",
+      "new": "Kimarad a csatlakozó járat itt: %@ – koppints más útvonalakért",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "ChangeWatch:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "A csatlakozás itt valószínűtlen: %@ – %lld alternatíva",
+      "new": "Valószínűleg lekésed a csatlakozást itt: %@ – %lld másik útvonal",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "A csatlakozás itt valószínűtlen: %@ – koppints más útvonalakért",
+      "new": "Valószínűleg lekésed a csatlakozást itt: %@ – koppints más útvonalakért",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+      "old": "Az utad a zárolási képernyőn és az Apple Watchon marad, a figyelmeztetés pedig egy megállóval előbb jön.",
+      "new": "Az utad végig látszik a zárolási képernyőn és az Apple Watchon. A Publit a leszállás előtt egy megállóval szól.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your section plans",
+      "old": "Szakaszos terveid",
+      "new": "Szakaszonként tervezett útjaid",
+      "reason": "Planung in Teilstrecken verdeutlicht",
+      "context": "SectionPlanView:239"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics and your year in review, computed on your device.",
+      "old": "A statisztikád és az éved összefoglalója, a saját eszközödön számolva.",
+      "new": "A statisztikáid és az éves összefoglalód a saját eszközödön készülnek.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics fill up as you save or start trips. Every trip that is over counts.",
+      "old": "A statisztikáid akkor telnek meg, ha utakat mentesz vagy indítasz. Minden befejezett út számít.",
+      "new": "A statisztikáid az elmentett vagy elindított utazásokkal bővülnek. Minden befejezett utazás számít.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:43"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "A jegyeid, beépítve.",
+      "new": "A jegyeid közvetlenül az appban.",
+      "reason": "Einheitliche Ticketbezeichnung"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+      "old": "Az utad csempékben, minden busz a térképen és a vonalak a saját színükben. A legtöbb a visszajelzéseidből született. Köszönjük.",
+      "new": "Az utad csempéken, minden busz a térképen, a vonalak a saját színükben. A legtöbb ötletet tőletek kaptuk. Köszönjük!",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Az utad csempékben, minden busz a térképen, a vonalak saját színükben és a saját statisztikád. A legtöbb a visszajelzéseitekből jött. Köszönjük.",
+      "new": "Az utad csempéken, minden busz a térképen, a vonalak a saját színükben és a saját statisztikáid. A legtöbb ötletet tőletek kaptuk. Köszönjük!",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles.",
+      "old": "Az utad csempékben.",
+      "new": "Az utad csempéken.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip now follows the %1$@ that left at %2$@. Arrival: %3$@.",
+      "old": "Az utad most a %2$@-kor indult %1$@ járatot követi. Érkezés: %3$@.",
+      "new": "A Publit mostantól ezt a járatot követi: %2$@-kor indult %1$@. Érkezés: %3$@.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "RunSwitch:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip runs %lld min late",
+      "old": "Az utad %lld percet késik",
+      "new": "%lld perc késésben vagy",
+      "reason": "Übliche Verspätungsangabe im Fahrgastverkehr",
+      "context": "Reroute:182"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your update, explained",
+      "old": "A frissítésed, elmagyarázva",
+      "new": "A frissítés újdonságai részletesen",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Kicsinyíts, és látod a vasúthálózatot és a távolsági vonatokat élőben a határokon át. Beállítások → Térkép elrejti a vonalakat vagy járműveket.",
+      "new": "Kicsinyítsd le a térképet, hogy a határokon túl is lásd a vasúthálózatot és a távolsági vonatok valós idejű helyzetét. A Beállítások → Térkép menüben elrejtheted a vonalakat vagy a járműveket.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "ReleaseStory:175"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "of your arrivals on time",
+      "old": "érkezéseidből pontos",
+      "new": "pontos érkezések aránya",
+      "reason": "Aussage als Beschriftung unter Prozentwert",
+      "context": "YearReviewView:305"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "“I'm already on board” finds your vehicle, also when it runs late.",
+      "old": "A „Már a járművön ülök” megtalálja a járművedet, akkor is, ha késik.",
+      "new": "A „Már a járművön ülök” funkció akkor is megtalálja a járművedet, ha késik.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    }
+  ]
+}

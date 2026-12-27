@@ -1,0 +1,2201 @@
+{
+  "language": "el",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 617,
+  "changed": 276,
+  "highlights": [
+    19,
+    33,
+    46,
+    78,
+    85,
+    106,
+    119,
+    232,
+    242,
+    247
+  ],
+  "nativeReview": [
+    "Ταιριάζει ο πληθυντικός ευγενείας στο «Καλώς ήρθατε στο Publit» και στην ξενάγηση; Στα παλαιότερα κείμενα χρησιμοποιούνται και ο ενικός και ο πληθυντικός.",
+    "Στο μήνυμα «Μάλλον χάνετε την ανταπόκριση στη στάση %@», ταιριάζει η λέξη «στάση» και σε σιδηροδρομικό σταθμό;",
+    "Ακούγεται φυσική η εντολή προς το Siri «Πήγαινέ με προς ${place} με το ${applicationName}» με ελληνικά και ξένα τοπωνύμια;"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://telematics.oasa.gr/",
+    "https://www.hellenictrain.gr/organosi-taksidiou/oroi-kanonismoi/oroi-metaforas/",
+    "https://www.hellenictrain.gr/eisitiria-kartes/eisitiria/eniaio-eisitirion/",
+    "https://www.ktelmacedonia.gr/gr/departure_lines/list/",
+    "https://www.stasy.gr/επικοινωνία/συνήθεις-ερωτήσεις-faq/",
+    "https://support.apple.com/el-gr/guide/watch/apd8d0b9c582/watchos"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer lists routes the wrong way round.",
+      "old": "Η «Άφιξη» δεν δείχνει πια διαδρομές προς τη λάθος κατεύθυνση.",
+      "new": "Με την επιλογή «Άφιξη έως» δεν εμφανίζονται πια διαδρομές προς τη λάθος κατεύθυνση.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "\"Arrive by\" no longer swaps where you board and get off.",
+      "old": "Το «Άφιξη έως» δεν αντιστρέφει πια επιβίβαση και αποβίβαση.",
+      "new": "Η επιλογή «Άφιξη έως» δεν αντιστρέφει πια τα σημεία επιβίβασης και αποβίβασης.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ at %@ is cancelled",
+      "old": "Το %@ των %@ ακυρώθηκε",
+      "new": "Το δρομολόγιο %@ στις %@ δεν εκτελείται",
+      "reason": "Ausfall statt Stornierung",
+      "context": "CommuteMonitor:94"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is %lld min late.",
+      "old": "Το %@ έχει καθυστέρηση %lld λεπτά.",
+      "new": "Το %@ έχει καθυστέρηση %lld λεπ.",
+      "reason": "Zeitangabe funktioniert auch mit der Zahl 1",
+      "context": "CityGuide:215"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of the way around the Earth",
+      "old": "Το %@ του γύρου της Γης",
+      "new": "Το %@ της περιφέρειας της Γης",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "YearReviewView:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ of your kilometres",
+      "old": "Το %@ των χιλιομέτρων σου",
+      "new": "Το %@ των χιλιομέτρων σας",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "YearReviewView:243"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ on time",
+      "old": "%@ στην ώρα",
+      "new": "%@ στην ώρα τους",
+      "reason": "Pünktlichkeitsanteil",
+      "context": "TravelStatsSections:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@: get off at",
+      "old": "%@: αποβίβαση σε",
+      "new": "%@: σημείο αποβίβασης",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ChangePointView:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld bugs fixed",
+      "old": "%lld διορθώσεις",
+      "new": "%lld διορθωμένα σφάλματα",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStoryView:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%lld rides",
+      "old": "%lld διαδρομές",
+      "new": "%lld δρομολόγια",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "1 ride",
+      "old": "1 διαδρομή",
+      "new": "1 δρομολόγιο",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "TravelStatsSections:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A better way, in time.",
+      "old": "Καλύτερος δρόμος, έγκαιρα.",
+      "new": "Καλύτερη διαδρομή την κατάλληλη στιγμή.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ReleaseStory:136"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A busy server no longer empties the route list.",
+      "old": "Ένας φορτωμένος διακομιστής δεν αδειάζει πια τη λίστα.",
+      "new": "Η λίστα διαδρομών δεν αδειάζει πια όταν ο διακομιστής είναι υπερφορτωμένος.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:250"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A get-off alert on any ride, from the departures.",
+      "old": "Ειδοποίηση αποβίβασης σε κάθε διαδρομή, από τις αναχωρήσεις.",
+      "new": "Από τον πίνακα αναχωρήσεων μπορείτε να ορίσετε ειδοποίηση αποβίβασης για οποιοδήποτε δρομολόγιο.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStoryK:162"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A guided tour through the app: Settings → Community.",
+      "old": "Μια ξενάγηση στην εφαρμογή: Ρυθμίσεις → Κοινότητα.",
+      "new": "Περιήγηση στην εφαρμογή από τις Ρυθμίσεις → Κοινότητα.",
+      "reason": "Rundgang durch die App präzisiert",
+      "context": "ReleaseStory:208"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A lighter Plan form.",
+      "old": "Πιο ελαφριά φόρμα σχεδιασμού.",
+      "new": "Πιο απλή φόρμα στην καρτέλα «Σχεδιασμός».",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A ride's line on the map follows the real tracks.",
+      "old": "Η γραμμή μιας διαδρομής στον χάρτη ακολουθεί τις πραγματικές γραμμές.",
+      "new": "Στον χάρτη η διαδρομή του τρένου ακολουθεί τις πραγματικές σιδηροδρομικές γραμμές.",
+      "reason": "Gleisbezug der eingezeichneten Fahrt präzisiert"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "A saved trip without rides no longer closes the app.",
+      "old": "Ένα αποθηκευμένο ταξίδι χωρίς διαδρομές δεν κλείνει πια την εφαρμογή.",
+      "new": "Η εφαρμογή δεν κλείνει πια όταν μια αποθηκευμένη διαδρομή δεν περιλαμβάνει κανένα δρομολόγιο.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:153"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "About %@ more to the platform than the planned walk (counted)",
+      "old": "Περίπου %@ περισσότερα μέχρι την αποβάθρα από την προγραμματισμένη διαδρομή (υπολογίστηκε)",
+      "new": "Επιπλέον απόσταση με τα πόδια μέχρι την αποβάθρα: περίπου %@ (έχει ήδη συνυπολογιστεί)",
+      "reason": "Gehstrecke bereits eingerechnet",
+      "context": "SmartRoutingViews:134"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a Wallet pass or your own ticket, and Publit shows the rides it covers.",
+      "old": "Πρόσθεσε μια κάρτα Wallet ή το δικό σου εισιτήριο, και το Publit δείχνει τις διαδρομές που καλύπτει.",
+      "new": "Προσθέστε μια κάρτα Wallet ή το δικό σας εισιτήριο για να δείτε σε ποια δρομολόγια ισχύει.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add a ticket from a PDF, a photo or a screenshot. It stays on your iPhone, ready for inspections, even offline.",
+      "old": "Πρόσθεσε ένα εισιτήριο από PDF, φωτογραφία ή στιγμιότυπο οθόνης. Μένει στο iPhone σου, έτοιμο για έλεγχο, ακόμα και εκτός σύνδεσης.",
+      "new": "Προσθέστε ένα εισιτήριο από PDF, φωτογραφία ή στιγμιότυπο οθόνης. Μένει στο iPhone σας και μπορείτε να το δείξετε στον έλεγχο ακόμα και εκτός σύνδεσης.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:73"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add stops, be there by a time, stay overnight. Each section gets its own ride.",
+      "old": "Πρόσθεσε στάσεις, φτάσε ως μια ώρα, μείνε το βράδυ. Κάθε τμήμα έχει τη δική του διαδρομή.",
+      "new": "Προσθέστε ενδιάμεσες στάσεις, ορίστε την ώρα άφιξης ή προγραμματίστε διανυκτέρευση. Κάθε τμήμα έχει το δικό του δρομολόγιο.",
+      "reason": "Planung in Teilstrecken verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Add tickets from Wallet pass files, and plan your journey around a ticket you already have.",
+      "old": "Προσθέστε εισιτήρια από αρχεία καρτών Wallet και σχεδιάστε το ταξίδι γύρω από ένα εισιτήριο που ήδη έχετε.",
+      "new": "Προσθέστε εισιτήρια από αρχεία καρτών Wallet και σχεδιάστε τη διαδρομή σας με βάση ένα εισιτήριο που έχετε ήδη.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "All your tickets",
+      "old": "Όλα τα εισιτήριά σου",
+      "new": "Όλα τα εισιτήριά σας",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:72"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Allow location for Publit's widgets in Settings.",
+      "old": "Επιτρέψτε την τοποθεσία για τα widget του Publit στις Ρυθμίσεις.",
+      "new": "Στις Ρυθμίσεις, επιτρέψτε στα widget του Publit να έχουν πρόσβαση στην τοποθεσία σας.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "ShortcutsWidget:270"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Almost everything in this update started as a message, a vote or a bug report. Thank you.",
+      "old": "Σχεδόν όλα σε αυτή την ενημέρωση ξεκίνησαν ως μήνυμα, ψήφος ή αναφορά σφάλματος. Ευχαριστώ.",
+      "new": "Σχεδόν όλα όσα φέρνει αυτή η ενημέρωση ξεκίνησαν από ένα μήνυμα, μια ψήφο ή μια αναφορά σφάλματος. Ευχαριστούμε!",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:215"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Already on board?",
+      "old": "Ήδη μέσα;",
+      "new": "Έχετε ήδη επιβιβαστεί;",
+      "reason": "Weiterfahrt im aktuellen Fahrzeug verdeutlicht",
+      "context": "ReleaseStory:144"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "And many smaller ones. Thanks to everyone who reported them.",
+      "old": "Και πολλά μικρότερα. Ευχαριστώ όσους τα ανέφεραν.",
+      "new": "Και πολλά μικρότερα σφάλματα. Ευχαριστούμε όσους τα ανέφεραν!",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStoryView:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Anywhere nearby opens reliably.",
+      "old": "Το «Οπουδήποτε κοντά» ανοίγει αξιόπιστα.",
+      "new": "Η επιλογή «Οπουδήποτε κοντά» ανοίγει πλέον κάθε φορά.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:200"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Areas without timetable data are hatched instead of grey.",
+      "old": "Οι περιοχές χωρίς δρομολόγια είναι διαγραμμισμένες αντί για γκρι.",
+      "new": "Οι περιοχές χωρίς στοιχεία δρομολογίων εμφανίζονται με διαγράμμιση αντί για γκρι χρώμα.",
+      "reason": "Datenverfügbarkeit",
+      "context": "ReleaseStory:203"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Around large stations, the line on the map no longer runs over tracks your train never takes.",
+      "old": "Κοντά σε μεγάλους σταθμούς, η γραμμή στον χάρτη δεν περνά πια από γραμμές που το τρένο σας δεν χρησιμοποιεί.",
+      "new": "Κοντά σε μεγάλους σταθμούς, η διαδρομή στον χάρτη δεν περνά πια από γραμμές που δεν χρησιμοποιεί το τρένο σας.",
+      "reason": "Gleisbezug der eingezeichneten Fahrt präzisiert",
+      "context": "Notes113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arr. %@ · dep. %@",
+      "old": "Άφ. %@ · αν. %@",
+      "new": "Άφ. %@ · αναχ. %@",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "TripProgress:146"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrivals at your destination with live times. Under 1 min late counts as on time.",
+      "old": "Αφίξεις στον προορισμό με ζωντανούς χρόνους. Κάτω από 1 λεπτό καθυστέρηση μετράει ως στην ώρα.",
+      "new": "Αφίξεις στον προορισμό σας με στοιχεία σε πραγματικό χρόνο. Αν η καθυστέρηση είναι μικρότερη από 1 λεπτό, η άφιξη θεωρείται έγκαιρη.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "TravelStatsSections:171"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrive by %@, %lld min before departure: 2 hours within the Schengen area, 3 hours outside it, 30 minutes less with hand luggage only. Your airline's advice comes first.",
+      "old": "Άφιξη έως τις %@, %lld λεπτά πριν την αναχώρηση: 2 ώρες εντός Σένγκεν, 3 ώρες εκτός, 30 λεπτά λιγότερο μόνο με χειραποσκευή. Προηγούνται οι οδηγίες της αεροπορικής σας.",
+      "new": "Φτάστε στο αεροδρόμιο έως τις %@, δηλαδή %lld λεπτά πριν από την αναχώρηση. Υπολογίστε 2 ώρες για πτήσεις εντός Σένγκεν και 3 ώρες για πτήσεις εκτός Σένγκεν. Αν έχετε μόνο χειραποσκευή, υπολογίστε 30 λεπτά λιγότερο. Ακολουθήστε κατά προτεραιότητα τις οδηγίες της αεροπορικής σας εταιρείας.",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "FlightViews:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Arrives %@, %@ too late",
+      "old": "Άφιξη %@, %@ αργά",
+      "new": "Άφιξη στις %@, %@ μετά την επιθυμητή ώρα",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "SectionPlanStopViews:242"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At a change, Publit says where to board. Not right? Tap to correct it.",
+      "old": "Σε μια μετεπιβίβαση, το Publit λέει πού να επιβιβαστείτε. Δεν είναι σωστό; Πατήστε για διόρθωση.",
+      "new": "Κατά τη μετεπιβίβαση, το Publit σάς δείχνει πού να επιβιβαστείτε. Δεν είναι σωστό το σημείο; Πατήστε για να το διορθώσετε.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "ReleaseStory:188"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "At the stop, Publit switches to the ride by itself.",
+      "old": "Στη στάση, το Publit περνά μόνο του στη διαδρομή.",
+      "new": "Στη στάση, το Publit εμφανίζει αυτόματα το δρομολόγιο.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:466"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Austrian regional trains show their line, like \"R 44\".",
+      "old": "Τα αυστριακά περιφερειακά τρένα δείχνουν τη γραμμή τους, π.χ. «R 44».",
+      "new": "Στα περιφερειακά τρένα της Αυστρίας εμφανίζεται ο κωδικός της γραμμής, π.χ. «R 44».",
+      "reason": "Liniennummer und Fahrt unterschieden",
+      "context": "ReleaseStory:249"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Back to the planned connection",
+      "old": "Επιστροφή στη σχεδιασμένη σύνδεση",
+      "new": "Επιστροφή στην αρχική διαδρομή",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "RunSwitchRow:36"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Based on %lld past trips",
+      "old": "Βάσει %lld προηγούμενων δρομολογίων",
+      "new": "Προηγούμενες διαδρομές που λήφθηκαν υπόψη: %lld",
+      "reason": "Zahl ohne erzwungenen Plural",
+      "context": "SmartRoutingViews:97"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Be the first!",
+      "old": "Γίνετε οι πρώτοι!",
+      "new": "Κάντε την πρώτη πρόταση!",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "WishesView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Bike routes plan at your pace, taken from Apple Health if you like.",
+      "old": "Οι διαδρομές με ποδήλατο ακολουθούν τον ρυθμό σας, από το Apple Υγεία αν θέλετε.",
+      "new": "Το Publit σχεδιάζει ποδηλατικές διαδρομές με βάση τον ρυθμό σας. Αν θέλετε, χρησιμοποιεί την ταχύτητα που έχει καταγράψει η εφαρμογή «Υγεία» της Apple.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:192"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Busiest month",
+      "old": "Πιο πολυάσχολος μήνας",
+      "new": "Ο μήνας με τις περισσότερες διαδρομές",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "YearReviewView:178"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Buttons, lists and loading look the same everywhere.",
+      "old": "Κουμπιά, λίστες και φόρτωση μοιάζουν ίδια παντού.",
+      "new": "Τα κουμπιά, οι λίστες και οι οθόνες φόρτωσης έχουν παντού την ίδια εμφάνιση.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "CO₂ saved against the car",
+      "old": "CO₂ λιγότερο από το αυτοκίνητο",
+      "new": "Εξοικονόμηση CO₂ σε σύγκριση με το αυτοκίνητο",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "TravelStatsSections:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at",
+      "old": "Αλλαγή σε",
+      "new": "Μετεπιβίβαση σε",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "ChangePointView:79"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change at %@ may be tight",
+      "old": "Η μετεπιβίβαση στο %@ ίσως είναι οριακή",
+      "new": "Ίσως δεν προλάβετε τη μετεπιβίβαση στη στάση %@",
+      "reason": "Artikel und Kasus vor variablen Ortsnamen vermieden",
+      "context": "PlanView:950"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change somewhere else",
+      "old": "Αλλαγή αλλού",
+      "new": "Μετεπιβίβαση αλλού",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "ChangePointView:71"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Change where you want",
+      "old": "Αλλαγή όπου θέλεις",
+      "new": "Μετεπιβίβαση όπου θέλετε",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes get a percentage only where Publit has measured how late the vehicles really run; elsewhere it says Estimate.",
+      "old": "Οι μετεπιβιβάσεις δείχνουν ποσοστό μόνο όπου το Publit έχει μετρήσει τις πραγματικές καθυστερήσεις· αλλού γράφει Εκτίμηση.",
+      "new": "Το Publit δείχνει τις πιθανότητες να προλάβετε την ανταπόκριση ως ποσοστό μόνο όπου έχει μετρήσει τις πραγματικές καθυστερήσεις. Αλλού εμφανίζεται η ένδειξη «Εκτίμηση».",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Changes that work: at least two minutes, checked with the real walk.",
+      "old": "Μετεπιβιβάσεις που πετυχαίνουν: τουλάχιστον δύο λεπτά, ελεγμένες με την πραγματική διαδρομή με τα πόδια.",
+      "new": "Το Publit προβλέπει τουλάχιστον δύο λεπτά για μετεπιβίβαση και υπολογίζει την πραγματική απόσταση με τα πόδια.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose Deutschlandticket, KlimaTicket, GA and more in Route options; routes stay within what they cover.",
+      "old": "Επιλέξτε Deutschlandticket, KlimaTicket, GA και άλλα στις επιλογές διαδρομής· οι διαδρομές μένουν στην ισχύ τους.",
+      "new": "Στις «Επιλογές διαδρομής» επιλέξτε το εισιτήριό σας, π.χ. Deutschlandticket, KlimaTicket ή GA. Θα δείτε μόνο διαδρομές για τις οποίες ισχύει.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Choose a radius around your destination, and Publit finds the stop where you can be picked up.",
+      "old": "Διάλεξε μια ακτίνα γύρω από τον προορισμό σου και το Publit βρίσκει τη στάση όπου μπορούν να σε πάρουν.",
+      "new": "Ορίστε μια ακτίνα γύρω από τον προορισμό σας και το Publit θα βρει τη στάση όπου μπορούν να σας παραλάβουν.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStory:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Καθημερινές διαδρομές που σε προειδοποιούν νωρίς, καλύτερος δρόμος όταν αλλάζουν τα σχέδια και τα δικά σου στατιστικά. Τα περισσότερα ήρθαν από τα σχόλιά σας. Ευχαριστούμε.",
+      "new": "Έγκαιρες ειδοποιήσεις για τις καθημερινές σας διαδρομές, καλύτερη διαδρομή αν αλλάξουν τα σχέδιά σας και προσωπικά στατιστικά. Οι περισσότερες ιδέες προήλθαν από τα σχόλιά σας. Ευχαριστούμε!",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStory:128"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Connection kept",
+      "old": "Η σύνδεση κρατήθηκε",
+      "new": "Η διαδρομή διατηρήθηκε",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Couldn't load the station plan",
+      "old": "Δεν ήταν δυνατή η φόρτωση του χάρτη σταθμού",
+      "new": "Δεν ήταν δυνατή η φόρτωση του χάρτη του σταθμού",
+      "reason": "Haltekarte und Stationsplan unterschieden",
+      "context": "StationPlanView:31"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Countdowns are on time after the phone wakes up.",
+      "old": "Οι αντίστροφες μετρήσεις είναι σωστές όταν ξυπνά το κινητό.",
+      "new": "Οι αντίστροφες μετρήσεις παραμένουν σωστές όταν ενεργοποιείται ξανά η οθόνη του κινητού.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:253"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Data gaps",
+      "old": "Κενά δεδομένων",
+      "new": "Ελλιπή δεδομένα",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "StationMapView:952"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Disruption at %@: %@",
+      "old": "Διαταραχή στο %@: %@",
+      "new": "Πρόβλημα στη στάση %@: %@",
+      "reason": "Artikel und Kasus vor variablen Ortsnamen vermieden",
+      "context": "DisruptionMarks:67"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Enter your flight from %@ and arrive in good time.",
+      "old": "Εισαγάγετε την πτήση σας από %@ και φτάστε έγκαιρα.",
+      "new": "Συμπληρώστε τα στοιχεία της πτήσης σας από %@ για να φτάσετε εγκαίρως στο αεροδρόμιο.",
+      "reason": "Flugbezug",
+      "context": "FlightViews:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Estimated from your last location and the stop times.",
+      "old": "Εκτίμηση από την τελευταία σου θέση και τα δρομολόγια.",
+      "new": "Εκτίμηση με βάση την τελευταία γνωστή θέση σας και τις ώρες διέλευσης από τις στάσεις.",
+      "reason": "Zeitangaben an Halten präzisiert",
+      "context": "RideEstimate:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Finds the stops within a radius you choose, nearest first. Pass them on to “Next departures” or use their name, distance and coordinates in your shortcut.",
+      "old": "Βρίσκει τις στάσεις μέσα στην ακτίνα που επιλέγετε, πρώτα την πλησιέστερη. Περάστε τις στο «Επόμενες αναχωρήσεις» ή χρησιμοποιήστε όνομα, απόσταση και συντεταγμένες στη συντόμευσή σας.",
+      "new": "Βρίσκει τις στάσεις στην ακτίνα που επιλέγετε, ξεκινώντας από την πλησιέστερη. Δώστε τις ως είσοδο στην ενέργεια «Επόμενες αναχωρήσεις» ή χρησιμοποιήστε το όνομα, την απόσταση και τις συντεταγμένες τους στη συντόμευσή σας.",
+      "reason": "Sortierung nach Abfahrtszeit klargestellt",
+      "context": "PublitIntents:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Follow it on the lock screen and in the Dynamic Island.",
+      "old": "Παρακολουθήστε τη στην οθόνη κλειδώματος και στο Dynamic Island.",
+      "new": "Παρακολουθήστε τη διαδρομή σας στην οθόνη κλειδώματος και στο Dynamic Island.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "TripView:244"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "For walks out of a station, Publit asks OpenStreetMap (Overpass) for the number of the exit. It only gets the exit's location.",
+      "old": "Για διαδρομές έξω από σταθμό, το Publit ρωτά το OpenStreetMap (Overpass) για τον αριθμό της εξόδου. Λαμβάνει μόνο τη θέση της εξόδου.",
+      "new": "Για τις διαδρομές με τα πόδια προς την έξοδο ενός σταθμού, το Publit ζητά τον αριθμό της εξόδου από το OpenStreetMap (Overpass). Στέλνει μόνο την τοποθεσία της εξόδου.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:638"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "From your bike rides in Apple Health",
+      "old": "Από τις διαδρομές σου με ποδήλατο στην Υγεία της Apple",
+      "new": "Από τις ποδηλατικές διαδρομές σας στην εφαρμογή «Υγεία» της Apple",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "SmartRoutingViews:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@ · %@ from here",
+      "old": "Αποβίβαση σε %1$@ · %2$@ από εδώ",
+      "new": "Αποβίβαση: %1$@ · %2$@ από εδώ",
+      "reason": "Artikel und Kasus vor variablen Ortsnamen vermieden",
+      "context": "ReleaseStoryView:968"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get off at %@: %@ at %@, arrive %@.",
+      "old": "Κατεβείτε στο %1$@: %2$@ στις %3$@, άφιξη %4$@.",
+      "new": "Κατεβείτε στη στάση %1$@. Συνέχεια με %2$@ στις %3$@, άφιξη στις %4$@.",
+      "reason": "Artikel und Kasus vor variablen Ortsnamen vermieden",
+      "context": "Reroute:194"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Get-off alert: a notification with sound before your stop, so you know when to get off.",
+      "old": "Ειδοποίηση αποβίβασης: μια ειδοποίηση με ήχο πριν από τη στάση σου, για να ξέρεις πότε να κατέβεις.",
+      "new": "Ειδοποίηση αποβίβασης: λαμβάνετε ηχητική ειδοποίηση πριν από τη στάση σας για να ξέρετε πότε να κατεβείτε.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "SettingsView:375"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Guided, live",
+      "old": "Καθοδήγηση ζωντανά",
+      "new": "Καθοδήγηση σε πραγματικό χρόνο",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "GuidedTour:68"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hide a line you never take.",
+      "old": "Κρύψε μια γραμμή που δεν παίρνεις ποτέ.",
+      "new": "Κρύψτε μια γραμμή που δεν χρησιμοποιείτε ποτέ.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStory:156"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hold the Dynamic Island during a trip to see the next step, your vehicle and when you arrive.",
+      "old": "Κράτησε πατημένο το Dynamic Island κατά τη διαδρομή για να δεις το επόμενο βήμα, το όχημά σου και πότε φτάνεις.",
+      "new": "Κατά τη διαδρομή, κρατήστε πατημένο το Dynamic Island για να δείτε το επόμενο βήμα, το όχημά σας και την ώρα άφιξης.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "Notes106"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Home addresses with a house number are found.",
+      "old": "Οι διευθύνσεις σπιτιού με αριθμό βρίσκονται.",
+      "new": "Το Publit βρίσκει τη διεύθυνση του σπιτιού σας και με τον αριθμό της οδού.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:245"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Honest change chances",
+      "old": "Ειλικρινείς πιθανότητες μετεπιβίβασης",
+      "new": "Ρεαλιστική εκτίμηση για το αν προλαβαίνετε την ανταπόκριση",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Hours on board",
+      "old": "Ώρες εν κινήσει",
+      "new": "Ώρες στο όχημα",
+      "reason": "Dauer im Fahrzeug",
+      "context": "YearReviewView:426"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "How long your changes take, from your started trips. Stays on this iPhone.",
+      "old": "Πόσο διαρκούν οι μετεπιβιβάσεις σας, από τις διαδρομές που ξεκινήσατε. Μένει σε αυτό το iPhone.",
+      "new": "Το Publit υπολογίζει πόσο διαρκούν οι μετεπιβιβάσεις σας με βάση τις διαδρομές που έχετε ξεκινήσει. Τα δεδομένα μένουν μόνο σε αυτό το iPhone.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "SmartRoutingViews:281"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
+      "old": "Αν ακυρωθεί ένα δρομολόγιο ή μια μετεπιβίβαση δεν βγαίνει, η ζωντανή διαδρομή προτείνει καλύτερο δρόμο από τις επόμενες στάσεις.",
+      "new": "Αν ματαιωθεί ένα δρομολόγιο ή δεν προλαβαίνετε την ανταπόκριση, το Publit προτείνει στη διάρκεια του ταξιδιού μια καλύτερη διαδρομή από τις επόμενες στάσεις.",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "ReleaseStory:137"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep my trip",
+      "old": "Κράτα το ταξίδι μου",
+      "new": "Διατήρηση της διαδρομής μου",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "LiveTripView:1333"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Keep this connection",
+      "old": "Κράτηση αυτής της σύνδεσης",
+      "new": "Διατήρηση αυτής της διαδρομής",
+      "reason": "Keine Reservierung",
+      "context": "SectionPlanSectionViews:130"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Kept on this ride because you are still on board.",
+      "old": "Μένει σε αυτή τη διαδρομή, επειδή είστε ακόμα μέσα.",
+      "new": "Εξακολουθείτε να βλέπετε αυτό το δρομολόγιο επειδή δεν έχετε κατέβει ακόμα.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:295"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Last shows the latest you can leave and still get there, and a late train stays in the list.",
+      "old": "Το «Τελευταίο» δείχνει πόσο αργά μπορείς να φύγεις και να φτάσεις, και ένα καθυστερημένο τρένο μένει στη λίστα.",
+      "new": "Η επιλογή «Τελευταίο» δείχνει μέχρι τι ώρα μπορείτε να ξεκινήσετε για να φτάσετε στον προορισμό σας. Τα τρένα που έχουν καθυστέρηση παραμένουν στη λίστα.",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late and the trip moved on? Keep the ride on screen until you get off.",
+      "old": "Καθυστέρηση και η διαδρομή προχώρησε; Κρατήστε τη στην οθόνη μέχρι να κατεβείτε.",
+      "new": "Έχετε καθυστέρηση και η εφαρμογή δείχνει ήδη το επόμενο τμήμα; Κρατήστε το τρέχον δρομολόγιο στην οθόνη μέχρι να κατεβείτε.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:307"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Late trains: the live trip stays with you on board.",
+      "old": "Καθυστερημένα τρένα: η ζωντανή διαδρομή μένει μαζί σου στο τρένο.",
+      "new": "Αν το τρένο σας καθυστερήσει, το Publit συνεχίζει να το δείχνει μέχρι να κατεβείτε.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:150"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Later connections were searched too. Try another time, or show all routes.",
+      "old": "Αναζητήθηκαν και μεταγενέστερες συνδέσεις. Δοκιμάστε άλλη ώρα ή δείτε όλες τις διαδρομές.",
+      "new": "Έγινε αναζήτηση και για διαδρομές με μεταγενέστερη αναχώρηση. Δοκιμάστε άλλη ώρα ή δείτε όλες τις διαδρομές.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "PlanView:716"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learned from %lld changes. Stays on this iPhone.",
+      "old": "Μάθηση από %lld μετεπιβιβάσεις. Μένει σε αυτό το iPhone.",
+      "new": "Μετεπιβιβάσεις που λήφθηκαν υπόψη: %lld. Τα δεδομένα μένουν μόνο σε αυτό το iPhone.",
+      "reason": "Zahl ohne erzwungenen Plural",
+      "context": "SmartRoutingViews:280"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Learns how you change",
+      "old": "Μαθαίνει πώς αλλάζετε",
+      "new": "Μαθαίνει πώς κάνετε μετεπιβίβαση",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave at %@: %@",
+      "old": "Φύγετε στις %@: %@",
+      "new": "Ξεκινήστε στις %@: %@",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "CommuteMonitor:123"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Leave by %@",
+      "old": "Φύγετε έως τις %@",
+      "new": "Ξεκινήστε το αργότερο στις %@",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "FlightViews:28"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Line colours on the map match the badges again.",
+      "old": "Τα χρώματα των γραμμών στον χάρτη ταιριάζουν ξανά με τα σήματα.",
+      "new": "Τα χρώματα των γραμμών στον χάρτη ταιριάζουν ξανά με τα χρώματα στις ετικέτες τους.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "ReleaseStory:152"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live around you",
+      "old": "Ζωντανά γύρω σας",
+      "new": "Γύρω σας σε πραγματικό χρόνο",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStoryView:960"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live data from %@. Not updated since.",
+      "old": "Ζωντανά δεδομένα από τις %@. Δεν ενημερώθηκαν από τότε.",
+      "new": "Τελευταία ενημέρωση σε πραγματικό χρόνο στις %@. Δεν υπάρχουν νεότερα δεδομένα.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "LiveMap:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live on your lock screen.",
+      "old": "Ζωντανά στην οθόνη κλειδώματος.",
+      "new": "Σε πραγματικό χρόνο στην οθόνη κλειδώματος.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times come from the right direction.",
+      "old": "Οι ζωντανές ώρες έρχονται από τη σωστή κατεύθυνση.",
+      "new": "Οι ώρες σε πραγματικό χρόνο αντιστοιχούν πλέον στη σωστή κατεύθυνση.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times of buses around Lisbon",
+      "old": "Ζωντανές ώρες λεωφορείων γύρω από τη Λισαβόνα",
+      "new": "Ώρες διέλευσης λεωφορείων σε πραγματικό χρόνο στην περιοχή της Λισαβόνας",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "LiveSourcesView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Live times update every 30 seconds while you ride.",
+      "old": "Οι ζωντανές ώρες ενημερώνονται κάθε 30 δευτερόλεπτα στη διαδρομή.",
+      "new": "Κατά τη διαδρομή, οι ώρες σε πραγματικό χρόνο ανανεώνονται κάθε 30 δευτερόλεπτα.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:196"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Longer wait: %lld min at %@",
+      "old": "Μεγαλύτερη αναμονή: %lld λεπ. στο %@",
+      "new": "Μεγαλύτερη αναμονή: %lld λεπ. στη στάση %@",
+      "reason": "Artikel und Kasus vor variablen Ortsnamen vermieden",
+      "context": "LongerWait:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+      "old": "Κάνε μια αποθηκευμένη σύνδεση καθημερινή διαδρομή: το Publit σου λέει πότε να φύγεις και σε προειδοποιεί νωρίς για καθυστερήσεις.",
+      "new": "Ορίστε μια αποθηκευμένη διαδρομή ως καθημερινή. Το Publit σάς ενημερώνει πότε να ξεκινήσετε και σας προειδοποιεί έγκαιρα για καθυστερήσεις.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:133"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Map data © OpenStreetMap contributors. Ways are straight lines through the nearest lift, escalator or stair, not a route through the corridors.",
+      "old": "Δεδομένα χάρτη © συντελεστές OpenStreetMap. Οι διαδρομές είναι ευθείες γραμμές μέσω του πλησιέστερου ανελκυστήρα, κυλιόμενης σκάλας ή σκάλας, όχι διαδρομή μέσα από τους διαδρόμους.",
+      "new": "Δεδομένα χάρτη © συντελεστές του OpenStreetMap. Οι ευθείες γραμμές περνούν από τον πλησιέστερο ανελκυστήρα, την κυλιόμενη σκάλα ή τη σκάλα. Δεν ακολουθούν τους διαδρόμους του σταθμού.",
+      "reason": "Fußwegführung präzisiert",
+      "context": "StationPlanView:45"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Modes, walking and changes as tiles you tap, instead of long lists.",
+      "old": "Μέσα, περπάτημα και αλλαγές ως κάρτες που πατάς, αντί για μεγάλες λίστες.",
+      "new": "Μέσα μεταφοράς, περπάτημα και μετεπιβιβάσεις σε πλακίδια που μπορείτε να πατήσετε αντί για μεγάλες λίστες.",
+      "reason": "Verständlichere Aussage zum Umstieg"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby can put the next departure first and finds lines by name.",
+      "old": "Το Κοντά μπορεί να βάζει πρώτη την επόμενη αναχώρηση και βρίσκει γραμμές με το όνομα.",
+      "new": "Στην καρτέλα «Κοντά» μπορείτε να εμφανίζετε πρώτη την επόμενη αναχώρηση και να αναζητάτε γραμμές με το όνομά τους.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:158"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearby is a map.",
+      "old": "Το Κοντά είναι χάρτης.",
+      "new": "Η καρτέλα «Κοντά» δείχνει πλέον χάρτη.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:228"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Nearest stop: %@, %@ away.",
+      "old": "Πλησιέστερη στάση: %@, σε %@.",
+      "new": "Πλησιέστερη στάση: %@, σε απόσταση %@.",
+      "reason": "Entfernung statt Zeit",
+      "context": "PublitIntents:109"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "New commute",
+      "old": "Νέα διαδρομή",
+      "new": "Νέα καθημερινή διαδρομή",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "FavoritesView:385"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No GPS: Publit places the vehicle between stops by its times, so it can be off where the operator sends no live times.",
+      "old": "Χωρίς GPS: το Publit τοποθετεί το όχημα ανάμεσα σε στάσεις βάσει των ωρών του, οπότε μπορεί να αποκλίνει όπου ο φορέας δεν στέλνει ζωντανές ώρες.",
+      "new": "Χωρίς GPS, το Publit εκτιμά τη θέση του οχήματος ανάμεσα στις στάσεις με βάση τις ώρες διέλευσης. Η εκτίμηση μπορεί να είναι ανακριβής αν ο φορέας δεν στέλνει στοιχεία σε πραγματικό χρόνο.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "LiveMap:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No account and no tracking: a random ID on this device marks your votes. The wish list does not store addresses.",
+      "old": "Χωρίς λογαριασμό και χωρίς παρακολούθηση: ένα τυχαίο ID σε αυτή τη συσκευή σημαδεύει τις ψήφους σας. Η λίστα δεν αποθηκεύει διευθύνσεις.",
+      "new": "Χωρίς λογαριασμό και χωρίς παρακολούθηση. Οι ψήφοι σας συνδέονται με ένα τυχαίο αναγνωριστικό σε αυτή τη συσκευή. Η λίστα επιθυμιών δεν αποθηκεύει διευθύνσεις.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "WishesView:82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No bike rides found in Apple Health yet.",
+      "old": "Δεν βρέθηκαν ακόμα διαδρομές με ποδήλατο στην Υγεία.",
+      "new": "Δεν βρέθηκαν ακόμα ποδηλατικές διαδρομές στην εφαρμογή «Υγεία» της Apple.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "SmartRoutingViews:260"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connection is fully covered by your tickets. Change them in Route options to see all.",
+      "old": "Καμία σύνδεση δεν καλύπτεται πλήρως από τα εισιτήριά σας. Αλλάξτε τα στις επιλογές διαδρομής για να δείτε όλες.",
+      "new": "Δεν βρέθηκε διαδρομή που να καλύπτεται πλήρως από τα εισιτήριά σας. Για να δείτε όλες τις διαδρομές, αλλάξτε την επιλογή εισιτηρίων στις «Επιλογές διαδρομής».",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "PlanModel:567"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No connections within your walking limit of %lld min. A longer walk in Route options may find more.",
+      "old": "Καμία σύνδεση εντός του ορίου περπατήματος %lld λεπτών. Ένα μεγαλύτερο περπάτημα στις Επιλογές διαδρομής ίσως βρει περισσότερες.",
+      "new": "Δεν βρέθηκαν διαδρομές με έως %lld λεπ. περπάτημα. Αν αυξήσετε τον χρόνο περπατήματος στις «Επιλογές διαδρομής», ίσως βρείτε περισσότερες.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden",
+      "context": "Reach:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No crash on older Apple Watches.",
+      "old": "Καμία κατάρρευση σε παλαιότερα Apple Watch.",
+      "new": "Η εφαρμογή δεν κλείνει πια απρόσμενα σε παλαιότερα μοντέλα Apple Watch.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No crash on the first launch on a Mac.",
+      "old": "Καμία κατάρρευση στην πρώτη εκκίνηση σε Mac.",
+      "new": "Η εφαρμογή δεν κλείνει πια απρόσμενα την πρώτη φορά που την ανοίγετε σε Mac.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No other connection arrives in time.",
+      "old": "Καμία άλλη σύνδεση δεν φτάνει έγκαιρα.",
+      "new": "Δεν υπάρχει άλλη διαδρομή για να φτάσετε εγκαίρως.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "CommuteMonitor:95"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No second vehicle next to you on the live map.",
+      "old": "Κανένα δεύτερο όχημα δίπλα σας στον ζωντανό χάρτη.",
+      "new": "Στον χάρτη σε πραγματικό χρόνο δεν εμφανίζεται πια δεύτερο όχημα δίπλα σας.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:255"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No stray straight lines across the city when zooming out.",
+      "old": "Όχι πια αδέσποτες ευθείες γραμμές πάνω από την πόλη όταν απομακρύνεις.",
+      "new": "Όταν κάνετε σμίκρυνση, δεν εμφανίζονται πια άσχετες ευθείες γραμμές που διασχίζουν την πόλη.",
+      "reason": "Kartendarstellung genauer beschrieben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No walk to the stop you start at or are standing at.",
+      "old": "Χωρίς περπάτημα στη στάση όπου ξεκινάτε ή στέκεστε.",
+      "new": "Το Publit δεν προσθέτει πια περπάτημα μέχρι τη στάση από την οποία ξεκινάτε ή στην οποία βρίσκεστε ήδη.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden",
+      "context": "ReleaseStory:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way found to this place in time. Choose another stop.",
+      "old": "Δεν βρέθηκε δρόμος εγκαίρως προς αυτό το μέρος. Διάλεξε άλλη στάση.",
+      "new": "Δεν βρέθηκε διαδρομή για να φτάσετε εδώ εγκαίρως. Επιλέξτε άλλη στάση.",
+      "reason": "Spätestmögliche Uhrzeit statt fester Uhrzeit",
+      "context": "ChangePointView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "No way on from this place to your destination. Choose another stop.",
+      "old": "Δεν υπάρχει δρόμος από εδώ προς τον προορισμό σου. Διάλεξε άλλη στάση.",
+      "new": "Δεν υπάρχει διαδρομή από εδώ προς τον προορισμό σας. Επιλέξτε άλλη στάση.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ChangePointView:184"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Not reliable here",
+      "old": "Μη αξιόπιστο εδώ",
+      "new": "Τα δεδομένα εδώ δεν είναι αξιόπιστα",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "CoverageBanner:22"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Notes from Publit, such as a timetable change, at the top of Nearby.",
+      "old": "Ειδοποιήσεις από το Publit, όπως μια αλλαγή δρομολογίων, στην κορυφή του Κοντά.",
+      "new": "Στο πάνω μέρος της καρτέλας «Κοντά» θα δείτε ενημερώσεις από το Publit, όπως ανακοινώσεις για αλλαγές στα δρομολόγια.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a later %@",
+      "old": "Σε επόμενο %@",
+      "new": "Σε μεταγενέστερο δρομολόγιο της γραμμής %@",
+      "reason": "Liniennummer und Fahrt unterschieden",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On a started trip Publit rechecks each change with live times and warns you, with alternatives, when it becomes unlikely.",
+      "old": "Σε μια διαδρομή που ξεκινήσατε, το Publit ελέγχει ξανά κάθε μετεπιβίβαση με ζωντανές ώρες και σας ειδοποιεί, με εναλλακτικές, όταν γίνει απίθανη.",
+      "new": "Μόλις ξεκινήσετε τη διαδρομή, το Publit ελέγχει ξανά κάθε μετεπιβίβαση με στοιχεία σε πραγματικό χρόνο. Αν κινδυνεύετε να χάσετε την ανταπόκριση, σας ειδοποιεί και προτείνει άλλες διαδρομές.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On an earlier %@",
+      "old": "Σε προηγούμενο %@",
+      "new": "Σε προηγούμενο δρομολόγιο της γραμμής %@",
+      "reason": "Liniennummer und Fahrt unterschieden",
+      "context": "RunSwitch:202"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On board",
+      "old": "Εν κινήσει",
+      "new": "Στο όχημα",
+      "reason": "Dauer im Fahrzeug",
+      "context": "YearReviewView:165"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On the walk to your stop, Publit shows another way that arrives earlier.",
+      "old": "Στον δρόμο προς τη στάση, το Publit δείχνει άλλη διαδρομή που φτάνει νωρίτερα.",
+      "new": "Καθώς περπατάτε προς τη στάση, το Publit δείχνει μια άλλη διαδρομή για να φτάσετε νωρίτερα.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "On these days Publit finds the connection that gets you there in time.",
+      "old": "Αυτές τις μέρες το Publit βρίσκει τη σύνδεση που σας φτάνει έγκαιρα.",
+      "new": "Τις ημέρες αυτές το Publit αναζητά διαδρομή για να φτάσετε εγκαίρως.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "CommuteViews:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One big button at the bottom, and routes in timetable order. Drag to compare.",
+      "old": "Ένα μεγάλο κουμπί κάτω και διαδρομές με σειρά δρομολογίων. Σύρετε για σύγκριση.",
+      "new": "Ένα μεγάλο κουμπί στο κάτω μέρος και διαδρομές με σειρά αναχώρησης. Σύρετε για σύγκριση.",
+      "reason": "Sortierung nach Abfahrtszeit klargestellt",
+      "context": "ReleaseStory:225"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One minute, right in the app: Publit points at the important places and you try them out. Skip it any time.",
+      "old": "Ένα λεπτό, μέσα στην εφαρμογή: το Publit σου δείχνει τα σημαντικά σημεία και τα δοκιμάζεις. Μπορείς να το παραλείψεις όποτε θέλεις.",
+      "new": "Σε ένα λεπτό, το Publit σάς δείχνει τις βασικές λειτουργίες της εφαρμογής και τις δοκιμάζετε στην πράξη. Μπορείτε να παραλείψετε την περιήγηση ανά πάσα στιγμή.",
+      "reason": "Rundgang durch die App präzisiert",
+      "context": "OnboardingView:131"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "One tap to get home or to work, from anywhere. Set them now or any time later.",
+      "old": "Ένα άγγιγμα για το σπίτι ή τη δουλειά, από παντού. Όρισέ τα τώρα ή όποτε θέλεις.",
+      "new": "Με ένα πάτημα βρίσκετε διαδρομή για το σπίτι ή τη δουλειά, όπου κι αν βρίσκεστε. Ορίστε τις διευθύνσεις σας τώρα ή όποτε θέλετε.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open Publit on your iPhone once to bring your tickets here.",
+      "old": "Ανοίξτε μία φορά το Publit στο iPhone σας για να έρθουν εδώ τα εισιτήριά σας.",
+      "new": "Ανοίξτε μία φορά το Publit στο iPhone σας για να εμφανιστούν εδώ τα εισιτήριά σας.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "WatchTicketsView:19"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Open a ride in a route and choose another stop or any place to change; Publit plans the way on from there.",
+      "old": "Άνοιξε ένα δρομολόγιο σε μια διαδρομή και διάλεξε άλλη στάση ή οποιοδήποτε μέρος για αλλαγή· το Publit σχεδιάζει τη συνέχεια από εκεί.",
+      "new": "Ανοίξτε ένα δρομολόγιο στη διαδρομή σας και επιλέξτε άλλη στάση ή σημείο μετεπιβίβασης. Το Publit σχεδιάζει την υπόλοιπη διαδρομή από εκεί.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Notes101"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "OpenStreetMap draws the station map with its lines and vehicles; route and trip maps stay on Apple Maps. The map pictures come from openstreetmap.org, which sees your IP address and the area you look at.",
+      "old": "Το OpenStreetMap σχεδιάζει τον χάρτη σταθμών με τις γραμμές και τα οχήματα· οι χάρτες διαδρομών και ταξιδιών μένουν στους Χάρτες της Apple. Οι εικόνες του χάρτη έρχονται από το openstreetmap.org, που βλέπει τη διεύθυνση IP σου και την περιοχή που κοιτάς.",
+      "new": "Ο χάρτης στάσεων με τις γραμμές και τα οχήματα χρησιμοποιεί το OpenStreetMap. Για τον σχεδιασμό και την παρακολούθηση διαδρομών εξακολουθούν να χρησιμοποιούνται οι Χάρτες της Apple. Οι εικόνες του χάρτη προέρχονται από το openstreetmap.org, που βλέπει τη διεύθυνση IP σας και την περιοχή που προβάλλετε.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:428"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Park & Ride no longer drives almost all the way.",
+      "old": "Το Park & Ride δεν οδηγεί πια σχεδόν όλη τη διαδρομή.",
+      "new": "Με το Park & Ride δεν χρειάζεται πια να διανύσετε σχεδόν όλη την απόσταση με αυτοκίνητο.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ReleaseStory:251"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pick a start, a destination and a time: tonight, next week, across borders. Trains, buses, trams and ferries in one search.",
+      "old": "Διάλεξε αφετηρία, προορισμό και ώρα: απόψε, την άλλη εβδομάδα, πέρα από σύνορα. Τρένα, λεωφορεία, τραμ και πλοία σε μία αναζήτηση.",
+      "new": "Επιλέξτε αφετηρία, προορισμό και ώρα. Σχεδιάστε μια διαδρομή για απόψε, για την επόμενη εβδομάδα ή και για το εξωτερικό. Τρένα, λεωφορεία, τραμ και πλοία σε μία αναζήτηση.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:65"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Picked up nearby.",
+      "old": "Σε παραλαμβάνουν κοντά.",
+      "new": "Παραλαβή από κοντινή στάση.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStory:183"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan around this ticket",
+      "old": "Σχεδιασμός γύρω από αυτό το εισιτήριο",
+      "new": "Σχεδιασμός με αυτό το εισιτήριο",
+      "reason": "Einheitliche Ticketbezeichnung",
+      "context": "PassDetailView:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan for later",
+      "old": "Σχεδίασε για αργότερα",
+      "new": "Σχεδιασμός για αργότερα",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:64"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan in sections and choose for each one how you travel and which departure you take.",
+      "old": "Σχεδίασε σε τμήματα και διάλεξε για το καθένα πώς ταξιδεύεις και ποια αναχώρηση παίρνεις.",
+      "new": "Σχεδιάστε τη διαδρομή σας ανά τμήμα και επιλέξτε για κάθε τμήμα το μέσο μεταφοράς και την ώρα αναχώρησης.",
+      "reason": "Planung in Teilstrecken verdeutlicht"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Plan lists only routes that ride this line.",
+      "old": "Ο σχεδιασμός δείχνει μόνο διαδρομές που χρησιμοποιούν αυτή τη γραμμή.",
+      "new": "Στην καρτέλα «Σχεδιασμός» εμφανίζονται μόνο διαδρομές με αυτή τη γραμμή.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "PlanQuickFilters:59"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit checks the kind of train and where each ride starts and ends. Tourist and mountain railways, supplements and single exceptions are not included; ask the operator when in doubt.",
+      "old": "Το Publit ελέγχει το είδος του τρένου και πού αρχίζει και τελειώνει κάθε μετακίνηση. Τουριστικοί και ορεινοί σιδηρόδρομοι, επιβαρύνσεις και μεμονωμένες εξαιρέσεις δεν περιλαμβάνονται· αν έχετε αμφιβολίες, ρωτήστε τον φορέα.",
+      "new": "Το Publit ελέγχει τον τύπο του τρένου, την αφετηρία και το τέρμα κάθε δρομολογίου. Δεν λαμβάνει υπόψη τουριστικούς και ορεινούς σιδηροδρόμους, πρόσθετες χρεώσεις και ειδικές εξαιρέσεις. Αν έχετε αμφιβολίες, ρωτήστε τον φορέα μεταφοράς.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "RouteOptionsView:370"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit could not find the stations of this ticket. Check From and To on the ticket, or plan in sections yourself.",
+      "old": "Το Publit δεν βρήκε τους σταθμούς αυτού του εισιτηρίου. Ελέγξτε το Από και το Προς στο εισιτήριο ή σχεδιάστε μόνοι σας σε τμήματα.",
+      "new": "Το Publit δεν βρήκε τους σταθμούς που αναγράφονται στο εισιτήριο. Ελέγξτε τα πεδία «Από» και «Προς» στο εισιτήριο ή σχεδιάστε τη διαδρομή μόνοι σας ανά τμήμα.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "TicketRoutePlanView:20"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit does not know where you are. Allow location in Settings or pass a location to the action.",
+      "old": "Το Publit δεν ξέρει πού βρίσκεστε. Επιτρέψτε την τοποθεσία στις Ρυθμίσεις ή δώστε μια τοποθεσία στην ενέργεια.",
+      "new": "Το Publit δεν γνωρίζει πού βρίσκεστε. Επιτρέψτε την πρόσβαση στην τοποθεσία σας στις Ρυθμίσεις ή δώστε μια τοποθεσία στην ενέργεια.",
+      "reason": "Standort und Zugriffsrecht präzisiert",
+      "context": "PublitIntents:122"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit follows your ride and alerts you one stop before yours.",
+      "old": "Το Publit ακολουθεί τη διαδρομή σας και σας ειδοποιεί μία στάση πριν.",
+      "new": "Το Publit παρακολουθεί τη διαδρομή σας και σας ειδοποιεί μία στάση πριν από τη δική σας.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:237"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit in CarPlay, and iCloud keeps your devices in sync.",
+      "old": "Το Publit στο CarPlay, και το iCloud συγχρονίζει τις συσκευές σου.",
+      "new": "Το Publit είναι πλέον διαθέσιμο στο CarPlay και το iCloud συγχρονίζει τις συσκευές σας.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStory:161"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit opens with this stop's departures; Done goes on to Nearby.",
+      "old": "Το Publit ανοίγει με τις αναχωρήσεις αυτής της στάσης· το Τέλος οδηγεί στο Κοντά.",
+      "new": "Το Publit ανοίγει με τις αναχωρήσεις από αυτή τη στάση. Πατήστε «Τέλος» για να μεταβείτε στην καρτέλα «Κοντά».",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit remembers this here and sends it anonymously, so the hint gets better.",
+      "old": "Το Publit το θυμάται εδώ και το στέλνει ανώνυμα, ώστε η υπόδειξη να βελτιωθεί.",
+      "new": "Το Publit αποθηκεύει τη διόρθωσή σας σε αυτή τη συσκευή και τη στέλνει ανώνυμα για να βελτιώσει την πρόταση.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "ExitAdviceViews:56"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Publit uses open timetable data (Transitous). Where it is missing, connections can be incomplete or wrong.",
+      "old": "Το Publit χρησιμοποιεί ανοιχτά δεδομένα δρομολογίων (Transitous). Όπου λείπουν, οι συνδέσεις μπορεί να είναι ελλιπείς ή λανθασμένες.",
+      "new": "Το Publit χρησιμοποιεί ανοιχτά δεδομένα δρομολογίων (Transitous). Όπου λείπουν, οι προτεινόμενες διαδρομές μπορεί να είναι ελλιπείς ή λανθασμένες.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "CoverageBanner:35"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens again, as it should.",
+      "old": "Σύρετε τη λίστα στο Κοντά πολύ προς τα κάτω και αφήστε: ο χάρτης σταθμών ανοίγει ξανά, όπως πρέπει.",
+      "new": "Στην καρτέλα «Κοντά», τραβήξτε τη λίστα αρκετά προς τα κάτω και αφήστε την. Ο χάρτης στάσεων ανοίγει ξανά κανονικά.",
+      "reason": "Haltekarte und Stationsplan unterschieden",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Pull the list in Nearby far down and let go: the station map opens right out of the map at the top.",
+      "old": "Τραβήξτε τη λίστα στο «Κοντά» πολύ προς τα κάτω και αφήστε την: ο χάρτης σταθμών ανοίγει απευθείας από τον χάρτη στην κορυφή.",
+      "new": "Στην καρτέλα «Κοντά», τραβήξτε τη λίστα αρκετά προς τα κάτω και αφήστε την. Ο χάρτης στάσεων ανοίγει απευθείας από τον χάρτη στο πάνω μέρος της οθόνης.",
+      "reason": "Haltekarte und Stationsplan unterschieden",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Reverse journey",
+      "old": "Αντιστροφή ταξιδιού",
+      "new": "Αντιστροφή διαδρομής",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanView:120"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Ride, change and the next ride each get their own card. Swipe through, with minutes to your stop and your connection.",
+      "old": "Διαδρομή, αλλαγή και η επόμενη διαδρομή έχουν η καθεμία τη δική της κάρτα. Σύρε για να τις δεις, με τα λεπτά ως τη στάση σου και την ανταπόκρισή σου.",
+      "new": "Το τρέχον δρομολόγιο, η μετεπιβίβαση και το επόμενο δρομολόγιο εμφανίζονται σε ξεχωριστές κάρτες. Σύρετε τις κάρτες για να δείτε πόσα λεπτά απομένουν μέχρι τη στάση σας και την ανταπόκρισή σας.",
+      "reason": "Verständlichere Aussage zum Umstieg"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side as three tiles.",
+      "old": "Οι επιλογές διαδρομής, το Οπουδήποτε κοντά και ο Σχεδιασμός σε τμήματα είναι δίπλα-δίπλα σε τρία πλακίδια.",
+      "new": "Τα κουμπιά «Επιλογές διαδρομής», «Οπουδήποτε κοντά» και «Σχεδιασμός ανά τμήμα» εμφανίζονται σε τρία πλακίδια δίπλα δίπλα.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Route options, Anywhere nearby and Plan in sections sit side by side.",
+      "old": "Επιλογές διαδρομής, Οπουδήποτε κοντά και Σχεδιασμός ανά τμήμα βρίσκονται δίπλα δίπλα.",
+      "new": "Τα κουμπιά «Επιλογές διαδρομής», «Οπουδήποτε κοντά» και «Σχεδιασμός ανά τμήμα» βρίσκονται δίπλα δίπλα.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:210"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes are in timetable order, the next day is marked.",
+      "old": "Οι διαδρομές είναι με σειρά δρομολογίων, η επόμενη μέρα επισημαίνεται.",
+      "new": "Οι διαδρομές εμφανίζονται με σειρά αναχώρησης και επισημαίνεται η αλλαγή ημέρας.",
+      "reason": "Sortierung nach Abfahrtszeit klargestellt",
+      "context": "ReleaseStory:247"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes no longer load forever now and then.",
+      "old": "Οι διαδρομές δεν φορτώνουν πια ατελείωτα που και που.",
+      "new": "Η φόρτωση των διαδρομών δεν κολλάει πια.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes only use rides your tickets cover, e.g. no ICE with the Deutschlandticket.",
+      "old": "Οι διαδρομές χρησιμοποιούν μόνο μετακινήσεις που καλύπτουν τα εισιτήριά σας, π.χ. όχι ICE με το Deutschlandticket.",
+      "new": "Το Publit προτείνει μόνο δρομολόγια για τα οποία ισχύουν τα εισιτήριά σας. Με το Deutschlandticket, για παράδειγμα, δεν προτείνει τρένα ICE.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Routes that have already left are marked.",
+      "old": "Οι διαδρομές που έχουν ήδη φύγει επισημαίνονται.",
+      "new": "Επισημαίνονται οι διαδρομές στις οποίες το πρώτο δρομολόγιο έχει ήδη αναχωρήσει.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:198"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save a connection or a line in one direction, and see right away when the next one leaves.",
+      "old": "Αποθηκεύστε μια διαδρομή ή μια γραμμή προς μία κατεύθυνση και δείτε αμέσως πότε φεύγει η επόμενη.",
+      "new": "Αποθηκεύστε μια διαδρομή ή μια γραμμή προς μία κατεύθυνση και δείτε αμέσως πότε αναχωρεί το επόμενο δρομολόγιο.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Save stops from their departure board, lines from a trip, connections from Plan, or add places with +.",
+      "old": "Αποθηκεύστε στάσεις από τον πίνακα αναχωρήσεων, γραμμές από μια διαδρομή, διαδρομές από τον Σχεδιασμό ή προσθέστε μέρη με +.",
+      "new": "Αποθηκεύστε στάσεις από τον πίνακα αναχωρήσεων, γραμμές από μια διαδρομή και διαδρομές από την καρτέλα «Σχεδιασμός». Προσθέστε μέρη με το κουμπί +.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "FavoritesView:174"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit.",
+      "old": "Αποθηκευμένα μέρη, γραμμές και συνδέσεις, οι ρυθμίσεις και τα εισιτήριά σας σε κάθε iPhone και iPad με τον Λογαριασμό Apple σας. Περνούν από το δικό σας iCloud, όχι από το Publit.",
+      "new": "Τα αποθηκευμένα μέρη, οι γραμμές, οι διαδρομές, οι ρυθμίσεις και τα εισιτήριά σας είναι διαθέσιμα σε κάθε iPhone και iPad όπου έχετε συνδεθεί με τον λογαριασμό Apple σας. Ο συγχρονισμός γίνεται μέσω του δικού σας iCloud, χωρίς να περνούν τα δεδομένα από το Publit.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:604"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved trips show their line with all stops.",
+      "old": "Τα αποθηκευμένα ταξίδια δείχνουν τη γραμμή τους με όλες τις στάσεις.",
+      "new": "Στις αποθηκευμένες διαδρομές βλέπετε τη γραμμή με όλες τις στάσεις της.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Saved walks keep their path instead of a straight line.",
+      "old": "Οι αποθηκευμένες διαδρομές με τα πόδια κρατούν τη διαδρομή τους αντί για ευθεία.",
+      "new": "Στις αποθηκευμένες διαδρομές με τα πόδια βλέπετε την πραγματική πορεία αντί για μια ευθεία γραμμή.",
+      "reason": "Fußwegführung präzisiert",
+      "context": "ReleaseStory:254"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Search where your thumb is.",
+      "old": "Αναζήτηση εκεί που είναι ο αντίχειράς σας.",
+      "new": "Αναζήτηση σε σημείο που φτάνει ο αντίχειράς σας.",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:224"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Section %lld: the kept connection can no longer be reached.",
+      "old": "Τμήμα %lld: η σύνδεση που κρατήσατε δεν προλαβαίνεται πια.",
+      "new": "Τμήμα %lld: δεν προλαβαίνετε πια το πρώτο δρομολόγιο της διαδρομής που επιλέξατε.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanView:302"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Setting Work no longer removes Home.",
+      "old": "Ο ορισμός Εργασίας δεν διαγράφει πια το Σπίτι.",
+      "new": "Όταν ορίζετε τη διεύθυνση «Εργασία», δεν διαγράφεται πια η διεύθυνση «Σπίτι».",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:246"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Shortcuts are also on the Nearby screen, in widgets and in the Shortcuts app.",
+      "old": "Οι συντομεύσεις υπάρχουν και στην οθόνη Κοντά, στα widget και στην εφαρμογή Συντομεύσεις.",
+      "new": "Θα βρείτε τις συντομεύσεις σας και στην καρτέλα «Κοντά», στα widget και στην εφαρμογή «Συντομεύσεις».",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show me around",
+      "old": "Δείξε μου την εφαρμογή",
+      "new": "Έναρξη περιήγησης",
+      "reason": "Rundgang durch die App präzisiert",
+      "context": "OnboardingView:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Show whole trip",
+      "old": "Εμφάνιση όλου του ταξιδιού",
+      "new": "Εμφάνιση ολόκληρης της διαδρομής",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Smoother station map",
+      "old": "Πιο ομαλός χάρτης σταθμών",
+      "new": "Πιο ομαλή λειτουργία του χάρτη στάσεων",
+      "reason": "Haltekarte und Stationsplan unterschieden",
+      "context": "Notes102"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start a route and Publit follows along: delays, platforms, changes and where to get off, also on the Lock Screen and your Apple Watch.",
+      "old": "Ξεκίνα μια διαδρομή και το Publit σε συνοδεύει: καθυστερήσεις, αποβάθρες, μετεπιβιβάσεις και πού να κατέβεις, και στην οθόνη κλειδώματος και στο Apple Watch.",
+      "new": "Ξεκινήστε μια διαδρομή και το Publit θα σας δείξει τις καθυστερήσεις, τις αποβάθρες, τις μετεπιβιβάσεις και τη στάση όπου θα κατεβείτε. Θα τα βλέπετε και στην οθόνη κλειδώματος και στο Apple Watch σας.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:69"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Start exploring",
+      "old": "Ξεκίνα",
+      "new": "Ξεκινήστε",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "TourOverlay:152"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station map opens again",
+      "old": "Ο χάρτης σταθμών ανοίγει ξανά",
+      "new": "Ο χάρτης στάσεων ανοίγει ξανά",
+      "reason": "Haltekarte und Stationsplan unterschieden",
+      "context": "Notes103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Station plans come from OpenStreetMap. Turn on “Exit numbers from OpenStreetMap” in Settings to load them.",
+      "old": "Οι χάρτες σταθμών προέρχονται από το OpenStreetMap. Ενεργοποιήστε «Αριθμοί εξόδων από το OpenStreetMap» στις Ρυθμίσεις για να φορτωθούν.",
+      "new": "Οι χάρτες των σταθμών προέρχονται από το OpenStreetMap. Για να τους φορτώσετε, ενεργοποιήστε την επιλογή «Αριθμοί εξόδων από το OpenStreetMap» στις Ρυθμίσεις.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "StationPlanView:25"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stations, lines and vehicles moving live, from your street to trains across borders.",
+      "old": "Σταθμοί, γραμμές και οχήματα σε κίνηση ζωντανά, από τον δρόμο σου ως τρένα πέρα από σύνορα.",
+      "new": "Δείτε στάσεις, γραμμές και την κίνηση των οχημάτων σε πραγματικό χρόνο, από τα λεωφορεία της γειτονιάς σας μέχρι τα τρένα που περνούν τα σύνορα.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "GuidedTour:61"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stay on board",
+      "old": "Μείνετε μέσα",
+      "new": "Μείνετε στο όχημα",
+      "reason": "Weiterfahrt im aktuellen Fahrzeug verdeutlicht",
+      "context": "LiveTripChanges:46"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Step-free (lifts only)",
+      "old": "Χωρίς σκαλιά (μόνο ανελκυστήρες)",
+      "new": "Χωρίς σκαλοπάτια (μόνο ανελκυστήρες)",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "StationPlanView:98"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Still on board",
+      "old": "Ακόμα μέσα",
+      "new": "Δεν έχω κατέβει ακόμα",
+      "reason": "Weiterfahrt im aktuellen Fahrzeug verdeutlicht",
+      "context": "LiveTripView:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops from Transitous. Addresses and places from OpenStreetMap and Apple Maps, so house numbers are found too. What you type and the area around you go to Apple, as for the map.",
+      "old": "Στάσεις από το Transitous. Διευθύνσεις και τοποθεσίες από το OpenStreetMap και τους Χάρτες Apple, ώστε να βρίσκονται και οι αριθμοί. Ό,τι πληκτρολογείτε και η περιοχή γύρω σας πηγαίνουν στην Apple, όπως και για τον χάρτη.",
+      "new": "Οι στάσεις προέρχονται από το Transitous. Οι διευθύνσεις και οι τοποθεσίες προέρχονται από το OpenStreetMap και τους Χάρτες της Apple, ώστε να μπορείτε να βρείτε και αριθμούς οδών. Όπως και στον χάρτη, το κείμενο που πληκτρολογείτε και η περιοχή όπου βρίσκεστε αποστέλλονται στην Apple.",
+      "reason": "Übermittelte Daten und Empfänger verdeutlicht",
+      "context": "SettingsView:529"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between, your ride on the lock screen, your tickets built in. Most of it started as a wish from you. Thank you.",
+      "old": "Ενδιάμεσες στάσεις, η διαδρομή σου στην οθόνη κλειδώματος, τα εισιτήριά σου ενσωματωμένα. Τα περισσότερα ξεκίνησαν ως δική σου ευχή. Ευχαριστούμε.",
+      "new": "Ενδιάμεσες στάσεις, η διαδρομή σας στην οθόνη κλειδώματος και τα εισιτήριά σας μέσα στην εφαρμογή. Εσείς ζητήσατε τις περισσότερες από αυτές τις λειτουργίες. Ευχαριστούμε!",
+      "reason": "Einheitliche höfliche Anrede im Plural"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops in between.",
+      "old": "Στάσεις στη διαδρομή.",
+      "new": "Ενδιάμεσες στάσεις.",
+      "reason": "Zwischenziel und Haltestelle unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops nearby",
+      "old": "Στάσεις κοντά",
+      "new": "Κοντινές στάσεις",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "PublitIntents:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Stops on the way with their times.",
+      "old": "Στάσεις στη διαδρομή με τις ώρες τους.",
+      "new": "Στάσεις στη διαδρομή με τις ώρες διέλευσης.",
+      "reason": "Zeitangaben an Halten präzisiert"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe a ride for the next one or another way.",
+      "old": "Σύρε μια διαδρομή για την επόμενη ή άλλο δρόμο.",
+      "new": "Σύρετε το δάχτυλό σας πάνω σε ένα δρομολόγιο για να δείτε το επόμενο ή μια άλλη διαδρομή.",
+      "reason": "Wisch- oder Druckgeste korrekt beschrieben",
+      "context": "ReleaseStory:157"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe actions are readable in dark mode.",
+      "old": "Οι ενέργειες σάρωσης διαβάζονται στη σκοτεινή λειτουργία.",
+      "new": "Οι ετικέτες των ενεργειών σάρωσης είναι ευανάγνωστες και στη σκούρα λειτουργία.",
+      "reason": "Wisch- oder Druckgeste korrekt beschrieben",
+      "context": "ReleaseStory:256"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Swipe through what's new and try each feature with one tap.",
+      "old": "Σαρώστε τα νέα και δοκιμάστε κάθε λειτουργία με ένα πάτημα.",
+      "new": "Σύρετε το δάχτυλό σας για να δείτε τι νέο υπάρχει και δοκιμάστε κάθε λειτουργία με ένα πάτημα.",
+      "reason": "Wisch- oder Druckgeste korrekt beschrieben",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take the next one",
+      "old": "Πάρε το επόμενο",
+      "new": "Επιλέξτε το επόμενο",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ItineraryDetailView:1160"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Take the tour",
+      "old": "Κάνε την περιήγηση",
+      "new": "Περιήγηση στην εφαρμογή",
+      "reason": "Rundgang durch die App präzisiert",
+      "context": "SettingsView:149"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap + to add one.",
+      "old": "Πάτησε + για να προσθέσεις ένα.",
+      "new": "Πατήστε + για να προσθέσετε ένα εισιτήριο.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:74"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap To and enter a destination.",
+      "old": "Πάτησε «Προς» και γράψε έναν προορισμό.",
+      "new": "Πατήστε «Προς» και πληκτρολογήστε έναν προορισμό.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:66"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a pass: Publit hides the rides it doesn't cover.",
+      "old": "Πατήστε μια κάρτα: το Publit κρύβει τις διαδρομές που δεν καλύπτει.",
+      "new": "Πατήστε μια κάρτα και το Publit θα κρύψει τα δρομολόγια για τα οποία δεν ισχύει.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "ReleaseStory:233"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a row to set it.",
+      "old": "Πάτησε μια γραμμή για να την ορίσεις.",
+      "new": "Πατήστε την αντίστοιχη σειρά για να ορίσετε τη διεύθυνση.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap a station to open it.",
+      "old": "Πάτησε έναν σταθμό για να τον ανοίξεις.",
+      "new": "Πατήστε σε έναν σταθμό για να τον ανοίξετε.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:58"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the field to try it.",
+      "old": "Πάτησε το πεδίο για να το δοκιμάσεις.",
+      "new": "Πατήστε το πεδίο για να το δοκιμάσετε.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:54"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the map key to open it.",
+      "old": "Πάτησε το κουμπί του χάρτη για να τον ανοίξεις.",
+      "new": "Πατήστε το κουμπί του χάρτη για να τον ανοίξετε.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
+      "old": "Πάτα το τραμ δίπλα στο «Πού πάτε;», διάλεξε το όχημα που κάθεσαι και σχεδίασε από εκεί.",
+      "new": "Πατήστε το εικονίδιο του τραμ δίπλα στο «Πού πάτε;», επιλέξτε το όχημα στο οποίο βρίσκεστε και σχεδιάστε τη διαδρομή σας από εκεί.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "ReleaseStory:145"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The Nearby map everywhere",
+      "old": "Ο χάρτης του Κοντά παντού",
+      "new": "Ο χάρτης της καρτέλας «Κοντά» παντού",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The city view shows all buses calmly in the background. Places without timetable data say what is missing.",
+      "old": "Η προβολή πόλης δείχνει όλα τα λεωφορεία διακριτικά στο φόντο. Μέρη χωρίς δεδομένα δρομολογίων λένε τι λείπει.",
+      "new": "Στην προβολή πόλης όλα τα λεωφορεία εμφανίζονται διακριτικά στο φόντο. Όπου δεν υπάρχουν στοιχεία δρομολογίων, το Publit δείχνει ποια δεδομένα λείπουν.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The live trip shows your platform, and a line tells you how fresh the times are.",
+      "old": "Η ζωντανή διαδρομή δείχνει την αποβάθρα σου και μια γραμμή λέει πόσο πρόσφατες είναι οι ώρες.",
+      "new": "Κατά την παρακολούθηση της διαδρομής σας βλέπετε την αποβάθρα και μια ένδειξη για το πόσο πρόσφατα ενημερώθηκαν οι ώρες.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps.",
+      "old": "Ο χάρτης είναι από το OpenStreetMap (Ρυθμίσεις → Χάρτης). Στυλ, 3D, μέρη και κίνηση είναι για τους Χάρτες της Apple.",
+      "new": "Ο χάρτης προέρχεται από το OpenStreetMap (Ρυθμίσεις → Χάρτης). Τα στιλ χάρτη, η τρισδιάστατη προβολή, οι τοποθεσίες και η κίνηση διατίθενται μόνο στους Χάρτες της Apple.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "StationMapView:940"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map fills the screen and the departures sit in a panel you pull up, with “Where to now?” always on top. Off: just the list.",
+      "old": "Ο χάρτης γεμίζει την οθόνη και οι αναχωρήσεις βρίσκονται σε ένα πάνελ που σύρετε προς τα πάνω, με την αναζήτηση πάντα επάνω. Απενεργοποίηση: μόνο η λίστα.",
+      "new": "Ο χάρτης γεμίζει την οθόνη. Σύρετε το πλαίσιο προς τα πάνω για τις αναχωρήσεις. Το «Πού πάτε;» μένει πάντα στο πάνω μέρος. Αν απενεργοποιήσετε την επιλογή, θα βλέπετε μόνο τη λίστα.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The map sits on top of stops, rides and lines, and opens full screen.",
+      "old": "Ο χάρτης βρίσκεται πάνω από στάσεις, διαδρομές και γραμμές και ανοίγει σε πλήρη οθόνη.",
+      "new": "Ο χάρτης εμφανίζεται στο πάνω μέρος της οθόνης για κάθε στάση, δρομολόγιο ή γραμμή και ανοίγει σε πλήρη οθόνη.",
+      "reason": "Kartendarstellung genauer beschrieben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The nearest departures are %@ away, about %lld min on foot.",
+      "old": "Οι πλησιέστερες αναχωρήσεις απέχουν %@, περίπου %lld λεπτά με τα πόδια.",
+      "new": "Η πλησιέστερη στάση με αναχωρήσεις απέχει %@, περίπου %lld λεπ. με τα πόδια.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden",
+      "context": "Reach:110"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The rail network on one map, your trip at a glance and dates you can't mix up. Much of it came from your feedback. Thank you.",
+      "old": "Το σιδηροδρομικό δίκτυο σε έναν χάρτη, η διαδρομή σου με μια ματιά και ημερομηνίες που δεν μπερδεύονται. Πολλά ήρθαν από τα σχόλιά σου. Ευχαριστούμε.",
+      "new": "Το σιδηροδρομικό δίκτυο σε έναν χάρτη, η διαδρομή σας με μια ματιά και ημερομηνίες που ξεχωρίζουν εύκολα. Πολλές ιδέες προήλθαν από τα σχόλιά σας. Ευχαριστούμε!",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStory:170"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride does not stop there in time, so another way there is shown.",
+      "old": "Το δρομολόγιο δεν σταματά εκεί εγκαίρως, γι' αυτό εμφανίζεται άλλος δρόμος.",
+      "new": "Με αυτό το δρομολόγιο δεν θα φτάσετε εκεί εγκαίρως, γι’ αυτό εμφανίζεται άλλη διαδρομή.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ChangePointView:148"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The ride on your ticket",
+      "old": "Η διαδρομή του εισιτηρίου σας",
+      "new": "Το δρομολόγιο που αναγράφεται στο εισιτήριό σας",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "SectionPlanSectionViews:124"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The stable update",
+      "old": "Η σταθερή ενημέρωση",
+      "new": "Ενημέρωση για μεγαλύτερη σταθερότητα",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "ReleaseStory:126"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens again when you let go.",
+      "old": "Ο χάρτης του σταθμού ανοίγει ξανά όταν αφήνεις.",
+      "new": "Ο χάρτης στάσεων ανοίγει ξανά μόλις αφήσετε τη λίστα.",
+      "reason": "Haltekarte und Stationsplan unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The station map opens reliably again.",
+      "old": "Ο χάρτης σταθμών ανοίγει ξανά αξιόπιστα.",
+      "new": "Ο χάρτης στάσεων ανοίγει ξανά χωρίς προβλήματα.",
+      "reason": "Haltekarte und Stationsplan unterschieden",
+      "context": "ReleaseStory:201"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The stations around you with their next departures, always up to date. Tap a station for its full board.",
+      "old": "Οι σταθμοί γύρω σου με τις επόμενες αναχωρήσεις, πάντα ενημερωμένοι. Πάτησε έναν σταθμό για τον πλήρη πίνακα.",
+      "new": "Δείτε τους κοντινούς σταθμούς και τις επόμενες αναχωρήσεις, πάντα ενημερωμένες. Πατήστε σε έναν σταθμό για να δείτε ολόκληρο τον πίνακα αναχωρήσεων.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:57"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The way up to the ride stays as it is. From the new stop, Publit looks for the way on.",
+      "old": "Η διαδρομή μέχρι αυτό το δρομολόγιο μένει ίδια. Από τη νέα στάση το Publit ψάχνει τη συνέχεια.",
+      "new": "Η διαδρομή μέχρι το σημείο επιβίβασης δεν αλλάζει. Το Publit σχεδιάζει την υπόλοιπη διαδρομή από τη νέα στάση.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "ChangePointView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "The whole trip.",
+      "old": "Όλο το ταξίδι.",
+      "new": "Ολόκληρη η διαδρομή.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "There is no timetable for this date. Choose a date closer to today.",
+      "old": "Δεν υπάρχει δρομολόγιο για αυτή την ημερομηνία. Επίλεξε μια ημερομηνία πιο κοντά στο σήμερα.",
+      "new": "Δεν υπάρχουν στοιχεία δρομολογίων για αυτή την ημερομηνία. Επιλέξτε μια ημερομηνία πιο κοντά στη σημερινή.",
+      "reason": "Datenverfügbarkeit",
+      "context": "TransitousClient:516"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "These routes include a long walk: up to %lld min to or from the stop.",
+      "old": "Αυτές οι διαδρομές περιλαμβάνουν μεγάλο περπάτημα: έως %lld λεπτά προς ή από τη στάση.",
+      "new": "Σε αυτές τις διαδρομές θα χρειαστεί να περπατήσετε αρκετά, έως και %lld λεπτά μέχρι τη στάση ή από εκεί.",
+      "reason": "Gehzeit und tatsächlichen Fußweg unterschieden",
+      "context": "Reach:117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This connection can no longer be reached.",
+      "old": "Αυτή η σύνδεση δεν προλαβαίνεται πια.",
+      "new": "Δεν προλαβαίνετε πια το πρώτο δρομολόγιο αυτής της διαδρομής.",
+      "reason": "Reiseweg oder Routenauswahl präzisiert",
+      "context": "SectionPlanSectionViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This departure has already left.",
+      "old": "Αυτή η αναχώρηση έχει ήδη φύγει.",
+      "new": "Το όχημα έχει ήδη αναχωρήσει.",
+      "reason": "Abfahrtszeit und einzelne Fahrt unterschieden",
+      "context": "TripView:236"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "This e-mail address does not look right. Leave the field empty or check it, please.",
+      "old": "Αυτή η διεύθυνση email δεν φαίνεται σωστή. Άφησε το πεδίο κενό ή έλεγξέ την.",
+      "new": "Αυτή η διεύθυνση email δεν φαίνεται σωστή. Αφήστε το πεδίο κενό ή ελέγξτε τη διεύθυνση.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "WishesView:179"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Too late at %@",
+      "old": "Αργά στο %@",
+      "new": "Δεν θα φτάσετε εγκαίρως: %@",
+      "reason": "Artikel und Kasus vor variablen Ortsnamen vermieden",
+      "context": "SectionPlanView:324"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trains and lines look like at the station: the S-Bahn blue, Railjets red, and the map matches the badge.",
+      "old": "Τρένα και γραμμές μοιάζουν όπως στον σταθμό: το S-Bahn μπλε, τα Railjet κόκκινα και ο χάρτης ταιριάζει με το σήμα.",
+      "new": "Τα τρένα και οι γραμμές έχουν τα ίδια χρώματα όπως στον σταθμό. Το S-Bahn είναι μπλε και τα Railjet κόκκινα. Τα χρώματα στον χάρτη ταιριάζουν με τις ετικέτες των γραμμών.",
+      "reason": "Kartendarstellung genauer beschrieben"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trip overview",
+      "old": "Επισκόπηση ταξιδιού",
+      "new": "Επισκόπηση διαδρομής",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "LiveTripView:371"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips over time",
+      "old": "Διαδρομές στον χρόνο",
+      "new": "Διαδρομές ανά περίοδο",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "TravelStatsSections:127"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips you take often show up in Saved as a commute to set up. Stays on your device.",
+      "old": "Οι διαδρομές που κάνετε συχνά εμφανίζονται στα Αποθηκευμένα ως καθημερινή διαδρομή για ρύθμιση. Μένει στη συσκευή σας.",
+      "new": "Στα «Αποθηκευμένα» εμφανίζονται οι διαδρομές που κάνετε συχνά, ώστε να τις ορίσετε ως καθημερινές. Τα δεδομένα μένουν στη συσκευή σας.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "SmartRoutingViews:291"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
+      "old": "Διαδρομές, χιλιόμετρα, ο χρόνος που σου κόστισαν οι καθυστερήσεις και η χρονιά σου με μια ματιά, μόνο στο κινητό σου.",
+      "new": "Διαδρομές, χιλιόμετρα, ο χρόνος που χάσατε λόγω καθυστερήσεων και η ανασκόπηση της χρονιάς σας, μόνο στο κινητό σας.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStory:141"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Trips, lines and stations show you with your direction, the stops by name and the location button.",
+      "old": "Διαδρομές, γραμμές και σταθμοί δείχνουν εσάς με την κατεύθυνσή σας, τις στάσεις με όνομα και το κουμπί τοποθεσίας.",
+      "new": "Στους χάρτες διαδρομών, γραμμών και σταθμών βλέπετε τη θέση σας, την κατεύθυνση που κοιτάτε, τα ονόματα των στάσεων και το κουμπί τοποθεσίας.",
+      "reason": "Kartendarstellung genauer beschrieben",
+      "context": "Notes86"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Turn on Learn from my trips and Publit learns how long your changes take, on your iPhone only.",
+      "old": "Ενεργοποιήστε «Μάθηση από τις διαδρομές μου» και το Publit μαθαίνει πόσο διαρκούν οι μετεπιβιβάσεις σας, μόνο στο iPhone σας.",
+      "new": "Ενεργοποιήστε την επιλογή «Μάθηση από τις διαδρομές μου» για να μάθει το Publit πόσο διαρκούν οι μετεπιβιβάσεις σας. Αυτό γίνεται μόνο στο iPhone σας.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Type any address, stop or place. Publit finds the way from where you are, leaving now.",
+      "old": "Γράψε μια διεύθυνση, στάση ή τοποθεσία. Το Publit βρίσκει τη διαδρομή από εκεί που είσαι, με αναχώρηση τώρα.",
+      "new": "Πληκτρολογήστε μια διεύθυνση, στάση ή τοποθεσία. Το Publit βρίσκει διαδρομή με άμεση αναχώρηση από το σημείο όπου βρίσκεστε.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:53"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Up to two hours before, Publit looks for the connection: “Leave at …” ten minutes before you have to go, and a notification when it is late or cancelled. Stays on your device.",
+      "old": "Έως δύο ώρες πριν, το Publit βρίσκει τη σύνδεση: «Φύγετε στις …» δέκα λεπτά πριν πρέπει να φύγετε, και ειδοποίηση αν καθυστερεί ή ακυρωθεί. Μένει στη συσκευή σας.",
+      "new": "Το Publit αναζητά διαδρομή έως και δύο ώρες νωρίτερα. Δέκα λεπτά πριν χρειαστεί να φύγετε, λαμβάνετε την ειδοποίηση «Ξεκινήστε στις …». Ειδοποιείστε και σε περίπτωση καθυστέρησης ή ματαίωσης δρομολογίου. Τα δεδομένα μένουν στη συσκευή σας.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "CommuteViews:114"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "VOR, Vienna and each state's ticket only use rides in their region.",
+      "old": "Τα VOR, Βιέννη και τα εισιτήρια κάθε κρατιδίου χρησιμοποιούν μόνο μετακινήσεις στην περιοχή τους.",
+      "new": "Με εισιτήριο του VOR, της Βιέννης ή ενός κρατιδίου, το Publit προτείνει μόνο δρομολόγια εντός της αντίστοιχης περιοχής.",
+      "reason": "Geltungsbereich der Fahrkarte klargestellt",
+      "context": "Notes82"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Warned before a change breaks",
+      "old": "Ειδοποίηση πριν χαθεί μια μετεπιβίβαση",
+      "new": "Ειδοποίηση πριν χάσετε την ανταπόκριση",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "Notes89"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Welcome to Publit",
+      "old": "Καλώς ήρθες στο Publit",
+      "new": "Καλώς ήρθατε στο Publit",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "OnboardingView:52"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "What should come next?",
+      "old": "Τι να έρθει μετά;",
+      "new": "Τι θα θέλατε να προστεθεί στη συνέχεια;",
+      "reason": "Funktionswunsch",
+      "context": "ReleaseStoryView:168"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "What's new in %@",
+      "old": "Τι νέο στην %@",
+      "new": "Τι νέο υπάρχει στην έκδοση %@",
+      "reason": "Versionsbezug",
+      "context": "ReleaseStoryView:64"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When a ride ahead is cancelled, a change will likely fail or the trip runs late, Publit looks for a better way from the stops ahead and tells you when it arrives.",
+      "old": "Όταν ένα δρομολόγιο ακυρώνεται, μια μετεπιβίβαση μάλλον αποτυγχάνει ή το ταξίδι καθυστερεί, το Publit ψάχνει καλύτερη διαδρομή από τις επόμενες στάσεις και σας λέει πότε φτάνετε.",
+      "new": "Αν ματαιωθεί κάποιο επόμενο δρομολόγιο, αν κινδυνεύετε να χάσετε την ανταπόκριση ή αν έχετε καθυστέρηση, το Publit αναζητά καλύτερη διαδρομή από τις επόμενες στάσεις και σας δείχνει τι ώρα θα φτάσετε.",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "SmartRoutingViews:303"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "When you travel",
+      "old": "Πότε ταξιδεύεις",
+      "new": "Πότε ταξιδεύετε",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "TravelStatsSections:229"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Wherever there's open timetable data, Publit works like at home. Where data is missing, it says so.",
+      "old": "Όπου υπάρχουν ανοιχτά δεδομένα δρομολογίων, το Publit λειτουργεί όπως στο σπίτι. Όπου λείπουν, το λέει.",
+      "new": "Όπου υπάρχουν ανοιχτά δεδομένα δρομολογίων, το Publit λειτουργεί όπως στην πόλη σας. Όπου λείπουν δεδομένα, σας ενημερώνει.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStory:241"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Widgets and complications",
+      "old": "Widget και επιπλοκές",
+      "new": "Widget και πολυπλοκότητες",
+      "reason": "Apple Bezeichnung für Zifferblattfunktionen",
+      "context": "Notes100"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "With “Arrive by”, Plan no longer lists a route that runs from your destination back to your start.",
+      "old": "Με το «Άφιξη έως», ο Σχεδιασμός δεν δείχνει πια διαδρομή που πηγαίνει από τον προορισμό πίσω στην αφετηρία.",
+      "new": "Με την επιλογή «Άφιξη έως», η καρτέλα «Σχεδιασμός» δεν εμφανίζει πια διαδρομές από τον προορισμό προς την αφετηρία.",
+      "reason": "Wortlaut der sichtbaren Schaltfläche übernommen",
+      "context": "Notes107"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can see when live times are out of date.",
+      "old": "Βλέπεις πότε οι ζωντανές ώρες δεν είναι ενημερωμένες.",
+      "new": "Βλέπετε πότε τα στοιχεία δρομολογίων σε πραγματικό χρόνο δεν είναι πλέον ενημερωμένα.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:197"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You can take this tour again any time in Settings.",
+      "old": "Μπορείς να κάνεις ξανά αυτή την περιήγηση όποτε θέλεις στις Ρυθμίσεις.",
+      "new": "Μπορείτε να επαναλάβετε την περιήγηση όποτε θέλετε από τις Ρυθμίσεις.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "GuidedTour:81"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "You took it on %lld days, usually arriving by %@. Publit can tell you when to leave and when it is late.",
+      "old": "Την κάνατε %lld ημέρες, συνήθως με άφιξη έως τις %@. Το Publit μπορεί να σας πει πότε να φύγετε και πότε υπάρχει καθυστέρηση.",
+      "new": "Κάνατε αυτή τη διαδρομή σε %lld διαφορετικές ημέρες και συνήθως φτάνατε έως τις %@. Το Publit μπορεί να σας ενημερώνει πότε να ξεκινήσετε και αν υπάρχει καθυστέρηση.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "CommuteViews:248"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@",
+      "old": "Το %@ σου",
+      "new": "Το %@ σας",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "YearReviewView:121"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ in review",
+      "old": "Το %@ σου σε ανασκόπηση",
+      "new": "Ανασκόπηση της χρονιάς σας: %@",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "TravelStatsSections:27"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your %@ is saved in Tickets.",
+      "old": "Το %@ σας είναι αποθηκευμένο στα Εισιτήρια.",
+      "new": "Θα βρείτε το «%@» στην καρτέλα «Εισιτήρια».",
+      "reason": "Der frei gewählte Ticketname hat kein festes grammatisches Geschlecht.",
+      "context": "RouteOptionsView:113"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your address, found.",
+      "old": "Η διεύθυνσή σας, βρέθηκε.",
+      "new": "Βρέθηκε η διεύθυνσή σας.",
+      "reason": "Griechische Schreibung und Interpunktion",
+      "context": "ReleaseStory:219"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ is unlikely",
+      "old": "Η μετεπιβίβασή σας στο %@ μάλλον δεν θα γίνει",
+      "new": "Μάλλον δεν προλαβαίνετε τη μετεπιβίβαση στη στάση %@",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "Reroute:181"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your change at %@ may not work.",
+      "old": "Η μετεπιβίβασή σας στο %@ ίσως δεν προλάβει.",
+      "new": "Ίσως δεν προλάβετε τη μετεπιβίβαση στη στάση %@.",
+      "reason": "Verständlichere Aussage zum Umstieg",
+      "context": "LiveTripView:759"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute",
+      "old": "Η καθημερινή σου διαδρομή",
+      "new": "Η καθημερινή σας διαδρομή",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "CommuteViews:299"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your commute, watched.",
+      "old": "Η διαδρομή σου, υπό έλεγχο.",
+      "new": "Το Publit παρακολουθεί την καθημερινή σας διαδρομή.",
+      "reason": "Wiederkehrende Strecke und einzelne Fahrt unterschieden",
+      "context": "ReleaseStory:132"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled",
+      "old": "Η ανταπόκρισή σας στο %@ ακυρώθηκε",
+      "new": "Ματαιώθηκε το δρομολόγιο ανταπόκρισης στη στάση %@",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "Reroute:180"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is cancelled – tap for other routes",
+      "old": "Η ανταπόκρισή σας στο %@ ακυρώθηκε – πατήστε για άλλες διαδρομές",
+      "new": "Ματαιώθηκε το δρομολόγιο ανταπόκρισης στη στάση %@ – πατήστε για άλλες διαδρομές",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "ChangeWatch:75"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – %lld alternatives",
+      "old": "Η ανταπόκρισή σας στο %@ είναι απίθανη – %lld εναλλακτικές",
+      "new": "Μάλλον χάνετε την ανταπόκριση στη στάση %@ – εναλλακτικές: %lld",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "ChangeWatch:77"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your connection at %@ is unlikely – tap for other routes",
+      "old": "Η ανταπόκρισή σας στο %@ είναι απίθανη – πατήστε για άλλες διαδρομές",
+      "new": "Μάλλον χάνετε την ανταπόκριση στη στάση %@ – πατήστε για άλλες διαδρομές",
+      "reason": "Risiko eines verpassten Anschlusses verdeutlicht",
+      "context": "ChangeWatch:78"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your cycling speed",
+      "old": "Η ταχύτητά σου με ποδήλατο",
+      "new": "Η ταχύτητά σας με ποδήλατο",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStoryView:1117"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail (optional)",
+      "old": "Το email σου (προαιρετικά)",
+      "new": "Η διεύθυνση email σας (προαιρετικά)",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "WishesView:29"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your e-mail is not public: only Elija sees it, to ask what you mean. Deleted after 12 months at the latest.",
+      "old": "Το email σου δεν είναι δημόσιο: το βλέπει μόνο ο Elija, για να ρωτήσει τι εννοείς. Διαγράφεται το αργότερο μετά από 12 μήνες.",
+      "new": "Η διεύθυνση email σας δεν είναι δημόσια. Τη βλέπει μόνο ο Elija για να μπορεί να σας ζητήσει διευκρινίσεις. Διαγράφεται το αργότερο σε 12 μήνες.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "WishesView:55"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your lines",
+      "old": "Οι γραμμές σου",
+      "new": "Οι γραμμές σας",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "TravelStatsSections:218"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your own statistics.",
+      "old": "Τα δικά σου στατιστικά.",
+      "new": "Τα δικά σας στατιστικά.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStory:140"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your own town comes first in the place search.",
+      "old": "Η δική σου πόλη εμφανίζεται πρώτη στην αναζήτηση τοποθεσιών.",
+      "new": "Η πόλη σας εμφανίζεται πρώτη στην αναζήτηση τοποθεσιών.",
+      "reason": "Einheitliche höfliche Anrede im Plural"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your ride stays on the lock screen and the Apple Watch, and the alert comes one stop before yours.",
+      "old": "Η διαδρομή σου μένει στην οθόνη κλειδώματος και στο Apple Watch, και η ειδοποίηση έρχεται μία στάση πριν από τη δική σου.",
+      "new": "Η διαδρομή σας παραμένει στην οθόνη κλειδώματος και στο Apple Watch. Λαμβάνετε ειδοποίηση μία στάση πριν από τη δική σας.",
+      "reason": "Einheitliche höfliche Anrede im Plural"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your section plans",
+      "old": "Τα σχέδιά σας σε τμήματα",
+      "new": "Οι διαδρομές που σχεδιάσατε ανά τμήμα",
+      "reason": "Planung in Teilstrecken verdeutlicht",
+      "context": "SectionPlanView:239"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics",
+      "old": "Τα στατιστικά σου",
+      "new": "Τα στατιστικά σας",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "FavoritesView:310"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics and your year in review, computed on your device.",
+      "old": "Τα στατιστικά σου και η χρονιά σου με μια ματιά, υπολογισμένα στη συσκευή σου.",
+      "new": "Τα στατιστικά σας και η ανασκόπηση της χρονιάς σας υπολογίζονται στη συσκευή σας.",
+      "reason": "Einheitliche höfliche Anrede im Plural"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your statistics fill up as you save or start trips. Every trip that is over counts.",
+      "old": "Τα στατιστικά σου γεμίζουν όταν αποθηκεύεις ή ξεκινάς διαδρομές. Μετράει κάθε διαδρομή που ολοκληρώθηκε.",
+      "new": "Τα στατιστικά σας ενημερώνονται όταν αποθηκεύετε ή ξεκινάτε διαδρομές. Προσμετράται κάθε διαδρομή που έχει ολοκληρωθεί.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "TravelStatsSections:43"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets go to your paired Apple Watch only, so you can show the code on your wrist. Turn this off to keep them on the iPhone.",
+      "old": "Τα εισιτήριά σας αποστέλλονται μόνο στο συζευγμένο Apple Watch, ώστε να δείχνετε τον κωδικό στον καρπό σας. Απενεργοποιήστε το για να μένουν στο iPhone.",
+      "new": "Τα εισιτήριά σας αποστέλλονται μόνο στο Apple Watch που έχετε ζευγοποιήσει με το iPhone σας, ώστε να δείχνετε τον κωδικό από το ρολόι. Απενεργοποιήστε αυτή την επιλογή για να παραμένουν μόνο στο iPhone.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your tickets, built in.",
+      "old": "Τα εισιτήριά σου, ενσωματωμένα.",
+      "new": "Τα εισιτήριά σας μέσα στην εφαρμογή.",
+      "reason": "Einheitliche höfliche Anrede im Plural"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip at a glance.",
+      "old": "Η διαδρομή σου με μια ματιά.",
+      "new": "Η διαδρομή σας με μια ματιά.",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "ReleaseStory:179"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map and lines in their own colours. Most of it came from your feedback. Thank you.",
+      "old": "Η διαδρομή σου σε κάρτες, κάθε λεωφορείο στον χάρτη και γραμμές στα δικά τους χρώματα. Τα περισσότερα ήρθαν από τα σχόλιά σου. Ευχαριστούμε.",
+      "new": "Η διαδρομή σας σε πλακίδια, κάθε λεωφορείο στον χάρτη και οι γραμμές στα δικά τους χρώματα. Οι περισσότερες ιδέες προήλθαν από τα σχόλιά σας. Ευχαριστούμε!",
+      "reason": "Einheitliche höfliche Anrede im Plural"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles, every bus on the map, lines in their own colours and your own statistics. Most of it came from your feedback. Thank you.",
+      "old": "Η διαδρομή σου σε πλακίδια, κάθε λεωφορείο στον χάρτη, οι γραμμές στα δικά τους χρώματα και τα δικά σου στατιστικά. Τα περισσότερα ήρθαν από τα σχόλιά σας. Ευχαριστούμε.",
+      "new": "Η διαδρομή σας σε πλακίδια, κάθε λεωφορείο στον χάρτη, οι γραμμές στα δικά τους χρώματα και τα δικά σας στατιστικά. Οι περισσότερες ιδέες προήλθαν από τα σχόλιά σας. Ευχαριστούμε!",
+      "reason": "Einheitliche höfliche Anrede im Plural"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip in tiles.",
+      "old": "Η διαδρομή σου σε κάρτες.",
+      "new": "Η διαδρομή σας σε πλακίδια.",
+      "reason": "Einheitliche höfliche Anrede im Plural"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip now follows the %1$@ that left at %2$@. Arrival: %3$@.",
+      "old": "Η διαδρομή σου ακολουθεί τώρα το %1$@ που αναχώρησε στις %2$@. Άφιξη: %3$@.",
+      "new": "Το Publit παρακολουθεί τώρα το δρομολόγιο %1$@ που αναχώρησε στις %2$@. Άφιξη: %3$@.",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "RunSwitch:206"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip on the Apple Watch now has light text on a dark card.",
+      "old": "Το ταξίδι σας στο Apple Watch έχει τώρα ανοιχτόχρωμο κείμενο σε σκούρα κάρτα.",
+      "new": "Στο Apple Watch η διαδρομή σας εμφανίζεται πλέον με ανοιχτόχρωμα γράμματα σε σκούρα κάρτα.",
+      "reason": "Gesamtreise und einzelne Fahrt unterschieden",
+      "context": "Notes105"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your trip runs %lld min late",
+      "old": "Το ταξίδι σας καθυστερεί %lld λεπ.",
+      "new": "Έχετε καθυστέρηση %lld λεπ.",
+      "reason": "Übliche Verspätungsangabe im Fahrgastverkehr",
+      "context": "Reroute:182"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Your update, explained",
+      "old": "Η ενημέρωσή σας, εξηγημένη",
+      "new": "Η ενημέρωση αναλυτικά",
+      "reason": "Wörtliche Übertragung klingt unnatürlich",
+      "context": "Notes85"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Zoom out to see the rail network and long-distance trains live across borders. Settings → Map turns lines or vehicles off.",
+      "old": "Σμίκρυνε για να δεις το σιδηροδρομικό δίκτυο και τα τρένα μεγάλων αποστάσεων ζωντανά πέρα από τα σύνορα. Ρυθμίσεις → Χάρτης κρύβει γραμμές ή οχήματα.",
+      "new": "Κάντε σμίκρυνση για να δείτε το σιδηροδρομικό δίκτυο και να παρακολουθήσετε τα τρένα μεγάλων αποστάσεων σε πραγματικό χρόνο, ακόμα και πέρα από τα σύνορα. Από τις Ρυθμίσεις → Χάρτης μπορείτε να αποκρύψετε γραμμές ή οχήματα.",
+      "reason": "Aktualität der Fahrplandaten verdeutlicht",
+      "context": "ReleaseStory:175"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "bugs fixed",
+      "old": "διορθώσεις",
+      "new": "διορθωμένα σφάλματα",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStoryView:104"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "new things",
+      "old": "νέα",
+      "new": "νέες λειτουργίες",
+      "reason": "Unklaren sprachlichen Bezug aufgelöst",
+      "context": "ReleaseStoryView:103"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "of your arrivals on time",
+      "old": "των αφίξεών σου στην ώρα τους",
+      "new": "των αφίξεών σας στην ώρα τους",
+      "reason": "Einheitliche höfliche Anrede im Plural",
+      "context": "YearReviewView:305"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "on board",
+      "old": "εν κινήσει",
+      "new": "στο όχημα",
+      "reason": "Dauer im Fahrzeug",
+      "context": "TravelStatsSections:80"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "“I'm already on board” finds your vehicle, also when it runs late.",
+      "old": "Το «Είμαι ήδη μέσα» βρίσκει το όχημά σου, ακόμη κι όταν καθυστερεί.",
+      "new": "Η επιλογή «Είμαι ήδη μέσα» βρίσκει το όχημά σας ακόμα κι όταν έχει καθυστέρηση.",
+      "reason": "Einheitliche höfliche Anrede im Plural"
+    },
+    {
+      "file": "Sources/App/AppShortcuts.xcstrings",
+      "key": "Take me to ${place} with ${applicationName}",
+      "old": "Πήγαινέ με στο ${place} με το ${applicationName}",
+      "new": "Πήγαινέ με προς ${place} με το ${applicationName}",
+      "reason": "Artikel und Kasus vor variablen Ortsnamen vermieden"
+    }
+  ]
+}

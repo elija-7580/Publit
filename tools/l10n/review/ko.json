@@ -1,0 +1,35 @@
+{
+  "language": "ko",
+  "base": "28fca84e328ad04c4d09926747524b8f482e0b10",
+  "reviewed": 4,
+  "changed": 2,
+  "highlights": [
+    1,
+    2
+  ],
+  "nativeReview": [
+    "기차역과 버스 정류장을 모두 찾을 수 있다는 점이 ‘정류장’만으로도 분명한가요?"
+  ],
+  "unclearEnglish": [],
+  "sources": [
+    "https://www.korail.com/file/cubedata/COMMON/jfile/202504/18/2025041819647fb8f38770.pdf#page=4"
+  ],
+  "changes": [
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "%@ is downloaded. Publit now plans routes there without a network, too.",
+      "old": "%@ 다운로드가 끝났습니다. 이제 그곳에서는 네트워크 없이도 경로를 찾습니다.",
+      "new": "%@ 시간표를 다운로드했습니다. 이제 인터넷에 연결하지 않아도 해당 지역의 경로를 검색할 수 있습니다.",
+      "reason": "Verfügbare Suche statt automatischer Aktion",
+      "context": "OfflineCard:62"
+    },
+    {
+      "file": "Sources/Shared/Localizable.xcstrings",
+      "key": "Download %@ once (%@). Routes, departures and stop search then work there offline.",
+      "old": "%1$@ 시간표를 한 번 다운로드하면(%2$@) 그곳의 경로, 출발 정보, 정류장 검색을 오프라인으로 쓸 수 있습니다.",
+      "new": "%1$@ 시간표(%2$@)를 한 번만 다운로드하면 오프라인에서도 해당 지역의 경로와 정류장을 검색하고 출발 정보를 확인할 수 있습니다.",
+      "reason": "Dateigröße und parallele Verben",
+      "context": "OfflineCard:61"
+    }
+  ]
+}
