@@ -66,6 +66,10 @@ struct ReleaseStory: Sendable, Identifiable {
         case statistics
         /// The vehicles around you; the one you sit in is picked and "Where to now?" follows.
         case onBoard
+        /// A country downloads, airplane mode goes on and a route still comes in from the phone.
+        case offline
+        /// A flight comes in, the time to be at the airport follows and the latest connection lights up.
+        case flight
     }
 
     /// Where "Try it" leads.
@@ -122,16 +126,26 @@ struct ReleaseStory: Sendable, Identifiable {
             // Rebuilt for the store release with build 177 (Elijá 20.12.2026: "really only the new features"): every card is a
             // feature 1.2 did not have, no redesigns (tiles, colours) and nothing 1.2 already had (stops in between).
             // Build 179: "every bus on the map" left the story too (Elijá 20.12.2026).
+            // Build 187: offline timetables lead the story, "To my flight" gets a card, "Already on board?" moves
+            // to "Also new" (Elijá 27.12.2026: resubmit with the offline mode, make the update screen great).
             // At most five cards (concept "Update-Screen"); the rest is listed under "Also new".
-            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 179,
-            headline: "Made for every day.",
-            thanks: "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
-            fixCount: 23,
+            version: "1.3", badge: "The stable update", firstBuild: 127, lastBuild: 187,
+            headline: "Ready, even offline.",
+            thanks: "Timetables for 36 countries on your phone, commutes that warn you early and a better way when plans change. Most of it came from your feedback. Thank you.",
+            fixCount: 33,
             cards: [
+                Card(id: "offline", symbol: "wifi.slash", credit: .new,
+                     title: "Routes without a network.",
+                     text: "Download a country once: routes, departures and stop search then work in 36 countries, even in airplane mode.",
+                     demo: .offline, target: .plan),
                 Card(id: "commute", symbol: "calendar", credit: .community,
                      title: "Your commute, watched.",
-                     text: "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+                     text: "Make any route a commute, by when you leave or arrive and on your line: Publit tells you when to go and warns you early about delays.",
                      demo: .commute, target: nil),
+                Card(id: "flight", symbol: "airplane", credit: .community,
+                     title: "On time for your flight.",
+                     text: "Going to the airport? Enter your flight, and Publit tells you when to leave to be there in good time.",
+                     demo: .flight, target: .plan),
                 Card(id: "reroute", symbol: "arrow.triangle.branch", credit: .community,
                      title: "A better way, in time.",
                      text: "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
@@ -140,12 +154,9 @@ struct ReleaseStory: Sendable, Identifiable {
                      title: "Your own statistics.",
                      text: "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
                      demo: .statistics, target: nil),
-                Card(id: "on-board", symbol: "tram.fill", credit: .new,
-                     title: "Already on board?",
-                     text: "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
-                     demo: .onBoard, target: .nearby),
             ],
             fixes: [
+                "Platforms, cancellations and live times stay right, also on the watch.",
                 "Routes no longer load forever now and then.",
                 "Late trains: the live trip stays with you on board.",
                 "Vienna's metro lines show their own colours again.",
@@ -153,11 +164,11 @@ struct ReleaseStory: Sendable, Identifiable {
                 "A saved trip without rides no longer closes the app.",
             ],
             alsoNew: [
-                "Hide a line you never take.",
-                "Swipe a ride for the next one or another way.",
-                "Nearby can put the next departure first and finds lines by name.",
-                "Quick filters and a return trip in one tap.",
-                "Notes from Publit, such as a timetable change, at the top of Nearby.",
+                "Station plans with platforms, lifts and stairs, floor by floor.",
+                "Changes include the walk to the platform of your next train.",
+                "Caught an earlier train? Pick it during the trip.",
+                "Already on board? Tap the tram next to “Where to now?”.",
+                "Publit now also speaks Chinese, Japanese, Korean, Arabic and Thai.",
                 "Publit in CarPlay, and iCloud keeps your devices in sync.",
             ]),
         ReleaseStory(

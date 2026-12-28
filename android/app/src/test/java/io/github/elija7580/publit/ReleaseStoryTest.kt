@@ -74,12 +74,13 @@ class ReleaseStoryTest {
 
     @Test fun the14StoryAsOnIos() {
         assertEquals("1.3", story14.version)
-        // Only features 1.2 did not have (Elijá, 20.12.2026).
-        assertEquals(listOf("commute", "reroute", "statistics", "on-board"), story14.cards.map { it.id })
-        assertEquals(23, story14.fixCount)
-        assertEquals(10, story14.newCount)
-        assertEquals(3, story14.requestedCount)
-        assertSame(ReleaseStory.Demo.Commute, story14.cards.first().demo)
+        // Only features 1.2 did not have (Elijá, 20.12.2026), offline timetables first (27.12.2026).
+        assertEquals(listOf("offline", "commute", "flight", "reroute", "statistics"), story14.cards.map { it.id })
+        assertEquals(33, story14.fixCount)
+        assertEquals(11, story14.newCount)
+        assertEquals(4, story14.requestedCount)
+        assertSame(ReleaseStory.Demo.Offline, story14.cards.first().demo)
+        assertSame(ReleaseStory.Demo.Flight, story14.cards.first { it.id == "flight" }.demo)
         val english = story14.texts.joinToString(" ")
         listOf("Apple", "Siri", "iPhone", "Shortcuts", "CarPlay", "iCloud").forEach { assertFalse(it, english.contains(it)) }
     }

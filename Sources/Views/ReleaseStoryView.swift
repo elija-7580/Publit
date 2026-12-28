@@ -232,6 +232,8 @@ struct StoryDemo: View {
         case .reroute: RerouteDemo(active: active)
         case .statistics: StatisticsDemo(active: active)
         case .onBoard: OnBoardDemo(active: active)
+        case .offline: OfflineDemo(active: active)
+        case .flight: FlightDemo(active: active)
         }
     }
 }

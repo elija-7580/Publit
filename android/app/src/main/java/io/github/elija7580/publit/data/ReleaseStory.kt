@@ -63,6 +63,10 @@ data class ReleaseStory(
         data object Statistics : Demo
         /** The vehicles around you; the one you sit in is picked and "Where to now?" follows. */
         data object OnBoard : Demo
+        /** A country downloads, airplane mode goes on and a route still comes in from the phone. */
+        data object Offline : Demo
+        /** A flight comes in, the time to be at the airport follows and the latest connection lights up. */
+        data object Flight : Demo
     }
 
     data class Card(
@@ -124,29 +128,34 @@ data class ReleaseStory(
         /** Newest first. */
         val all: List<ReleaseStory> = listOf(
             ReleaseStory(
-                // The iOS 1.3 story (Publit ReleaseStory.swift): the same four cards, fixes and "Also new" with the same
+                // The iOS 1.3 story (Publit ReleaseStory.swift): the same five cards, fixes and "Also new" with the same
                 // keys, except the iOS-only line (CarPlay, iCloud). The stable release is 1.3 (Elijá, 06.12.2026). Rebuilt
-                // on 20.12.2026 with only features 1.2 did not have (Elijá: "really only the new features").
+                // on 20.12.2026 with only features 1.2 did not have (Elijá: "really only the new features"), and on
+                // 27.12.2026 with offline timetables first and "To my flight" (Elijá: resubmit with the offline mode).
                 version = "1.3",
                 badge = "The stable update",
-                headline = "Made for every day.",
-                thanks = "Commutes that warn you early, a better way when plans change and your own statistics. Most of it came from your feedback. Thank you.",
-                fixCount = 23,
+                headline = "Ready, even offline.",
+                thanks = "Timetables for 36 countries on your phone, commutes that warn you early and a better way when plans change. Most of it came from your feedback. Thank you.",
+                fixCount = 33,
                 cards = listOf(
+                    Card("offline", "wifi.slash", Credit.NEW, "Routes without a network.",
+                        "Download a country once: routes, departures and stop search then work in 36 countries, even in airplane mode.",
+                        Demo.Offline, Target.PLAN),
                     Card("commute", "calendar", Credit.COMMUNITY, "Your commute, watched.",
-                        "Make a saved connection a commute: Publit tells you when to leave and warns you early about delays.",
+                        "Make any route a commute, by when you leave or arrive and on your line: Publit tells you when to go and warns you early about delays.",
                         Demo.Commute, null),
+                    Card("flight", "airplane", Credit.COMMUNITY, "On time for your flight.",
+                        "Going to the airport? Enter your flight, and Publit tells you when to leave to be there in good time.",
+                        Demo.Flight, Target.PLAN),
                     Card("reroute", "arrow.triangle.branch", Credit.COMMUNITY, "A better way, in time.",
                         "If a ride is cancelled or a change won't work, the live trip offers a better way from the stops ahead.",
                         Demo.Reroute, null),
                     Card("statistics", "chart.bar.xaxis", Credit.COMMUNITY, "Your own statistics.",
                         "Trips, kilometres, the time delays cost you and your year in review, only on your phone.",
                         Demo.Statistics, null),
-                    Card("on-board", "tram.fill", Credit.NEW, "Already on board?",
-                        "Tap the tram next to “Where to now?”, pick the vehicle you sit in and plan from there.",
-                        Demo.OnBoard, Target.NEARBY),
                 ),
                 fixes = listOf(
+                    "Platforms, cancellations and live times stay right, also on the watch.",
                     "Routes no longer load forever now and then.",
                     "Late trains: the live trip stays with you on board.",
                     "Vienna's metro lines show their own colours again.",
@@ -154,11 +163,11 @@ data class ReleaseStory(
                     "A saved trip without rides no longer closes the app.",
                 ),
                 alsoNew = listOf(
-                    "Hide a line you never take.",
-                    "Swipe a ride for the next one or another way.",
-                    "Nearby can put the next departure first and finds lines by name.",
-                    "Quick filters and a return trip in one tap.",
-                    "Notes from Publit, such as a timetable change, at the top of Nearby.",
+                    "Station plans with platforms, lifts and stairs, floor by floor.",
+                    "Changes include the walk to the platform of your next train.",
+                    "Caught an earlier train? Pick it during the trip.",
+                    "Already on board? Tap the tram next to “Where to now?”.",
+                    "Publit now also speaks Chinese, Japanese, Korean, Arabic and Thai.",
                     "A get-off alert on any ride, from the departures.",
                 ),
             ),
