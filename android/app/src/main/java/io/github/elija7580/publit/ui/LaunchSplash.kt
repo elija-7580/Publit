@@ -36,8 +36,8 @@ fun LaunchSplash() {
     val drawn = remember { Animatable(0f) }
     val stop = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        launch { drawn.animateTo(1f, tween(550, easing = FastOutSlowInEasing)) }
-        launch { kotlinx.coroutines.delay(450); stop.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMediumLow)) }
+        launch { drawn.animateTo(1f, tween(270, easing = FastOutSlowInEasing)) }
+        launch { kotlinx.coroutines.delay(200); stop.animateTo(1f, spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessMedium)) }
     }
     Box(Modifier.fillMaxSize().background(LocalInk.current.ground), contentAlignment = Alignment.Center) {
         Box(Modifier.size(112.dp).background(Color(0xFF111111), RoundedCornerShape(112.dp * 0.225f))) {

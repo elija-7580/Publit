@@ -83,37 +83,37 @@ enum PlaceSearchRanking {
                       scope: PlaceSearchScope, near: LatLon? = nil) -> [PlaceHit] {
         let words = SearchBias.words(query)
         let number = SearchBias.houseNumber(in: query)
-        func rank(_ m: GeocodeMatch) -> Int { SearchBias.rank(m, words: words, number: number) }
-        func sorted(_ list: [GeocodeMatch]) -> [GeocodeMatch] {
-            list.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
-        }
-        let isFar = { (m: GeocodeMatch) in SearchBias.isFar(m, from: near) }
-
-        let allStops = sorted(transit.filter(\.isStop))
-        let farStops = allStops.filter(isFar)
-        let stops = allStops.filter { !isFar($0) }
-        if scope == .stops { return Array((stops + farStops).prefix(limit)).map(PlaceHit.match) }
+        // A rank folds names, streets and areas. Compute it once, never inside the sort comparator.
+        // Swift's stable sort keeps provider order within a rank.
+        typealias Ranked = (match: GeocodeMatch, rank: Int, far: Bool)
+        let ranked: [Ranked] = transit.map {
+            ($0, SearchBias.rank($0, words: words, number: number), SearchBias.isFar($0, from: near))
+        }.sorted { $0.1 < $1.1 }
+        let stops = ranked.filter { $0.match.isStop && !$0.far }
+        let farStops = ranked.filter { $0.match.isStop && $0.far }
+        if scope == .stops { return (stops + farStops).prefix(limit).map { .match($0.match) } }
 
         // A suggestion that is a stop already listed (same name) only once: the stop routes better.
         // A street stays next to the stop named after it: it is another place to go to
         // ("Utendorfgasse" in Vienna, the bus stop and the street, #115).
-        let stopNames = Set(stops.map { StopGrouping.normalizedName($0.name) })
+        let stopNames = Set(stops.map { StopGrouping.normalizedName($0.match.name) })
         let kept = suggestions.filter { $0.isAddress || !stopNames.contains(StopGrouping.normalizedName($0.title)) }
         let keptNames = Set(kept.map { StopGrouping.normalizedName($0.title) })
-        // Transitous' own addresses and places only when Apple has none of that name.
-        let allOthers = sorted(transit.filter { !$0.isStop && !keptNames.contains(StopGrouping.normalizedName($0.name)) })
-        let others = allOthers.filter { !isFar($0) }
-        let farOthers = allOthers.filter(isFar)
+        let allOthers = ranked.filter {
+            !$0.match.isStop && (keptNames.isEmpty || !keptNames.contains(StopGrouping.normalizedName($0.match.name)))
+        }
+        let others = allOthers.filter { !$0.far }
+        let farOthers = allOthers.filter(\.far)
 
-        let strongStops = stops.filter { rank($0) == 0 }
-        let weakStops = stops.filter { rank($0) != 0 }
+        let strongStops = stops.filter { $0.rank == 0 }.map(\.match)
+        let weakStops = stops.filter { $0.rank != 0 }.map(\.match)
         var out: [PlaceHit] = []
         switch scope {
         case .stops:
             break
         case .addresses, .places:
             out = kept.map(PlaceHit.suggestion)
-            if kept.isEmpty { out += (others + farOthers).map(PlaceHit.match) }
+            if kept.isEmpty { out += (others + farOthers).map { .match($0.match) } }
         case .all:
             if number != nil {
                 // "Hauptstraße 12": the address is what is meant.
@@ -123,11 +123,11 @@ enum PlaceSearchRanking {
                     + strongStops.dropFirst(3).map(PlaceHit.match)
             }
             // Without any suggestion (offline, Apple has nothing) Transitous' hits are all there is.
-            let rest = kept.isEmpty ? others : others.filter { rank($0) == 0 }
-            out += rest.map(PlaceHit.match) + weakStops.map(PlaceHit.match)
+            let rest = kept.isEmpty ? others : others.filter { $0.rank == 0 }
+            out += rest.map { PlaceHit.match($0.match) } + weakStops.map(PlaceHit.match)
             // Other towns last: the stop "Ulm Torstraße" after Berlin's Torstraße.
-            let farRest = kept.isEmpty ? farOthers : farOthers.filter { rank($0) == 0 }
-            out += sorted(farStops + farRest).map(PlaceHit.match)
+            let farRest = kept.isEmpty ? farOthers : farOthers.filter { $0.rank == 0 }
+            out += (farStops + farRest).sorted { $0.rank < $1.rank }.map { .match($0.match) }
         }
         var seen = Set<String>()
         return Array(out.filter { seen.insert($0.id).inserted }.prefix(limit))

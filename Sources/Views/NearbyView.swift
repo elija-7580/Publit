@@ -72,6 +72,7 @@ struct NearbyView: View {
     private var mapLayout: Bool { showNearbyMap && wideMap == nil && !location.isDenied }
 
     var body: some View {
+        let hasFix = location.hasFix
         ScrollViewReader { proxy in
             board(hero: mapLayout)
                 // The tour's departures step: the nearest station in view, not under the live bar;
@@ -143,17 +144,19 @@ struct NearbyView: View {
             if phase == .active, isVisible { CalendarSuggestions.shared.refresh(here: location.coordinate) }
         }
         .onChange(of: wantsHeading, initial: true) { _, on in location.setHeading(on, for: "nearby") }
-        .task(id: "\(refreshEnabled)|\(storedModes)") {
+        // The first location wakes the board immediately. Better fixes leave a running request alone.
+        .task(id: "\(refreshEnabled)|\(storedModes)|\(hasFix)") {
             guard refreshEnabled else { return }
             if location.isDenied { app.firstBoardReady = true }
             await showLastBoard()
+            guard hasFix else { return }
             // One loop for the screen. Before, every ~100 m change of the first, still improving GPS
             // fixes cancelled the running request and started over, so the board took many seconds.
             while !Task.isCancelled {
                 await load()
                 // Once GPS is available, one wake-up every five seconds is enough to notice
                 // movement; server requests remain capped at once per 30 seconds.
-                try? await Task.sleep(for: location.hasFix ? .seconds(5) : .milliseconds(500))
+                try? await Task.sleep(for: .seconds(5))
             }
         }
     }

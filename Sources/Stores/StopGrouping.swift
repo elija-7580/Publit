@@ -23,8 +23,12 @@ enum StopGrouping {
     static let duplicateRadius = 8.0
 
     static func normalizedName(_ name: String) -> String {
+        // Printable ASCII without outer spaces only needs case folding.
+        if name.utf8.first != 32, name.utf8.last != 32, name.utf8.allSatisfy({ (32...126).contains($0) }) {
+            return name.lowercased()
+        }
         // Turkish dotless/dotted i do not fold to "i" on their own.
-        name.replacingOccurrences(of: "ı", with: "i").replacingOccurrences(of: "İ", with: "I")
+        return name.replacingOccurrences(of: "ı", with: "i").replacingOccurrences(of: "İ", with: "I")
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }

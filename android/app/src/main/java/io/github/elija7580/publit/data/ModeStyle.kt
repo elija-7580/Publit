@@ -269,7 +269,7 @@ enum class ModeGroup(val apiModes: List<String>) {
 
 /** Which modes to show. Empty means all: a new mode in a feed is never hidden by accident. */
 data class ModeFilter(val included: Set<ModeGroup> = emptySet()) {
-    val isActive: Boolean get() = included.isNotEmpty() && included != ModeGroup.entries.toSet()
+    val isActive: Boolean get() = included.isNotEmpty() && included.size != ModeGroup.entries.size
 
     fun allows(mode: String): Boolean = !isActive || !ModeStyle.isTransit(mode) || ModeGroup.of(mode) in included
     fun allows(group: ModeGroup): Boolean = !isActive || group in included

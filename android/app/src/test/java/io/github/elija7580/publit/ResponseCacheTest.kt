@@ -32,6 +32,18 @@ class ResponseCacheTest {
 
     @After fun cleanup() { cache.deleteRecursively() }
 
+    @Test fun warmBoardReusesDecodedRowsAndForcedRefreshStillReplacesThem() = runBlocking {
+        var requests = 0
+        val c = TransitousClient(transport = { board((++requests).toString()) })
+        suspend fun read(age: Long) = c.departures("station", count = 10, maxAge = age, overlay = false)
+        val first = read(15)
+        assertSame(first, read(15))
+        val fresh = read(0)
+        assertEquals("2", fresh.stopTimes.single().tripId)
+        assertSame(fresh, read(15))
+        assertEquals(2, requests)
+    }
+
     @Test fun failedLiveRefreshAndMalformedReplacementPreserveTheGoodBoard() = runBlocking {
         val c = client()
         assertEquals("first", c.load())

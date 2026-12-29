@@ -42,7 +42,10 @@ class TransitousClient(
 ) {
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
 
-    private class Entry(val order: Long, val body: String, val at: Long)
+    private class Entry(val order: Long, val body: String, val at: Long, value: Any) {
+        // Reuse a board or map still held by a screen. Never pin decoded graphs in the cache.
+        val model = java.lang.ref.WeakReference(value)
+    }
     private val requestOrder = AtomicLong()
     private var nearbyOrder = 0L
     private val memory = ConcurrentHashMap<String, Entry>()
@@ -77,11 +80,25 @@ class TransitousClient(
 
     /** Places and stops for a search text, nearby ones first. `type` asks for one kind only ("STOP"). */
     suspend fun geocode(text: String, near: LatLon?, language: String, type: String? = null): List<GeocodeMatch> {
+        val reply = get("/api/v1/geocode", geocodeQuery(text, near, language, type), 3600)
+        return off { reply.decode(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer())) }
+    }
+
+    /** Preview a previous exact query without I/O during the typing pause. */
+    internal fun cachedGeocode(text: String, near: LatLon?, language: String, type: String? = null): List<GeocodeMatch>? {
+        val key = requestUrl("/api/v1/geocode", geocodeQuery(text, near, language, type))
+        val entry = memory[key] ?: return null
+        if (System.currentTimeMillis() - entry.at >= 3_600_000L) return null
+        // This URL is populated only by geocode. A collected model is an ordinary cache miss.
+        @Suppress("UNCHECKED_CAST")
+        return entry.model.get() as? List<GeocodeMatch>
+    }
+
+    private fun geocodeQuery(text: String, near: LatLon?, language: String, type: String?): List<Pair<String, String>> {
         val q = mutableListOf("text" to text, "numResults" to "15", "language" to language)
         type?.let { q += "type" to it }
         near?.let { q += "place" to LatLon.format(it.lat, 2) + "," + LatLon.format(it.lon, 2); q += "placeBias" to "5" }
-        val reply = get("/api/v1/geocode", q, 3600)
-        return off { reply.decode(kotlinx.serialization.builtins.ListSerializer(GeocodeMatch.serializer())) }
+        return q
     }
 
     /** `found` with the stops round the corner on top when a bare word ("Campus") brought none of them:
@@ -286,14 +303,16 @@ class TransitousClient(
 
     /** Only the endpoint knows how to decode its answer. Publish it once, after that succeeds,
      * even if several callers shared the download. Failed or abandoned replies change no cache. */
-    private inner class Reply(val body: String, val serverOrder: Long? = null, onDecoded: () -> Unit = {}) {
-        private val publication = lazy(onDecoded)
-
-        fun <T> decode(type: DeserializationStrategy<T>): T {
-            val value = json.decodeFromString(type, body)
+    private inner class Reply(val body: String, val serverOrder: Long? = null, private var model: Any? = null,
+                              private val onDecoded: (Any) -> Unit = {}) {
+        // Each URL has one response type. Concurrent callers share the validated model too.
+        // Timetable answers already have that type and never need a JSON round trip.
+        private var published = false
+        inline fun <reified T : Any> decode(type: DeserializationStrategy<T>): T = synchronized(this) {
+            val value = model?.let { it as T } ?: json.decodeFromString(type, body)
             // Default empty lists are useful in local models but can hide a 200 error object.
             // Check the wire envelope only for empty server answers, preserving lossy row decoding.
-            if (serverOrder != null) {
+            if (serverOrder != null && !published) {
                 val required = when {
                     value is StopTimesResponse && value.stopTimes.isEmpty() -> "stopTimes"
                     value is PlanResponse && value.itineraries.isEmpty() && value.direct.isEmpty() -> "itineraries"
@@ -309,8 +328,12 @@ class TransitousClient(
                     }
                 }
             }
-            publication.value
-            return value
+            if (!published) {
+                onDecoded(value)
+                model = value
+                published = true
+            }
+            value
         }
     }
 
@@ -318,16 +341,20 @@ class TransitousClient(
     private val running = ConcurrentHashMap<String, kotlinx.coroutines.Deferred<Reply>>()
     private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
 
-    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000): Reply {
+    private fun requestUrl(path: String, query: List<Pair<String, String>>): String {
         val qs = query.joinToString("&") { (k, v) -> k + "=" + URLEncoder.encode(v, "UTF-8") }
-        val url = "$base$path?$qs"
+        return "$base$path?$qs"
+    }
+
+    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000): Reply {
+        val url = requestUrl(path, query)
         val timetable = offline?.request(url)
         // Routes and vehicles from a downloaded timetable, and the pages after them: only the phone knows them.
         if (OfflineAnswers.Request.of(url)?.offlineId != null) {
             return timetable?.let { fromTimetable(it, note = false) }
                 ?: throw ApiException(L10n.t("The offline timetable was updated or deleted. Search again."))
         }
-        if (maxAgeSeconds > 0) memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return Reply(it.body) }
+        if (maxAgeSeconds > 0) memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return Reply(it.body, model = it.model.get()) }
         val extra = PlanBudget.isExtra()
         // The shared download runs in the client's own scope, so one caller leaving does not cancel it for the others.
         // An extra never shares its download with the person's search: an extra may wait for allowance (up to 20 s).
@@ -352,7 +379,7 @@ class TransitousClient(
 
     private suspend fun fromTimetable(request: OfflineAnswers.Request, note: Boolean): Reply? = withContext(Dispatchers.Default) {
         val answer = offline?.answer(request) ?: return@withContext null
-        Reply(answer.body(request.kind)) {
+        Reply(body = "", model = answer.value) {
             if (note) { offlineFrom.value = null; offlineArea.value = answer.area }
         }
     }
@@ -398,14 +425,14 @@ class TransitousClient(
             }
             throw ApiException(message ?: L10n.f("Server error (HTTP %lld).", status))
         }
-        return Reply(body, order) { store(url, body, disk, order) }
+        return Reply(body, order) { value -> store(url, body, disk, order, value) }
     }
 
-    @Synchronized private fun store(url: String, body: String, disk: File?, order: Long) {
+    @Synchronized private fun store(url: String, body: String, disk: File?, order: Long, value: Any) {
         if ((memory[url]?.order ?: 0L) >= order) return
         if (memory.size > 40) memory.clear()
         val now = System.currentTimeMillis()
-        memory[url] = Entry(order, body, now)
+        memory[url] = Entry(order, body, now, value)
         patience.reached()
         offlineFrom.value = null
         offlineArea.value = null

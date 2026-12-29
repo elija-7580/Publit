@@ -95,6 +95,8 @@ import io.github.elija7580.publit.data.Reach
 import io.github.elija7580.publit.location.LocationAccess
 import kotlinx.coroutines.delay
 import java.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7580.publit.data.TransitousClient,
@@ -421,13 +423,17 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 onSkip = { requestLocation(); done() },
                 onTour = { done(); TourGuide.start(prefs.getBoolean(TAB_TICKETS_KEY, true)) })
         }
-        // A moment of the logo while location and the first departures load underneath.
-        var splash by remember { mutableStateOf(!onboarding) }
-        val nearbyState by vm.state.collectAsStateWithLifecycle()
-        LaunchedEffect(Unit) { kotlinx.coroutines.delay(2500); splash = false }
-        LaunchedEffect(nearbyState.groups.isNotEmpty()) { if (nearbyState.groups.isNotEmpty()) { kotlinx.coroutines.delay(900); splash = false } }
-        androidx.compose.animation.AnimatedVisibility(splash, enter = androidx.compose.animation.EnterTransition.None,
-            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(250))) { LaunchSplash() }
+        // Wait only on an ordinary Nearby launch. Stop observing the board once the logo is gone.
+        val skipSplash = onboarding || tab != "nearby" || route != "nearby" || tripLink != null || rememberReduceMotion()
+        var splash by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(!skipSplash) }
+        if (splash) LaunchedEffect(skipSplash, vm) {
+            if (!skipSplash) withTimeoutOrNull(420L) {
+                vm.state.first { it.groups.isNotEmpty() || it.error != null || !it.servicesOn || it.access == LocationAccess.DENIED }
+            }
+            splash = false
+        }
+        androidx.compose.animation.AnimatedVisibility(splash && !skipSplash, enter = androidx.compose.animation.EnterTransition.None,
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))) { LaunchSplash() }
         CrashDialog(crashReport)
         ReviewAskDialog()
         // After each update: what's new and the community card (wishes, support); never over the onboarding.

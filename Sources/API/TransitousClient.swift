@@ -97,6 +97,18 @@ final class TransitousClient: @unchecked Sendable {
     /// - Parameter type: `STOP`, `ADDRESS` or `PLACE` to search only those; nil for everything.
     func geocode(_ text: String, near: LatLon?, type: String? = nil,
                  language: String? = Locale.current.language.languageCode?.identifier) async throws -> [GeocodeMatch] {
+        try await get("/api/v1/geocode", geocodeQuery(text, near, type, language), cache: .search)
+    }
+
+    /// Synchronous preview while the keyboard debounce runs. Only reuse the exact, still fresh
+    /// decoded answer. Never do I/O or start a request here.
+    func cachedGeocode(_ text: String, near: LatLon?, type: String? = nil,
+                       language: String? = Locale.current.language.languageCode?.identifier) -> [GeocodeMatch]? {
+        let key = requestURL("/api/v1/geocode", geocodeQuery(text, near, type, language)).absoluteString
+        return cache.fresh(key, maxAge: CachePolicy.search.maxAge)?.decoded as? [GeocodeMatch]
+    }
+
+    private func geocodeQuery(_ text: String, _ near: LatLon?, _ type: String?, _ language: String?) -> [URLQueryItem] {
         var q = [URLQueryItem(name: "text", value: text), URLQueryItem(name: "numResults", value: "15")]
         if let type { q.append(URLQueryItem(name: "type", value: type)) }
         if let near {
@@ -104,7 +116,7 @@ final class TransitousClient: @unchecked Sendable {
             q.append(URLQueryItem(name: "placeBias", value: "5"))
         }
         if let language { q.append(URLQueryItem(name: "language", value: language)) }
-        return try await get("/api/v1/geocode", q, cache: .search)
+        return q
     }
 
     /// What lies at a point: nearest addresses and places first (names a `publit://plan` link's coordinates).
@@ -431,23 +443,30 @@ final class TransitousClient: @unchecked Sendable {
 
     /// Last "departures near me" response and where it was asked, for an instant first screen.
     func lastNearby(maxAge: TimeInterval, modes: String? = nil) async -> (response: StopTimesResponse, center: LatLon, date: Date)? {
-        guard let e = cache.stale(modes.map { "nearby|\($0)" } ?? "nearby"), Date().timeIntervalSince(e.date) < maxAge,
-              let res = try? decoder.decode(StopTimesResponse.self, from: e.data),
+        let key = modes.map { "nearby|\($0)" } ?? "nearby"
+        guard let e = cache.stale(key), Date().timeIntervalSince(e.date) < maxAge,
               let center = URLComponents(string: e.url)?.queryItems?.first(where: { $0.name == "center" })?.value
                 .flatMap(LatLon.init(apiValue:)) else { return nil }
+        if let res = e.decoded as? StopTimesResponse { return (res, center, e.date) }
+        guard let res = try? decoder.decode(StopTimesResponse.self, from: e.data) else { return nil }
+        cache.remember(key, decoded: res, for: e)
         return (res, center, e.date)
+    }
+
+    private func requestURL(_ path: String, _ query: [URLQueryItem]) -> URL {
+        var comps = URLComponents(url: base.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        comps.queryItems = query
+        // URLComponents leaves "+" as it is, and the server reads it as a space: itinerary and trip
+        // IDs (base64) then come back as HTTP 400. Encoded, "+" stays a plus.
+        comps.percentEncodedQuery = Self.encodePlus(comps.percentEncodedQuery)
+        return comps.url!
     }
 
     private func get<T: Decodable>(_ path: String, _ query: [URLQueryItem], cache policy: CachePolicy,
                                    timeout: TimeInterval? = nil) async throws -> T {
         let trace = PerformanceTrace.begin("Transit request")
         defer { PerformanceTrace.end(trace, "Transit request") }
-        var comps = URLComponents(url: base.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
-        comps.queryItems = query
-        // URLComponents leaves "+" as it is, and the server reads it as a space: itinerary and trip
-        // IDs (base64) then come back as HTTP 400. Encoded, "+" stays a plus.
-        comps.percentEncodedQuery = Self.encodePlus(comps.percentEncodedQuery)
-        let url = comps.url!
+        let url = requestURL(path, query)
         let key = policy.slot ?? url.absoluteString
         // Routes and vehicles from a downloaded timetable, and the pages after them: only the phone knows them.
         let timetable = offline.request(url)
@@ -944,8 +963,9 @@ enum SearchBias {
 
     /// 0: every word and the house number match, 1: every word matches, 2: the rest.
     static func rank(_ m: GeocodeMatch, words: [String], number: String?) -> Int {
+        guard !words.isEmpty else { return 2 }
         let hay = Self.words([m.name, m.street ?? "", m.subtitle].joined(separator: " ")).joined(separator: " ")
-        guard !words.isEmpty, words.allSatisfy({ hay.contains($0) }) else { return 2 }
+        guard words.allSatisfy({ hay.contains($0) }) else { return 2 }
         guard let number else { return 0 }
         let own = (m.houseNumber ?? "").lowercased()
         let inName = m.name.lowercased().components(separatedBy: CharacterSet(charactersIn: " ,")).contains(number)

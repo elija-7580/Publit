@@ -41,15 +41,19 @@ object SearchBias {
 
     /** The stops found under the short spelling after the first answer, without repeating a place. */
     fun adding(extra: List<GeocodeMatch>, to: List<GeocodeMatch>): List<GeocodeMatch> {
+        if (extra.isEmpty()) return to
         val seen = to.mapTo(HashSet()) { key(it) }
         return to + extra.filter { seen.add(key(it)) }
     }
 
+    private val accents = Regex("\\p{M}+")
+    private val separators = Regex("[^\\p{L}\\p{N}]+")
+
     /** Lowercased words without accents; "Straße", "Strasse" and "Str." all become "str" (`SearchBias.words` on iOS). */
     fun words(s: String): List<String> =
         java.text.Normalizer.normalize(s.lowercase(Locale.ROOT).replace("ß", "ss"), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{M}+"), "")
-            .split(Regex("[^\\p{L}\\p{N}]+"))
+            .replace(accents, "")
+            .split(separators)
             .map { if (it.endsWith("strasse")) it.dropLast(4) else it }
             .filter { it.length >= 3 }
 

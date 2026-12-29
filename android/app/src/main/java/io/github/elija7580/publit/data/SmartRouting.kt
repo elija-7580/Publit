@@ -47,7 +47,7 @@ enum class RouteSort {
         fun chronological(list: List<Itinerary>): List<Itinerary> =
             list.withIndex().sortedWith(compareBy({ it.value.startTime }, { it.value.endTime }, { it.index })).map { it.value }
         /** Seconds on foot. */
-        fun walkSeconds(it: Itinerary) = it.legs.filter { l -> l.mode == "WALK" }.sumOf { l -> l.duration }
+        fun walkSeconds(it: Itinerary) = it.legs.sumOf { l -> if (l.mode == "WALK") l.duration else 0 }
     }
 }
 
@@ -243,7 +243,7 @@ object SmartRouting {
         return ride + other + w.walk * walk + w.wait * wait + w.transferMinutes * transitChanges(it) + risk
     }
 
-    fun transitChanges(it: Itinerary) = maxOf(0, it.transitLegs.size - 1)
+    fun transitChanges(it: Itinerary) = maxOf(0, it.legs.count { l -> l.isTransit } - 1)
 
     fun costs(list: List<Itinerary>, arriveBy: Boolean, w: Weights = weights): List<Double> {
         if (list.isEmpty()) return emptyList()
@@ -269,20 +269,28 @@ object SmartRouting {
      * Walking the whole way is never dropped.
      */
     fun pruned(list: List<Itinerary>): List<Itinerary> {
-        val walks = list.map { RouteSort.walkSeconds(it).toDouble() }
-        return withoutTwins(list.filterIndexed { i, a ->
-            if (a.isDirect) return@filterIndexed true
-            list.withIndex().none { (j, b) ->
-                if (j == i || b.isDirect || b.isCancelled) return@none false
-                // More walking doesn't save a route that arrives clearly later: when the other one gets there at
-                // least 10 min earlier and walks no more extra than it saves, it wins (iOS build 114).
-                val saved = (a.endTime.epochSecond - b.endTime.epochSecond).toDouble()
-                val walkOk = walks[j] <= walks[i] + 60 || (saved >= Reach.LONG_WALK_MUST_SAVE_SECONDS && walks[j] - walks[i] <= saved)
-                val noWorse = b.startTime >= a.startTime && b.endTime <= a.endTime && transitChanges(b) <= transitChanges(a) && walkOk
-                val better = b.startTime > a.startTime || b.endTime < a.endTime || transitChanges(b) < transitChanges(a)
-                noWorse && better
+        if (list.size < 2) return list
+        val candidates = list.map(::Candidate)
+        return removingTwins(candidates.filter { a ->
+            if (a.ride == null) return@filter true
+            candidates.none { b ->
+                if (!b.canReplace || b.start < a.start || b.end > a.end || b.changes > a.changes) return@none false
+                if (b.start == a.start && b.end == a.end && b.changes == a.changes) return@none false
+                val saved = a.end.epochSecond - b.end.epochSecond
+                val extraWalk = b.walk.toLong() - a.walk
+                extraWalk <= 60 || (saved >= Reach.LONG_WALK_MUST_SAVE_SECONDS && extraWalk <= saved)
             }
         })
+    }
+
+    // Compute these once per route instead of scanning the legs for each pair.
+    private class Candidate(val route: Itinerary) {
+        val start = route.startTime
+        val end = route.endTime
+        val changes = transitChanges(route)
+        val walk = RouteSort.walkSeconds(route)
+        val ride = route.transitLegs.maxByOrNull { it.duration }?.let { "${it.lineName}|${it.startTime.epochSecond}" }
+        val canReplace = ride != null && !route.isCancelled
     }
 
     /**
@@ -293,25 +301,24 @@ object SmartRouting {
      * Port of iOS `SmartRouting.withoutTwins` (build 115), Publit#280.
      */
     fun withoutTwins(list: List<Itinerary>): List<Itinerary> {
-        val twinWindow = 60L
-        // The longest ride of a route, by line and departure; the first one when two are equally long.
-        val rides = list.map { r -> r.transitLegs.maxByOrNull { l -> l.duration }?.let { l -> "${l.lineName}|${l.startTime.epochSecond}" } }
-        val changes = list.map { transitChanges(it) }
-        val walks = list.map { RouteSort.walkSeconds(it) }
-        return list.filterIndexed { i, a ->
-            val ride = rides[i]
-            if (a.isDirect || ride == null) return@filterIndexed true
-            list.withIndex().none { (j, b) ->
-                if (j == i || b.isDirect || b.isCancelled || rides[j] != ride) return@none false
-                if (kotlin.math.abs(a.startTime.epochSecond - b.startTime.epochSecond) >= twinWindow ||
-                    kotlin.math.abs(a.endTime.epochSecond - b.endTime.epochSecond) >= twinWindow) return@none false
-                // b wins with fewer changes, then with less walking, then by coming first in the list.
-                if (changes[j] != changes[i]) changes[j] < changes[i]
-                else if (walks[j] != walks[i]) walks[j] < walks[i]
+        if (list.size < 2) return list
+        return removingTwins(list.map(::Candidate))
+    }
+
+    private fun removingTwins(list: List<Candidate>): List<Itinerary> =
+        list.mapIndexedNotNull { i, a ->
+            val ride = a.ride ?: return@mapIndexedNotNull a.route
+            val beaten = list.indices.any { j ->
+                val b = list[j]
+                if (j == i || !b.canReplace || b.ride != ride) return@any false
+                if (kotlin.math.abs(a.start.epochSecond - b.start.epochSecond) >= 60 ||
+                    kotlin.math.abs(a.end.epochSecond - b.end.epochSecond) >= 60) return@any false
+                if (b.changes != a.changes) b.changes < a.changes
+                else if (b.walk != a.walk) b.walk < a.walk
                 else j < i
             }
+            if (beaten) null else a.route
         }
-    }
 
     enum class Badge { RECOMMENDED, FASTEST, FEWEST_CHANGES, LEAST_WALKING,
         /** The route that leaves last and still arrives tonight ("Last connection"). */

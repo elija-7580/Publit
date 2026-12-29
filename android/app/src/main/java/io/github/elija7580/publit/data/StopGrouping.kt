@@ -32,7 +32,8 @@ object StopGrouping {
         return Normalizer.normalize(s, Normalizer.Form.NFD).replace(marks, "").lowercase(java.util.Locale.ROOT).trim()
     }
 
-    fun isStreetMode(mode: String) = mode in setOf("BUS", "COACH", "TRAM", "TROLLEYBUS", "CABLE_CAR")
+    private val streetModes = setOf("BUS", "COACH", "TRAM", "TROLLEYBUS", "CABLE_CAR")
+    fun isStreetMode(mode: String) = mode in streetModes
 
     private class Building(
         val id: String, val name: String, val coordinate: LatLon,

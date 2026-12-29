@@ -227,7 +227,11 @@ struct WhatsNewSheet: ViewModifier {
                     story = found
                     return
                 }
-                let new = WhatsNew.items(seen: seen, current: current)
+                guard current > seen else { return }
+                let new = await Task.detached(priority: .userInitiated) {
+                    WhatsNew.items(seen: seen, current: current)
+                }.value
+                guard !Task.isCancelled else { return }
                 guard !new.isEmpty else {
                     if current > seen { defaults.set(current, forKey: WhatsNew.seenKey) }
                     return

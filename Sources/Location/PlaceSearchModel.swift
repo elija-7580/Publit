@@ -42,11 +42,11 @@ final class AppleCompleter: NSObject, MKLocalSearchCompleterDelegate {
                 } else {
                     completer.queryFragment = text
                 }
-                // Apple does not answer (no network): carry on with the stops after a moment.
+                // A timeout can leave the preceding query's results in the completer.
                 Task { @MainActor [weak self] in
                     try? await Task.sleep(for: .seconds(3))
                     guard let self, self.generation == mine else { return }
-                    self.finish(self.completer.results)
+                    self.finish(nil)
                 }
             }
         } onCancel: {
@@ -129,11 +129,19 @@ final class PlaceSearchModel {
         guard text.count >= MapSearch.minLength else { clear(); return }
         let mine = UUID()
         token = mine
+        // Backspacing to a previous query may already have the exact answer in memory.
+        // Never show hits for an old prefix or send a request before the typing pause.
+        let bias = SearchBias.position(for: text, location: location)
+        let cached = TransitousClient.shared.cachedGeocode(text, near: bias, type: scope.apiType)
+        hits = cached.map { PlaceSearchRanking.order(transit: $0, suggestions: [], query: text,
+                                                     scope: scope, near: bias) } ?? []
+        errorMessage = nil
+        searched = nil
+        isSearching = true
+        defer { if token == mine { isSearching = false } }
         // Short pause while typing; Apple's completer answers quickly, Transitous is asked once.
         try? await Task.sleep(for: .milliseconds(220))
         guard !Task.isCancelled, token == mine else { return }
-        isSearching = true
-        defer { if token == mine { isSearching = false } }
         let key = Self.key(text, scope)
 
         // A pasted link from Google Maps, Apple Maps or OpenStreetMap: the place it points to.
@@ -152,22 +160,27 @@ final class PlaceSearchModel {
 
         let near = SearchBias.position(for: query, location: location)
         let useGoogle = GooglePlaces.isActive && scope != .stops
-        let transitTask = Task { try await Self.transit(query, near: near, scope: scope) }
-        let suggestions: [PlaceSuggestion] = await withTaskCancellationHandler {
-            if useGoogle { return await googleSuggestions(query, near: location, scope: scope) }
-            return await apple.complete(query, near: near, scope: scope)
-        } onCancel: { transitTask.cancel() }
-        guard !Task.isCancelled, token == mine else { transitTask.cancel(); return }
-
-        // Apple's suggestions on screen at once when Transitous takes a while; the stops join them.
-        let early = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(600))
-            guard !Task.isCancelled, let self, self.token == mine, !suggestions.isEmpty else { return }
-            self.hits = PlaceSearchRanking.order(transit: [], suggestions: suggestions, query: query, scope: scope, near: near)
-            self.errorMessage = nil
+        // Whichever provider answers first can already be used. Keep the final merged order
+        // and never let a cancelled provider publish into another query.
+        var firstMatches: [GeocodeMatch] = query == text ? (cached ?? []) : []
+        var suggestions: [PlaceSuggestion] = []
+        func preview() {
+            guard token == mine, !Task.isCancelled else { return }
+            hits = PlaceSearchRanking.order(transit: firstMatches, suggestions: suggestions,
+                                           query: query, scope: scope, near: near)
         }
-        let transit = await withTaskCancellationHandler { await transitTask.result } onCancel: { transitTask.cancel() }
-        early.cancel()
+        let transitTask = Task { @MainActor in
+            try await Self.transit(query, near: near, scope: scope) { matches in
+                firstMatches = matches
+                if !matches.isEmpty { preview() }
+            }
+        }
+        let transit = await withTaskCancellationHandler {
+            if useGoogle { suggestions = await googleSuggestions(query, near: location, scope: scope) }
+            else { suggestions = await apple.complete(query, near: near, scope: scope) }
+            if !suggestions.isEmpty { preview() }
+            return await transitTask.result
+        } onCancel: { transitTask.cancel() }
         guard !Task.isCancelled, token == mine else { return }
 
         switch transit {
@@ -198,7 +211,8 @@ final class PlaceSearchModel {
 
     /// Stops (and for Transitous-only searches its addresses and places), with a wider second
     /// search when nothing near you carries every word (a big street across town).
-    private static func transit(_ text: String, near: LatLon?, scope: PlaceSearchScope) async throws -> [GeocodeMatch] {
+    private static func transit(_ text: String, near: LatLon?, scope: PlaceSearchScope,
+                                preview: ([GeocodeMatch]) -> Void) async throws -> [GeocodeMatch] {
         let type = scope.apiType
         // Timetables often write "Friedrichstr.": that spelling finds the stops a full "Friedrichstraße"
         // misses (Berlin, #112). Asked at the same time, for stops only.
@@ -215,7 +229,13 @@ final class PlaceSearchModel {
             short?.cancel()
             throw error
         }
-        if let short { r = SearchBias.adding(await short.value, to: r) }
+        if Task.isCancelled { short?.cancel(); throw CancellationError() }
+        preview(r)
+        if let short {
+            let extra = await withTaskCancellationHandler { await short.value } onCancel: { short.cancel() }
+            try Task.checkCancellation()
+            r = SearchBias.adding(extra, to: r)
+        }
         // A bare word that many stops in Europe carry ("Campus"): ask again with your town's name,
         // so the stop round the corner is found from any word of its name (wish #75, #453).
         if scope != .addresses, scope != .places, SearchBias.needsTownSearch(text, results: r, near: near), let near,
@@ -224,6 +244,7 @@ final class PlaceSearchModel {
            let local = try? await TransitousClient.shared.geocode(text + " " + town, near: near, type: "STOP") {
             r = SearchBias.addingTownStops(local, to: r, query: text, near: near)
         }
+        try Task.checkCancellation()
         if near != nil, SearchBias.needsWiderSearch(text, results: r),
            let wide = try? await TransitousClient.shared.geocode(text, near: nil, type: type) {
             r = SearchBias.merge(r, wide.filter { !SearchBias.needsWiderSearch(text, results: [$0]) })

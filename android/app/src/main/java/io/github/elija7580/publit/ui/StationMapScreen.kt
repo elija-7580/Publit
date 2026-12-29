@@ -256,13 +256,18 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     LaunchedEffect(query) {
         val text = query.trim()
         if (text.length < 2) { results = emptyList(); return@LaunchedEffect }
+        val language = L10n.locale.language.ifEmpty { "en" }
+        results = client.cachedGeocode(text, region?.center ?: start, language).orEmpty()
         delay(300)
-        results = runCatching { client.geocode(text, region?.center ?: start, L10n.locale.language.ifEmpty { "en" }) }.getOrDefault(emptyList())
+        results = try { client.geocode(text, region?.center ?: start, language) }
+        catch (e: CancellationException) { throw e }
+        catch (_: Exception) { emptyList() }
     }
 
     val separate = (region?.latSpan ?: 1.0) <= MapStation.POLE_SPAN
-    val stations = remember(raw, separate, filter) {
-        MapStation.group(raw, separate).filter { s -> !filter.isActive || s.modes.any { filter.allows(it) } }
+    val grouped = remember(raw, separate) { MapStation.group(raw, separate) }
+    val stations = remember(grouped, filter) {
+        grouped.filter { s -> !filter.isActive || s.modes.any { filter.allows(it) } }
     }
     val vehicles = remember(tracks, tick, showVehicles, region, filter, overviewVehicles) {
         val r = region

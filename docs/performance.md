@@ -148,3 +148,63 @@ at the same time. UI-test times include XCTest's own waiting: compare before/aft
 4. **Scrolling far down Nearby redrew the map layer every frame**: the list offset is clamped once the map is gone.
 5. **Android baseline profile** for the app and MapLibre (`baseline-prof.txt`, `profileinstaller`), so GitHub and
    F-Droid installs also start with compiled code.
+
+## Journey benchmarks
+
+On 29 December 2026 the following core operations ran on the same Apple Silicon Mac
+before and after the change, using main at `4a03ca6a` as the baseline. Values are
+median milliseconds per operation across three paired runs. Swift used release
+optimisation and Kotlin ran on the desktop JVM. Compare each platform with its own
+baseline. These measurements exclude the network, GPS, drawing and device startup.
+
+| Operation | Swift before | Swift after | Kotlin before | Kotlin after |
+|---|---:|---:|---:|---:|
+| Rank 13 Berlin place matches | 0.2554 | 0.0691 | — | — |
+| Prune 9 itineraries to 5 | 0.0878 | 0.0072 | 0.0145 | 0.0062 |
+| Prune four copies of the same page | 1.0002 | 0.0320 | 0.1061 | 0.0261 |
+| Group 2,000 platforms into 250 visible pins | 4.3609 | 2.0231 | 1.0070 | 0.4048 |
+| Place 500 vehicle labels on a grid | 0.5135 | 0.1122 | 0.3822 | 0.3602 |
+| Find four offline journeys in a sparse pack | 0.3294 | 0.0295 | 0.8168 | 0.0371 |
+
+Offline stop labels are allocated in blocks of 256 and reused across the forward and
+reverse searches within one page. A separate check compared 1,920 queries per implementation
+against the previous router on the five-stop fixture. It covered all distinct stop pairs,
+24 times, both directions, and transfer limits of zero and two. All times, ride indices,
+page frontiers and edges matched, including the 468 cases with results.
+
+A fresh decoded search result for the exact query, scope, language and coarse position
+can appear before the usual 220 ms (iOS) or 300 ms (Android) typing pause. The warm-search
+test measures the lookup and ordering only. Network misses keep the existing request rate.
+
+The route fixture is `plan_arrive_by_slow_direct.json`. The repeated page stresses
+duplicate detection. Station names in this workload use plain ASCII. The grid leaves
+all labels visible. The small Kotlin label improvement varied between runs. The offline
+fixture adds 150,000 unserved stops to the five-stop test valley to isolate the cost of
+preparing work arrays. Real timetables with many reachable stops will behave differently.
+The tests verify all four departure times and the paging boundary. They also cover
+late platforms at the pin limit and overlapping vehicles across the date line and near a pole.
+
+The local Swift timing harness ran 11 batches of 10 operations per case. The separate
+Swift offline harness took 31 samples after 11 warm-ups. Kotlin used 11 batches of 50
+after 150 warm-ups. To repeat with the checked-in tests, run these commands from the
+repository root with Swift, the Android SDK and Gradle available. Both suites use
+batched timing for all cases. Omit the two environment variables for normal assertions.
+
+```sh
+export PUBLIT_PERF_PACK="$(mktemp -d)/sparse.timetable"
+python3 scripts/benchmark_timetable.py "$PUBLIT_PERF_PACK"
+export PUBLIT_PERF=1
+swift test -c release --filter JourneyPerformanceTests
+(cd android && gradle :app:testReleaseUnitTest --tests '*JourneyPerformanceTest' --rerun-tasks --info)
+```
+
+### Startup and search checks for devices
+
+- Start Nearby with and without a saved board. The first location should trigger
+  loading immediately. Improving accuracy must leave the pending request running.
+- On a normal launch the logo begins fading on readiness or after 420 ms. The fade
+  lasts 120 ms. Check reduced motion, links, onboarding and the Plan start tab separately.
+- Delay each search provider in turn. Pick an early result, then repeat while editing
+  or clearing the query. A delayed response must never replace a newer query.
+- Pan across a dense station map and switch to a live trip. Compare visible pins and
+  labels at the same zoom. Use the existing device procedures above to measure frames.

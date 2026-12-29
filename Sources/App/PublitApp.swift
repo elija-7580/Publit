@@ -158,6 +158,7 @@ struct RootView: View {
     @Environment(LocationManager.self) private var location
     /// The launch animation, while the first departures load underneath.
     @State private var splash = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// Width of the window: the iPad layout needs room for the panel and the map.
     @State private var rootWidth: CGFloat = 0
@@ -175,7 +176,7 @@ struct RootView: View {
             // The guided tour (onboarding, or again from Settings) over the tabs, under the splash.
             .overlay { TourOverlay() }
             .overlay {
-                if splash {
+                if splash && !skipSplash {
                     LaunchSplash()
                         .allowsHitTesting(false)
                         .transition(.opacity)
@@ -185,7 +186,15 @@ struct RootView: View {
                 TourGuide.shared.showTab = { [app] tab in app.tab = tab }
                 if OnboardingView.needed && !onboardingDone { onboarding = true }
             }
-            .task { await endSplash() }
+            .task(id: skipSplash || app.firstBoardReady) {
+                guard splash else { return }
+                if !skipSplash && !app.firstBoardReady {
+                    // A change of task ID cancels the timeout as soon as the board is ready.
+                    do { try await Task.sleep(for: .milliseconds(420)) } catch { return }
+                }
+                guard !Task.isCancelled else { return }
+                withAnimation(skipSplash ? nil : .easeOut(duration: 0.12)) { splash = false }
+            }
             .fullScreenCover(isPresented: $onboarding, onDismiss: {
                 guard tourAfterOnboarding else { return }
                 tourAfterOnboarding = false
@@ -203,22 +212,10 @@ struct RootView: View {
             .whatsNew(freshInstall: freshInstall, ready: onboardingDone && !onboarding && !splash)
     }
 
-    /// At least 0.7 s (the animation), at most 2 s, ended earlier by the first board. Opened for a
-    /// task (Siri "Route home", a control, a widget or a link) it steps aside at once.
-    private func endSplash() async {
-        let start = Date()
-        while Date().timeIntervalSince(start) < 0.7, !openedForTask {
-            try? await Task.sleep(for: .milliseconds(50))
-        }
-        while !openedForTask, !app.firstBoardReady, app.tab == .nearby, Date().timeIntervalSince(start) < 2 {
-            try? await Task.sleep(for: .milliseconds(100))
-        }
-        withAnimation(.easeOut(duration: openedForTask ? 0.15 : 0.3)) { splash = false }
-    }
-
-    /// Routes, a stop board, a trip or a ticket asked for from outside the app.
-    private var openedForTask: Bool {
-        app.showGoNow || app.deepLink != nil || app.sharedTicketFile != nil
+    /// Only cover an ordinary Nearby launch while waiting for the first board.
+    private var skipSplash: Bool {
+        reduceMotion || onboarding || app.tab != .nearby || app.showGoNow
+            || app.deepLink != nil || app.sharedTicketFile != nil
     }
 
     @AppStorage(TabBar.ticketsKey) private var showsTicketsTab = true

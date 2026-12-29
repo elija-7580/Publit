@@ -90,7 +90,50 @@ class OfflineRouter(val pack: OfflinePack) {
      * The best journeys for the time asked, one per number of rides that arrives earlier than fewer rides do
      * (searching by arrival: leaves later).
      */
-    fun search(q: Query): List<Journey> {
+    fun search(q: Query): List<Journey> = search(q, Scratch(pack))
+
+    // One workspace per page, never shared across callers. The reverse lookups for the best
+    // departures reuse the same arrays and only reset the stops reached in the previous pass.
+    private class StopBlock {
+        val arrived = IntArray(256) { FAR }
+        val ready = IntArray(256) { FAR }
+        val readyLabel = IntArray(256)
+        val reachedLabel = IntArray(256) { -1 }
+        val toWalk = IntArray(256) { -1 }
+        val isMarked = BooleanArray(256)
+    }
+
+    private class Scratch(pack: OfflinePack) {
+        // The high bits select a block. Only the blocks visited by this page need time labels.
+        private val blocks = arrayOfNulls<StopBlock>((pack.stopCount + 255) ushr 8)
+        val queued = IntArray(pack.patternCount) { -1 }
+        private val touched = Numbers()
+
+        fun block(s: Int): StopBlock {
+            val b = s ushr 8
+            return blocks[b] ?: StopBlock().also { blocks[b] = it }
+        }
+
+        fun touch(s: Int, block: StopBlock) {
+            val i = s and 255
+            if (block.arrived[i] == FAR && block.ready[i] == FAR) touched.add(s)
+        }
+
+        fun reset() {
+            // Each round clears queued and reachedLabel. readyLabel is written with ready.
+            for (i in 0 until touched.size) {
+                val s = touched[i]
+                val block = block(s)
+                val j = s and 255
+                block.arrived[j] = FAR
+                block.ready[j] = FAR
+                block.isMarked[j] = false
+            }
+            touched.clear()
+        }
+    }
+
+    private fun search(q: Query, work: Scratch): List<Journey> {
         // Time runs backwards for "arrive by": every time is negated, the calls of a pattern are read from the end.
         val back = q.arriveBy
         val today = pack.day(q.time)
@@ -99,24 +142,24 @@ class OfflineRouter(val pack: OfflinePack) {
             .filter { pack.covers(it) }.map { Day(it, (pack.startOfDay(it) - q.time).toInt()) }
         if (days.isEmpty()) return emptyList()
 
-        val n = pack.stopCount
-        val arrived = IntArray(n) { FAR }      // getting off a ride
-        val ready = IntArray(n) { FAR }        // able to board the next
-        val readyLabel = IntArray(n) { -1 }
-        val reachedLabel = IntArray(n) { -1 }  // of this round
         val labels = Labels()
         val sources = if (back) q.to else q.from
         val targets = if (back) q.from else q.to
-        val toWalk = IntArray(n) { -1 }
-        targets.forEachIndexed { i, t -> if (toWalk[t.stop] < 0 || t.seconds < targets[toWalk[t.stop]].seconds) toWalk[t.stop] = i }
+        targets.forEachIndexed { i, t ->
+            val toWalk = work.block(t.stop).toWalk
+            val j = t.stop and 255
+            if (toWalk[j] < 0 || t.seconds < targets[toWalk[j]].seconds) toWalk[j] = i
+        }
 
-        var marked = Numbers()
-        val isMarked = BooleanArray(n)
+        val marked = Numbers()
         sources.forEachIndexed { i, a ->
-            if (a.seconds < ready[a.stop]) {
-                ready[a.stop] = a.seconds
-                readyLabel[a.stop] = labels.add(-1, -1, -1, 0, 0, 0, i)
-                if (!isMarked[a.stop]) { isMarked[a.stop] = true; marked.add(a.stop) }
+            val block = work.block(a.stop)
+            val j = a.stop and 255
+            if (a.seconds < block.ready[j]) {
+                work.touch(a.stop, block)
+                block.ready[j] = a.seconds
+                block.readyLabel[j] = labels.add(-1, -1, -1, 0, 0, 0, i)
+                if (!block.isMarked[j]) { block.isMarked[j] = true; marked.add(a.stop) }
             }
         }
 
@@ -127,7 +170,7 @@ class OfflineRouter(val pack: OfflinePack) {
 
         var best = q.within?.let { it + 1 } ?: FAR
         val found = ArrayList<Hit>()
-        val queued = IntArray(pack.patternCount) { -1 }
+        val queued = work.queued
         val patterns = Numbers()
         val reached = Numbers()
         val next = Trip()
@@ -160,15 +203,18 @@ class OfflineRouter(val pack: OfflinePack) {
                 for (i in from until calls) {
                     val position = if (back) calls - 1 - i else i
                     val s = pack.callStop[first + position]
+                    val block = work.block(s)
+                    val j = s and 255
                     val flags = pack.callFlags[first + position]
                     if (trip >= 0 && flags and (if (back) 1 else 2) == 0) {
                         val t = time(tripStart, trip, position, leaving = false)
-                        if (t < arrived[s] && t < best) {
-                            arrived[s] = t
+                        if (t < block.arrived[j] && t < best) {
+                            work.touch(s, block)
+                            block.arrived[j] = t
                             val label = labels.add(parent, p, trip, tripDay, if (back) position else boarded, if (back) boarded else position, -1)
-                            if (reachedLabel[s] < 0) reached.add(s)
-                            reachedLabel[s] = label
-                            val k = toWalk[s]
+                            if (block.reachedLabel[j] < 0) reached.add(s)
+                            block.reachedLabel[j] = label
+                            val k = block.toWalk[j]
                             if (k >= 0 && t + targets[k].seconds < best) {
                                 best = t + targets[k].seconds
                                 roundBest = Hit(label, k)
@@ -176,39 +222,49 @@ class OfflineRouter(val pack: OfflinePack) {
                         }
                     }
                     // An earlier trip of the same pattern, from here on.
-                    if (isMarked[s] && i < calls - 1 && flags and (if (back) 2 else 1) == 0 && ready[s] < best &&
-                        (trip < 0 || ready[s] <= time(tripStart, trip, position, leaving = true)) &&
-                        earliest(p, position, ready[s], days, back, next) &&
+                    if (block.isMarked[j] && i < calls - 1 && flags and (if (back) 2 else 1) == 0 && block.ready[j] < best &&
+                        (trip < 0 || block.ready[j] <= time(tripStart, trip, position, leaving = true)) &&
+                        earliest(p, position, block.ready[j], days, back, next) &&
                         (trip < 0 || next.time < time(tripStart, trip, position, leaving = true))) {
                         trip = next.trip; tripStart = next.start; tripDay = next.day; boarded = position
-                        parent = readyLabel[s]
+                        parent = block.readyLabel[j]
                     }
                 }
             }
             roundBest?.let { found += it }
 
             // Changing: at the same stop, or on foot to one nearby.
-            for (m in 0 until marked.size) isMarked[marked[m]] = false
-            marked = Numbers()
+            for (m in 0 until marked.size) {
+                val s = marked[m]
+                work.block(s).isMarked[s and 255] = false
+            }
+            marked.clear()
             for (x in 0 until reached.size) {
                 val s = reached[x]
-                val label = reachedLabel[s]
-                val t = arrived[s]
+                val block = work.block(s)
+                val j = s and 255
+                val label = block.reachedLabel[j]
+                block.reachedLabel[j] = -1
+                val t = block.arrived[j]
                 fun reach(other: Int, at: Int) {
-                    if (at >= ready[other] || at >= best) return
-                    ready[other] = at
-                    readyLabel[other] = label
-                    if (!isMarked[other]) { isMarked[other] = true; marked.add(other) }
+                    val dest = work.block(other)
+                    val pos = other and 255
+                    if (at >= dest.ready[pos] || at >= best) return
+                    work.touch(other, dest)
+                    dest.ready[pos] = at
+                    dest.readyLabel[pos] = label
+                    if (!dest.isMarked[pos]) { dest.isMarked[pos] = true; marked.add(other) }
                 }
                 reach(s, t + q.minTransfer)
                 for (c in pack.transferStart[s] until pack.transferStart[s + 1]) {
                     reach(pack.transferStop[c], t + max(q.minTransfer, (pack.transferMetres[c] * q.pace).toInt()))
                 }
             }
-            for (x in 0 until reached.size) reachedLabel[reached[x]] = -1
             if (marked.size == 0) break
         }
 
+        for (t in targets) work.block(t.stop).toWalk[t.stop and 255] = -1
+        work.reset()
         return found.mapNotNull { hit ->
             val rides = ArrayList<Ride>()
             var at = hit.label
@@ -286,13 +342,14 @@ class OfflineRouter(val pack: OfflinePack) {
      */
     fun list(q: Query, count: Int = 5, daysAhead: Int = 3, patience: Long = 3000): Page {
         val began = System.nanoTime()
+        val work = Scratch(pack)
         var frontier = q.time
         var edge: Long? = null
         var all = emptyList<Journey>()
         var step = q
         val day = pack.day(q.time)
         for (i in 0 until count * 4) {
-            val hits = search(step)
+            val hits = search(step, work)
             if (hits.isEmpty()) {
                 // A search looks to the end of the next day (back: to the start of the day before the last).
                 val next = pack.day(step.time) + if (q.arriveBy) -2 else 2
@@ -302,7 +359,7 @@ class OfflineRouter(val pack: OfflinePack) {
                 continue
             }
             if (edge == null) edge = if (q.arriveBy) hits.maxOf { it.departure } else hits.minOf { it.arrival }
-            val tight = hits.map { tightened(it, step) }
+            val tight = hits.map { tightened(it, step, work) }
             step = step.copy(time = if (q.arriveBy) tight.maxOf { it.arrival } - 1 else tight.minOf { it.departure } + 1)
             frontier = step.time
             all = best(all + tight)
@@ -317,10 +374,10 @@ class OfflineRouter(val pack: OfflinePack) {
     private fun ready(all: List<Journey>, step: Query) = all.filter { if (step.arriveBy) it.arrival > step.time else it.departure < step.time }
 
     /** The same arrival with the latest departure (no waiting that could be spent at home), and the other way round. */
-    private fun tightened(j: Journey, q: Query): Journey {
+    private fun tightened(j: Journey, q: Query, work: Scratch): Journey {
         val other = q.copy(arriveBy = !q.arriveBy, time = if (q.arriveBy) j.departure else j.arrival, maxTransfers = j.rides.size - 1,
             within = (j.arrival - j.departure).toInt())
-        val options = search(other).filter { if (q.arriveBy) it.arrival <= j.arrival else it.departure >= j.departure }
+        val options = search(other, work).filter { if (q.arriveBy) it.arrival <= j.arrival else it.departure >= j.departure }
         return (if (q.arriveBy) options.minByOrNull { it.arrival } else options.maxByOrNull { it.departure }) ?: j
     }
 

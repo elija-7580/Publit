@@ -255,13 +255,22 @@ object LiveMap {
     fun declutter(vehicles: List<LiveVehicle>, metersPerPoint: Double): List<LiveVehicle> {
         if (!metersPerPoint.isFinite() || metersPerPoint <= 0 || vehicles.size < 2) return vehicles
         val gap = BADGE_GAP_POINTS * metersPerPoint
-        val order = vehicles.indices.sortedWith(compareByDescending<Int> { rank(vehicles[it].mode) }.thenBy { vehicles[it].id })
+        val badges = vehicles.indices.filter { !vehicles[it].compact }
+        if (badges.size < 2) return vehicles
+        val ranks = IntArray(vehicles.size) { rank(vehicles[it].mode) }
+        val order = badges.sortedWith(compareByDescending<Int> { ranks[it] }.thenBy { vehicles[it].id })
+        // Conservative haversine lower bound (sin(x) >= 2x/pi up to pi/2). Wrap the date line.
+        val maxLat = badges.maxOf { kotlin.math.abs(vehicles[it].coordinate.lat) }
+        val lonScale = if (maxLat < 90) 70_000 * kotlin.math.cos(Math.toRadians(maxLat)) else 0.0
         val placed = ArrayList<LatLon>()
         val out = vehicles.toMutableList()
         for (i in order) {
             val v = vehicles[i]
-            if (v.compact) continue
-            if (placed.any { kotlin.math.abs(it.lat - v.coordinate.lat) * 111_000 < gap && it.distanceTo(v.coordinate) < gap }) out[i] = v.copy(compact = true)
+            if (placed.any {
+                if (kotlin.math.abs(it.lat - v.coordinate.lat) * 111_000 >= gap) return@any false
+                val delta = kotlin.math.abs(it.lon - v.coordinate.lon)
+                minOf(delta, 360 - delta) * lonScale < gap && it.distanceTo(v.coordinate) < gap
+            }) out[i] = v.copy(compact = true)
             else placed += v.coordinate
         }
         return out

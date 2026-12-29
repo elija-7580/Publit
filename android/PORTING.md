@@ -16,6 +16,16 @@ The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the rea
 - Each milestone ends with: tests green, APK on release `native-latest`, status below updated, commit + push.
 - Device: Huawei Mate 20 Lite (Android ≤10, slow). Test there; crash report is shown in-app at next start.
 
+## 29 December 2026 · Startup, search, map and routing
+
+Nearby releases the logo when results arrive, location is unavailable or 420 ms elapse.
+Other tabs, onboarding and reduced motion skip it. The launch observer then detaches.
+The first location fix wakes the board immediately. Ordinary launches skip parsing the
+release notes. The stop, route and map pickers can show fresh matches for an identical
+query during the typing pause. The client shares validated replies and uses installed
+timetables directly. Each offline page allocates stop labels in blocks of 256 as needed.
+Changing a mode filter on the map reuses the already grouped stations. See [measurements and reproduction](../docs/performance.md#journey-benchmarks).
+
 ## Layout
 `app/src/main/java/io/github/elija7580/publit/`: `core/` (L10n, Fmt, Geo), `data/` (TransitModels, ModeStyle,
 LineColors, Alerts, StopGrouping, TransitousClient), `location/LocationRepository`, `ui/` (Theme, Components,

@@ -19,11 +19,13 @@ import io.github.elija7580.publit.location.LocationRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -187,12 +189,21 @@ class NearbyViewModel(
     /** Search as you type, 300 ms after the last key; stops first, a few rows. */
     fun searchStops(text: String) {
         stopSearch?.cancel()
-        if (text.trim().length < 2) { _stopHits.value = emptyList(); return }
+        val query = text.trim()
+        if (query.length < 2) { _stopHits.value = emptyList(); return }
+        val hits = io.github.elija7580.publit.data.StopSearchHits
+        val language = io.github.elija7580.publit.core.L10n.locale.language.ifEmpty { "en" }
+        _stopHits.value = client.cachedGeocode(query, _state.value.fix?.coordinate, language)?.let { hits.shown(it) }.orEmpty()
         stopSearch = viewModelScope.launch {
             delay(300)
             try {
-                val language = io.github.elija7580.publit.core.L10n.locale.language.ifEmpty { "en" }
-                _stopHits.value = io.github.elija7580.publit.data.StopSearchHits.shown(client.withTownStops(client.geocode(text.trim(), _state.value.fix?.coordinate, language), text.trim(), _state.value.fix?.coordinate, language))
+                val near = _state.value.fix?.coordinate
+                val found = client.geocode(query, near, language)
+                ensureActive()
+                _stopHits.value = hits.shown(found)
+                val enriched = client.withTownStops(found, query, near, language)
+                ensureActive()
+                if (enriched !== found) _stopHits.value = hits.shown(enriched)
             } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("stop search error ${e.javaClass.simpleName}") }
         }
     }
@@ -276,9 +287,11 @@ class NearbyViewModel(
     }
 
     private suspend fun runLoop() {
+        // React to the first fix once. More precise updates must not restart a pending board.
+        _state.first { it.fix != null }
         while (true) {
             load()
-            delay(if (_state.value.fix != null) 5_000 else 500)
+            delay(5_000)
         }
     }
 

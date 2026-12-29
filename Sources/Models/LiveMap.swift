@@ -340,15 +340,25 @@ enum LiveMap {
     static func declutter(_ vehicles: [LiveVehicle], metersPerPoint: Double) -> [LiveVehicle] {
         guard metersPerPoint.isFinite, metersPerPoint > 0, vehicles.count > 1 else { return vehicles }
         let gap = badgeGapPoints * metersPerPoint
-        let order = vehicles.indices.sorted {
-            let a = vehicles[$0], b = vehicles[$1]
-            return rank(a.mode) != rank(b.mode) ? rank(a.mode) > rank(b.mode) : a.id < b.id
+        let badges = vehicles.indices.filter { !vehicles[$0].compact }
+        guard badges.count > 1 else { return vehicles }
+        let ranks = vehicles.map { rank($0.mode) }
+        let order = badges.sorted {
+            ranks[$0] != ranks[$1] ? ranks[$0] > ranks[$1] : vehicles[$0].id < vehicles[$1].id
         }
+        // Conservative lower bound from the haversine formula: sin(x) >= 2x/pi on [0, pi/2].
+        // Wrap longitude across the date line and still measure every possible overlap exactly.
+        let maxLat = badges.reduce(0.0) { max($0, abs(vehicles[$1].coordinate.lat)) }
+        let lonScale = maxLat < 90 ? 70_000 * cos(maxLat * .pi / 180) : 0
         var placed: [LatLon] = []
         var out = vehicles
-        for i in order where !vehicles[i].compact {
+        for i in order {
             let p = vehicles[i].coordinate
-            if placed.contains(where: { abs($0.lat - p.lat) * 111_000 < gap && $0.distance(to: p) < gap }) {
+            if placed.contains(where: {
+                guard abs($0.lat - p.lat) * 111_000 < gap else { return false }
+                let delta = abs($0.lon - p.lon)
+                return min(delta, 360 - delta) * lonScale < gap && $0.distance(to: p) < gap
+            }) {
                 out[i].compact = true
                 out[i].dotSize = dotSize(.city)
             } else {
