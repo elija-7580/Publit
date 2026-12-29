@@ -198,6 +198,12 @@ swift test -c release --filter JourneyPerformanceTests
 (cd android && gradle :app:testReleaseUnitTest --tests '*JourneyPerformanceTest' --rerun-tasks --info)
 ```
 
+The Android emulator comparison also measures a profiled restart to the first frame with
+both a recognised Munich stop and a destination. Each APK uses the same scene. Captures
+run separately from the system cold-start measurement. OCR runs afterwards. The sampled
+time includes adb overhead and is an upper bound. An incomplete set of readings hides the
+median and reports the number of successful detections.
+
 ### Startup and search checks for devices
 
 - Start Nearby with and without a saved board. The first location should trigger

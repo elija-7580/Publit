@@ -7,12 +7,14 @@
 For each APK given (e.g. main and this branch, both "perf" builds: R8, not debuggable):
 - cold start (am start -W, TotalTime) as installed without any compiled code ("verify") and after the
   profile was applied ("speed-profile", what a phone has a day after install), 10 runs each, median;
+- a separate launch to the first readable stop and destination on the cached Nearby board,
+  sampled by screen capture and verified afterwards by OCR, including adb overhead,
 - scrolling Nearby, the route list and panning the map: janky frames and frame-time percentiles
   (dumpsys gfxinfo);
 - memory (TOTAL PSS) after Nearby and after the map.
 The emulator draws in software, so absolute frame times are higher than on a phone: compare the two APKs
 of one run, not runs on different machines."""
-import argparse, json, os, re, statistics, time
+import argparse, json, os, re, statistics, tempfile, time
 
 import capture as C
 
@@ -35,6 +37,38 @@ def cold_start(pkg, runs):
             times.append(int(m.group(1)))
         time.sleep(4)
     return times
+
+
+def first_board(pkg, cfg, runs):
+    """Time to a readable board. Keep capture and OCR out of the system first-frame benchmark."""
+    expected = next(scene["expect"] for scene in cfg["scenes"] if scene["id"] == "nearby")
+    samples = []
+    for _ in range(runs):
+        C.shell(f"am force-stop {pkg}")
+        time.sleep(1)
+        with tempfile.TemporaryDirectory() as folder:
+            frames = []
+            start = time.monotonic()
+            C.shell(f"am start -W -n {pkg}/{ACTIVITY}", timeout=60)
+            # Finish capturing before OCR to keep recognition time out of the estimates.
+            # The timestamp after each capture is an upper bound for that sampled frame.
+            while not frames or time.monotonic() - start < 8:
+                _, png = C.screencap()
+                elapsed = round(1000 * (time.monotonic() - start))
+                path = os.path.join(folder, f"{len(frames)}.png")
+                with open(path, "wb") as file:
+                    file.write(png)
+                frames.append((elapsed, path))
+                time.sleep(0.12)
+            result = None
+            for elapsed, path in frames:
+                text = C.sh(["tesseract", path, "stdout", "-l", "eng", "--psm", "11"])
+                missing, forbidden = C.check_text(text, expected, cfg["forbid"])
+                if not missing and not forbidden:
+                    result = elapsed
+                    break
+            samples.append(result)
+    return samples
 
 
 def gfx(pkg):
@@ -79,6 +113,9 @@ def measure(dev, apk, label, server, runs, cfg):
     compile_mode(pkg, "speed-profile")
     t = cold_start(pkg, runs); r["start_profile_ms"] = statistics.median(t) if t else None; r["start_profile_all"] = t
 
+    # Profiled process restarts with a previously populated board, in both APKs.
+    r["board_all"] = first_board(pkg, cfg, min(3, runs))
+
     # Nearby: wait for departures (the demo server answers at once), then scroll.
     C.shell(f"am force-stop {pkg}", check=False)
     C.shell(f"am start -W -n {pkg}/{ACTIVITY}", timeout=60); time.sleep(10)
@@ -112,6 +149,10 @@ def combine(runs):
         pooled = [t for r in runs for t in r.get(key + "_all", [])]
         out[key + "_all"] = pooled
         out[key + "_ms"] = statistics.median(pooled) if pooled else None
+    boards = [t for r in runs for t in r.get("board_all", [])]
+    valid = [t for t in boards if t is not None]
+    out["board_samples"] = f"{len(valid)}/{len(boards)}"
+    out["board_ms"] = statistics.median(valid) if valid and len(valid) == len(boards) else None
     for key in ("nearby_pss_mb", "map_pss_mb"):
         vals = [r[key] for r in runs if r.get(key) is not None]
         out[key] = round(statistics.mean(vals)) if vals else None
@@ -127,6 +168,8 @@ def combine(runs):
 def table(results):
     rows = [("APK size (MB)", "apk_mb"), ("Cold start, no compiled code (ms, median)", "start_verify_ms"),
             ("Cold start, with profile (ms, median)", "start_profile_ms"),
+            ("Restart to readable board (ms, sampled median incl. adb)", "board_ms"),
+            ("Readable boards detected / attempts", "board_samples"),
             ("Nearby scroll: janky frames %", ("nearby_scroll", "janky_pct")), ("Nearby scroll: p90 frame ms", ("nearby_scroll", "p90")),
             ("Nearby scroll: p99 frame ms", ("nearby_scroll", "p99")), ("Routes scroll: janky frames %", ("plan_scroll", "janky_pct")),
             ("Routes scroll: p90 frame ms", ("plan_scroll", "p90")), ("Map pan: janky frames %", ("map_pan", "janky_pct")),
