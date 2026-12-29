@@ -5,6 +5,7 @@ name: TestFlight
 on:
   push:
     tags: ['v*']
+    branches: ['astra/testflight-motion-188']
   workflow_dispatch:
     inputs:
       ticket_shop_url:
@@ -18,6 +19,7 @@ concurrency:
 
 jobs:
   upload:
+    if: github.ref != 'refs/heads/astra/testflight-motion-188' || github.event.before == '553eee3630000754743b709c34ee1d8641f3f6fc'
     name: Archive and upload to TestFlight
     runs-on: xcode-27
     # Archive 7–12 min, sign and upload 2 min.
