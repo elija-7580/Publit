@@ -101,6 +101,12 @@ object SavedPlaces {
 
 /** Saved stops, places and lines in an order of your own, as `FavoritesStore.moved` on iOS (Publit#124; pure, unit-tested). */
 object SavedOrder {
+    fun restored(items: List<SavedPlace>, removed: IndexedValue<SavedPlace>): List<SavedPlace> {
+        val place = removed.value
+        if (place.role != null || place.isShortcut || items.any { it.id == place.id || place.isSaved(it) }) return items
+        return items.toMutableList().apply { add(removed.index.coerceIn(0, size), place) }
+    }
+
     /**
      * `all` with the entries of one kind (`isKind`) put in a new order among themselves: those at
      * `offsets` (counted within the kind) go before the entry at `destination`, like a list's drag
@@ -253,6 +259,19 @@ class FavoritesStore(private val prefs: SharedPreferences) {
     fun removeShortcut(id: String) = savePlaces(_state.value.items.map { if (it.id == id) it.copy(shortcut = null, symbol = null) else it })
     fun setSymbol(id: String, symbol: String) = savePlaces(_state.value.items.map { if (it.id == id) it.copy(symbol = symbol) else it })
     fun moveShortcut(index: Int, up: Boolean) = savePlaces(SavedOrder.stepped(_state.value.items, index, up) { it.isShortcut })
+    fun restore(removed: IndexedValue<SavedPlace>) = savePlaces(SavedOrder.restored(_state.value.items, removed))
+
+    fun drop(place: SavedPlace, target: Int) {
+        val state = _state.value
+        val group = if (place.isStop) state.stops else state.places
+        val from = group.indexOfFirst { it.id == place.id }
+        if (from < 0 || target !in group.indices || from == target) return
+        val destination = if (target > from) target + 1 else target
+        savePlaces(SavedOrder.moved(state.items, listOf(from), destination) {
+            it.isStop == place.isStop && it.role == null && !it.isShortcut
+        })
+    }
+
     fun remove(id: String) = savePlaces(_state.value.items.filter { it.id != id })
 
     // Own order (iOS Publit#124). `index` counts within `stops`, `places` or `lines`.

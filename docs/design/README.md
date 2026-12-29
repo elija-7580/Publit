@@ -124,6 +124,8 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Round symbol plate in a widget (also tinted / clear Home Screen) | `WidgetIconPlate` | — |
 | Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` (with a text, or with own content for a spinner or two texts; never Material's `Button` or `OutlinedButton` in a screen) |
 | Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `InkChip` (fill capsule, ink when chosen, white on maps); `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
+| Rows that move within a card | `List` with identified `ForEach` | `MovingRows` and `FavoriteRows` for drag handles |
+| Opening a route | `expandSource` / `expands` | `RouteTransition` in Plan and Go now |
 | Segment (2–4 choices) | `BevelSegmented` | `BevelSegmented` (never Material's segmented buttons) |
 | Switch in a setting (live green when on, grey knob in a soft well when off) | `InkSwitchStyle` (app-wide) | `InkSwitch` (`SwitchRow` uses it) |
 | Time column of a timeline (route steps, trip line, a ride's stops) | `TimelineTime.width` | `TimelineTime.width` |
@@ -204,6 +206,9 @@ Small and quiet: motion confirms or explains, never decorates. Every rule below 
 8. **Hick's law.** Few choices at once: one row of chips, at most two alerts before "Show all", options behind "Route options". A new filter replaces or joins an existing row, it does not add one.
 9. **Doherty threshold.** Something answers within 0.4 s: a tap changes the key at once (optimistic), a search shows the `LogoLoader` in place of the list, old results stay until new ones arrive. Never a frozen key or a blank screen.
 10. **Keys give way.** Every key (ink, soft, chip, map control, the Earlier/Later capsule, cards that open) shrinks a little with a quick spring while held and springs back on release, so a tap is seen (iOS `PressFeel`: built into `.ink`/`.soft`/`.chip`/`.mapControl`, `.pressable` for keys with their own look; Android `Modifier.pressFeel` + `pressClick`, built into `InkButton`/`SoftButton`/`InkChip`/`MapRoundKey`). Wide keys 0.97, capsules 0.94–0.96, round map keys 0.92, whole rows and wide cards 0.985 (`.pressableRow`); every key dims to 75 %. No `.buttonStyle(.plain)` in screens: use `.pressable` or `.pressableRow`. Loading answers with a light tick when the new content is in. Never a key that only dims.
+11. **Keep the selection in view.** On Android one raised key travels between segments in 220 ms. A second tap redirects it. Use logical positions in RTL and preserve the individual accessibility labels.
+12. **Follow the same row.** Use the departure identity for a live re-sort and the saved ID for a drag. Preserve the row’s state. The Android handle commits on drop only. Keep the existing menu actions for riders who do not drag.
+13. **Undo a removal on Android.** Offer to restore the most recently removed stop or place at the bottom of Saved for eight seconds, extended for accessibility. Reinsert only a missing entry into the current order.
 
 ## 6. Writing
 - Short, plain, second person: "Leave in 6 min", "Board at Rialto", "Get off at San Marco".

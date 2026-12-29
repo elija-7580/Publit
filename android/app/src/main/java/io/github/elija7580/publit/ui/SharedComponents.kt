@@ -5,7 +5,11 @@ package io.github.elija7580.publit.ui
 
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateBounds
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.layout.LookaheadScope
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.border
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -153,7 +158,11 @@ fun Modifier.pressFeel(interaction: androidx.compose.foundation.interaction.Inte
         val pressed by interaction.collectIsPressedAsState()
         val s by androidx.compose.animation.core.animateFloatAsState(if (pressed) scale else 1f,
             androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 900f), label = "press")
-        this.then(Modifier.graphicsLayer { scaleX = s; scaleY = s })
+        this.then(Modifier.graphicsLayer {
+            scaleX = s
+            scaleY = s
+            alpha = if (pressed) 0.75f else 1f
+        })
     }
 
 /**
@@ -188,19 +197,53 @@ fun <T> BevelSegmented(selection: T, options: List<Pair<T, String>>, modifier: M
                        onSelect: (T) -> Unit) {
     val ink = LocalInk.current
     val radius = if (large) 23.dp else 19.dp
-    // One group for TalkBack; each key keeps its own name and says whether it is chosen.
-    Row(modifier.fillMaxWidth().background(ink.fill, RoundedCornerShape(radius)).padding(3.dp)
-        .then(Modifier.selectableGroup())) {
-        options.forEach { (value, title) ->
-            val chosen = value == selection
-            val key by animateColorAsState(if (chosen) ink.surface else Color.Transparent, tween(200), label = "segment")
+    val index = options.indexOfFirst { it.first == selection }
+    Box(modifier.fillMaxWidth().background(ink.fill, RoundedCornerShape(radius)).padding(3.dp)) {
+        // Match the measured row, so font scale and rotation cannot leave a stale pixel offset.
+        // BiasAlignment mirrors automatically in RTL. Retarget the same key on a rapid reversal.
+        if (index >= 0) {
+            val to = if (options.size == 1) 0f else 2f * index / options.lastIndex - 1f
+            val bias = if (rememberReduceMotion()) to else animateFloatAsState(to, tween(220), label = "segment").value
             val shape = RoundedCornerShape(if (large) 20.dp else 16.dp)
-            Box(Modifier.weight(1f).heightIn(min = if (large) 40.dp else 32.dp)
-                .then(if (chosen) Modifier.shadow(3.dp, shape) else Modifier).background(key, shape)
-                .clickable(role = Role.Tab) { onSelect(value) }.semantics { selected = chosen }, contentAlignment = Alignment.Center) {
-                Text(title, fontSize = if (large) 16.sp else 14.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
-                    color = if (chosen) ink.ink else ink.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 6.dp))
+            Box(Modifier.matchParentSize(), contentAlignment = BiasAlignment(bias, 0f)) {
+                Box(Modifier.fillMaxWidth(1f / options.size).fillMaxHeight().shadow(3.dp, shape).background(ink.surface, shape))
+            }
+        }
+        Row(Modifier.fillMaxWidth().selectableGroup()) {
+            options.forEach { (value, title) ->
+                val chosen = value == selection
+                val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                Box(Modifier.weight(1f).heightIn(min = if (large) 40.dp else 32.dp)
+                    .pressFeel(source).pressClick(source, role = Role.Tab) { onSelect(value) }
+                    .semantics { selected = chosen }, contentAlignment = Alignment.Center) {
+                    Text(title, fontSize = if (large) 16.sp else 14.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
+                        color = if (chosen) ink.ink else ink.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 6.dp))
+                }
+            }
+        }
+    }
+}
+
+/** Keep row identity and state while positions change within an existing card. */
+@OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+@Composable
+internal fun <T> MovingRows(rows: List<T>, id: (T) -> String, liftedId: String? = null,
+                            content: @Composable (Int, T) -> Unit) {
+    val reduce = rememberReduceMotion()
+    LookaheadScope {
+        Column {
+            rows.forEachIndexed { index, row ->
+                androidx.compose.runtime.key(id(row)) {
+                    val placement = when {
+                        id(row) == liftedId -> Modifier.zIndex(1f)
+                        reduce -> Modifier
+                        else -> Modifier.animateBounds(this@LookaheadScope)
+                    }
+                    Box(placement) {
+                        Column { content(index, row) }
+                    }
+                }
             }
         }
     }

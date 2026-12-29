@@ -2,6 +2,12 @@
 
 > Since 06.12.2026 the Android app lives in the Publit repository (`android/`, formerly `android-native/` in Publit-Android on branch `native-android`). The iOS sources are next to it in `../Sources/`, the string catalog is `../Sources/Shared/Localizable.xcstrings` (no `upstream/IOS_COMMIT` any more: entries below that mention it are history). Old issue and PR numbers without a repository name refer to Publit-Android.
 
+## Motion · 29.12.2026
+
+- `BevelSegmented` moves one key, including RTL. `RouteTransition` opens and closes Plan and Go now details with a short scale and directional slide. Live detail updates keep the same screen.
+- `MovingRows` follows departures and saved rows by ID. Drag the handle on saved stops and places to reorder within the group. The long-press menu still supports moving one step. After removal, the undo arrow and Save action restore the most recent stop or place without replacing later edits.
+- Device checks pending for large fonts, interrupted gestures, TalkBack and animation scale zero.
+
 Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and fast as possible.
 The iOS app (Swift, `Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
 The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the read-only iOS reference until porting is finished.

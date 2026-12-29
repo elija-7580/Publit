@@ -16,6 +16,50 @@ class SavedOrderTest {
     private val isStop: (SavedPlace) -> Boolean = { it.isStop && it.role == null }
     private val isPlace: (SavedPlace) -> Boolean = { !it.isStop && it.role == null }
 
+    @Test fun undoKeepsOtherSavesAndNeverDuplicates() {
+        val a = stop("a")
+        val b = place("b", 47.0)
+        val c = stop("c")
+        val undo = IndexedValue(1, b)
+        val restored = SavedOrder.restored(listOf(a, c), undo)
+        assertEquals(listOf(a, b, c), restored)
+        assertEquals(restored, SavedOrder.restored(restored, undo))
+        assertEquals(listOf(b), SavedOrder.restored(emptyList(), undo))
+    }
+
+    @Test fun dragUsesRealRowCenters() {
+        val heights = intArrayOf(60, 100, 60)
+        fun target(from: Int, dy: Float) = io.github.elija7580.publit.ui.dropIndex(heights, from, dy)
+        assertEquals(0, target(0, 25f))
+        assertEquals(1, target(0, 70f))
+        assertEquals(2, target(0, 160f))
+        assertEquals(0, target(2, -160f))
+        assertEquals(1, target(1, 0f))
+    }
+
+    @Test fun tallRowCanReachBothEndsWithinTheCard() {
+        val heights = intArrayOf(48, 180, 52, 48)
+        fun target(dy: Float) = io.github.elija7580.publit.ui.dropIndex(heights, 1, dy)
+        fun offset(slot: Int) = io.github.elija7580.publit.ui.slotOffset(heights, 1, slot)
+        assertEquals(-48f, offset(0))
+        assertEquals(100f, offset(3))
+        for (slot in heights.indices) assertEquals(slot, target(offset(slot)))
+        assertEquals(1, target(-24f))
+        assertEquals(1, target(26f))
+        assertEquals(2, target(27f))
+        assertEquals(3, target(77f))
+    }
+
+    @Test fun undoDoesNotReplaceNewRolesOrShortcuts() {
+        val place = place("work", 48.2)
+        val work = place.copy(role = PlaceRole.WORK)
+        val shortcut = place.copy(shortcut = true)
+        val undo = IndexedValue(0, place)
+        assertEquals(listOf(work), SavedOrder.restored(listOf(work), undo))
+        assertEquals(listOf(shortcut), SavedOrder.restored(listOf(shortcut), undo))
+        assertEquals(emptyList<SavedPlace>(), SavedOrder.restored(emptyList(), IndexedValue(0, work)))
+    }
+
     @Test fun movedWorksLikeAListDrag() {
         val all = listOf("a", "b", "c", "d")
         fun moved(from: List<Int>, to: Int) = SavedOrder.moved(all, from, to) { true }
