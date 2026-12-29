@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Check Publit featuring status
+on:
+  push:
+    branches: [astra/featuring-20261229]
+    paths: [.github/workflows/featuring-status.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'elija-7580/Publit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/appstore
+            docs/appstore/campaigns/nominations.json
+          sparse-checkout-cone-mode: false
+      - run: python3 -m pip install -q pyjwt cryptography requests
+      - name: Check existing nomination for Publit 1.3
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, 'tools/appstore')
+          from release_approved import rs
+          rs.log = lambda *a: None
+          def get(path):
+              r = rs.call("GET", path)
+              if r.status_code != 200:
+                  sys.exit(f"Read failed: HTTP {r.status_code}")
+              return r.json()
+          spec = json.load(open("docs/appstore/campaigns/nominations.json"))["nominations"]
+          target, = [v for v in spec if v["id"] == "1-3-stable"]
+          path = "/v1/nominations?filter[state]=SUBMITTED&filter[relatedApps]=6824481988&limit=200"
+          results = get(path)
+          if results.get("links", {}).get("next"):
+              sys.exit("Cannot confirm uniqueness")
+          matches = [item for item in results["data"] if item["attributes"]["name"] == target["name"]]
+          if len(matches) != 1:
+              sys.exit("No unique submitted Publit 1.3 nomination")
+          item = matches[0]
+          attrs = item["attributes"]
+          if attrs["state"] != "SUBMITTED" or attrs["type"] != "APP_ENHANCEMENTS":
+              sys.exit("Unexpected nomination state")
+          print("Confirmed one submitted Publit 1.3 nomination")
+          print("Notes match repository:", attrs.get("notes") == target["notes"])
+          print("Description matches repository:", attrs.get("description") == target["description"])
+          print("Supplemental slots left:",5-len(attrs.get("supplementalMaterialsUris") or []))
+          PY
