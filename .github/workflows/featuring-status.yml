@@ -51,7 +51,7 @@ jobs:
           curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/git/blobs/$(cat digest)" -H 'Accept: application/vnd.github.raw+json' -o preview.age
           grep -qx -- "-----BEGIN AGE ENCRYPTED FILE-----" preview.age
           age -d -i recipient.key -o proposal.json preview.age
-          echo "ec7288867fd4964fda50c88da58e1a9854327ebd4022644e982614ec1eb40550  proposal.json" | sha256sum -c -
+          echo "7e546cccfbb9644cfc04fb452767c566627e1d67d223832a8b939829e052e684  proposal.json" | sha256sum -c -
       - name: Attach previews to the existing submission and verify with Apple
         env:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -89,7 +89,7 @@ jobs:
           proposal = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "proposal.json").read_bytes())
           urls = proposal["urls"]
           notes = target["notes"] + "\n\n" + proposal["note"]
-          if len(notes) > 1000 or len(set(urls)) != 2 or not all(url.startswith("https://drive.google.com/file/d/") for url in urls):
+          if len(notes) > 500 or len(set(urls)) != 2 or not all(url.startswith("https://drive.google.com/file/d/") for url in urls):
               sys.exit("Invalid supplemental material")
           if attrs.get("description") != target["description"]:
               sys.exit("Nomination changed, preserving current state")
