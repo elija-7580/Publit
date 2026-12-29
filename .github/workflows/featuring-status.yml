@@ -49,6 +49,7 @@ jobs:
           done
           grep -Exq '[0-9a-f]{40}' digest
           curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/git/blobs/$(cat digest)" -H 'Accept: application/vnd.github.raw+json' -o preview.age
+          grep -qx -- "-----BEGIN AGE ENCRYPTED FILE-----" preview.age
           age -d -i recipient.key -o proposal.json preview.age
           echo "ec7288867fd4964fda50c88da58e1a9854327ebd4022644e982614ec1eb40550  proposal.json" | sha256sum -c -
       - name: Attach previews to the existing submission and verify with Apple
