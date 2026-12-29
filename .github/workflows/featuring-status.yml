@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
-name: Check Publit featuring status
+name: Supplement the existing Publit 1.3 nomination
 on:
   push:
     branches: [astra/featuring-20261229]
@@ -11,7 +11,7 @@ jobs:
   check:
     if: github.repository == 'elija-7580/Publit'
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,7 +21,37 @@ jobs:
             docs/appstore/campaigns/nominations.json
           sparse-checkout-cone-mode: false
       - run: python3 -m pip install -q pyjwt cryptography requests
-      - name: Check existing nomination for Publit 1.3
+      # Keep the two unlisted URLs out of this public repo and the logs.
+      # Only accept a one-time encrypted payload matching the approved digest.
+      - name: Generate a temporary recipient for the review links
+        id: recipient
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install age
+          age-keygen -o "$RUNNER_TEMP/recipient.key"
+          age-keygen -y "$RUNNER_TEMP/recipient.key" > "$RUNNER_TEMP/recipient.pub"
+          echo "recipient=$(cat "$RUNNER_TEMP/recipient.pub")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.recipient.outputs.recipient }}
+          path: ${{ runner.temp }}/recipient.pub
+          retention-days: 1
+      - name: Verify the two approved preview links before contacting Apple
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          trap 'rm -f recipient.key' EXIT
+          for i in {1..70}; do
+            if curl -fs -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/preview-digest-$GITHUB_RUN_ID.txt?ref=$GITHUB_REF_NAME" -H 'Accept: application/vnd.github.raw+json' -o digest; then break; fi
+            sleep 5
+          done
+          grep -Exq '[0-9a-f]{40}' digest
+          curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/git/blobs/$(cat digest)" -H 'Accept: application/vnd.github.raw+json' -o preview.age
+          age -d -i recipient.key -o proposal.json preview.age
+          echo "ec7288867fd4964fda50c88da58e1a9854327ebd4022644e982614ec1eb40550  proposal.json" | sha256sum -c -
+      - name: Attach previews to the existing submission and verify with Apple
         env:
           KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -54,4 +84,25 @@ jobs:
           print("Notes match repository:", attrs.get("notes") == target["notes"])
           print("Description matches repository:", attrs.get("description") == target["description"])
           print("Supplemental slots left:",5-len(attrs.get("supplementalMaterialsUris") or []))
+          import os, pathlib
+          proposal = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "proposal.json").read_bytes())
+          urls = proposal["urls"]
+          notes = target["notes"] + "\n\n" + proposal["note"]
+          if len(notes) > 1000 or len(set(urls)) != 2 or not all(url.startswith("https://drive.google.com/file/d/") for url in urls):
+              sys.exit("Invalid supplemental material")
+          if attrs.get("description") != target["description"]:
+              sys.exit("Nomination changed, preserving current state")
+          endpoint = "/v1/nominations/" + item["id"]
+          if attrs.get("notes") == target["notes"] and not attrs.get("supplementalMaterialsUris"):
+              update = {"submitted": True, "notes": notes, "supplementalMaterialsUris": urls}
+              response = rs.call("PATCH", endpoint, {"data": {"type": "nominations", "id": item["id"], "attributes": update}})
+              print("Apple response:", response.status_code)
+              if response.status_code != 200:
+                  sys.exit("Apple did not confirm the change")
+          check = get(endpoint)["data"]["attributes"]
+          if (check.get("state") != "SUBMITTED" or check.get("notes") != notes or
+              sorted(check.get("supplementalMaterialsUris") or []) != sorted(urls) or
+              any(check.get(k) != attrs.get(k) for k in ("name", "description", "publishStartDate", "type"))):
+              sys.exit("Unexpected nomination after update")
+          print("Verified with Apple: Publit 1.3 SUBMITTED, new editorial note, both preview URLs, original description and date.")
           PY
