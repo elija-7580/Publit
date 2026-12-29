@@ -376,6 +376,8 @@ extension View {
 /// Two or three choices in a soft capsule track; the chosen one is a raised capsule (replaces the system segmented control).
 struct BevelSegmented<Value: Hashable>: View {
     @Binding var selection: Value
+    @Namespace private var track
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let options: [(Value, String)]
     /// Taller keys for a main control (Plan: Depart/Arrive).
     var large = false
@@ -391,7 +393,7 @@ struct BevelSegmented<Value: Hashable>: View {
                 let title = options[i].1
                 let selected = value == selection
                 Button {
-                    withAnimation(.snappy(duration: 0.2)) { selection = value }
+                    selection = value
                 } label: {
                     Text(verbatim: title)
                         .font((large ? Font.body : .subheadline).weight(selected ? .bold : .medium))
@@ -399,7 +401,12 @@ struct BevelSegmented<Value: Hashable>: View {
                         // Three keys in long languages ("Τελευταίο"): shrink a little, never wrap.
                         .lineLimit(1).minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity, minHeight: large ? 40 : 32)
-                        .background { if selected { Color.clear.raisedKey(radius: large ? 20 : 16) } }
+                        .background {
+                            if selected {
+                                Color.clear.raisedKey(radius: large ? 20 : 16)
+                                    .matchedGeometryEffect(id: "selection", in: track)
+                            }
+                        }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.pressable)
@@ -408,6 +415,7 @@ struct BevelSegmented<Value: Hashable>: View {
         }
         .padding(3)
         .bevelField(radius: large ? 23 : 19)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: selection)
         .accessibilityElement(children: .contain)
         .modifier(GroupLabel(label: label))
     }

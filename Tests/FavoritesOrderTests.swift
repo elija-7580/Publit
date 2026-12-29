@@ -16,6 +16,20 @@ final class FavoritesOrderTests: XCTestCase {
         SavedPlace(id: id, name: "Place \(id)", subtitle: nil, lat: lat, lon: 16, stopId: nil)
     }
 
+    func testUndoPreservesInterleavedAndNewFavorites() async throws {
+        let domain = suite()
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: domain))
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let store = FavoritesStore(defaults: defaults)
+        let a = stop("a"), b = place("b", lat: 47), c = stop("c"), d = stop("d")
+        for p in [a, b, c] { store.toggle(p) }
+        let undo = try XCTUnwrap(store.removeFavorites([a, c]))
+        store.toggle(d)
+        store.restore(undo)
+        store.restore(undo)
+        XCTAssertEqual(FavoritesStore(defaults: defaults).items.map(\.id), ["a", "b", "c", "d"])
+    }
+
     func testMovedWorksLikeAListDrag() async {
         let all = ["a", "b", "c", "d"]
         func moved(_ from: [Int], _ to: Int) -> [String] {
