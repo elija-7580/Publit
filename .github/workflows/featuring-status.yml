@@ -99,6 +99,14 @@ jobs:
               response = rs.call("PATCH", endpoint, {"data": {"type": "nominations", "id": item["id"], "attributes": update}})
               print("Apple response:", response.status_code)
               if response.status_code != 200:
+                  import re
+                  for err in response.json().get("errors", []):
+                      source = err.get("source") or {}
+                      print("Apple validation:", err.get("code"), source.get("pointer"), source.get("parameter"))
+                      detail = err.get("detail", "")
+                      for sensitive in [notes, proposal["note"], *urls]:
+                          detail = detail.replace(sensitive, "[omitted]")
+                      print("Reason:", re.sub(r"https?://\S+|[\w-]{25,}", "[omitted]",detail)[:200])
                   sys.exit("Apple did not confirm the change")
           check = get(endpoint)["data"]["attributes"]
           if (check.get("state") != "SUBMITTED" or check.get("notes") != notes or
