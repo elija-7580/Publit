@@ -249,7 +249,7 @@ struct Itinerary: Codable, Identifiable, Sendable {
     /// read "Walk from  does not run").
     var isCancelled: Bool { legs.contains { $0.isTransit && $0.cancelled == true } }
     /// Walking (or cycling) only, no public transport.
-    var isDirect: Bool { transitLegs.isEmpty }
+    var isDirect: Bool { !legs.contains(where: \.isTransit) }
     /// Departure of the first vehicle (the moment that cannot be missed).
     var firstDeparture: Date? { firstTransitLeg?.startTime }
 

@@ -111,6 +111,7 @@ final class OfflinePack: @unchecked Sendable {
         let first = info.firstDay.split(separator: "-").compactMap { Int($0) }
         guard first.count == 3 else { throw Failure.damaged }
         firstDate = (first[0], first[1], first[2])
+        firstUTC = Self.gregorian.date(from: DateComponents(year: first[0], month: first[1], day: first[2]))
         text = try column(2, UInt8.self); textStart = try column(3, UInt32.self)
         stopLat = try column(10, Int32.self); stopLon = try column(11, Int32.self)
         stopName = try column(12, UInt32.self); stopPlatform = try column(13, UInt32.self)
@@ -201,22 +202,39 @@ final class OfflinePack: @unchecked Sendable {
     }()
 
     private let firstDate: (y: Int, m: Int, d: Int)
+    private let firstUTC: Date?
+    // Calls along the same ride, across rounds and pages, share a service day.
+    private var serviceStarts: [Int: Int] = [:]
+    private var lastLocalDay: (interval: DateInterval, day: Int)?
     /// Days in the area's own time zone.
     private let local: Calendar
 
     /// The packed day `date` falls on in the area (may lie outside the file).
     func day(of date: Date) -> Int {
+        // The forward and reverse searches normally stay on the same local date.
+        // Its end is exclusive and can be 23 or 25 hours after its start.
+        if let last = lookupLock.withLock({ lastLocalDay }),
+           date >= last.interval.start, date < last.interval.end { return last.day }
         let c = local.dateComponents([.year, .month, .day], from: date)
-        let utc = Self.gregorian
-        guard let a = utc.date(from: DateComponents(year: firstDate.y, month: firstDate.m, day: firstDate.d)),
-              let b = utc.date(from: DateComponents(year: c.year, month: c.month, day: c.day)) else { return -1 }
-        return Int((b.timeIntervalSince(a) / 86_400).rounded())
+        guard let a = firstUTC,
+              let b = Self.gregorian.date(from: DateComponents(year: c.year, month: c.month, day: c.day)) else { return -1 }
+        let day = Int((b.timeIntervalSince(a) / 86_400).rounded())
+        if let interval = local.dateInterval(of: .day, for: date) {
+            lookupLock.withLock { lastLocalDay = (interval, day) }
+        }
+        return day
     }
 
     /// When a packed day's times start: noon minus twelve hours, as GTFS counts (right on days with a clock change).
     func start(ofDay day: Int) -> Int {
+        if let start = lookupLock.withLock({ serviceStarts[day] }) { return start }
         let noon = local.date(from: DateComponents(year: firstDate.y, month: firstDate.m, day: firstDate.d + day, hour: 12)) ?? .distantPast
-        return Int(noon.timeIntervalSince1970) - 43_200
+        let start = Int(noon.timeIntervalSince1970) - 43_200
+        lookupLock.withLock {
+            if serviceStarts.count >= 32 { serviceStarts.removeAll(keepingCapacity: true) }
+            serviceStarts[day] = start
+        }
+        return start
     }
 
     func covers(day: Int) -> Bool { day >= 0 && day < info.days }
@@ -233,22 +251,72 @@ final class OfflinePack: @unchecked Sendable {
 
     // MARK: Stops
 
-    /// Stops within `metres` of a point, nearest first.
+    // Bound the index to the last few areas of this immutable file. Round outwards to
+    // hundredths of a degree so small GPS changes can reuse the same candidate list.
+    private struct Window: Equatable {
+        let south, north, west, east: Int
+        init(_ lat: Int, _ lon: Int, _ dy: Int, _ dx: Int) {
+            func floorGrid(_ n: Int) -> Int { (n < 0 ? n - 9999 : n) / 10000 * 10000 }
+            south = floorGrid(lat - dy)
+            north = -floorGrid(-lat - dy)
+            west = floorGrid(lon - dx)
+            east = -floorGrid(-lon - dx)
+        }
+    }
+    private let lookupLock = NSLock()
+    private var windows: [(Window, [Int32])] = []
+    private var platforms: [Data: [Int]] = [:]
+
+    /// Stops within metres of a point, nearest first. Recheck the exact bounds and
+    /// distances on every call, including when a stop enters or leaves the walking radius.
     func stops(near p: LatLon, metres: Double) -> [(stop: Int, metres: Double)] {
-        let dLat = Int32(clamping: Int(metres / 0.111)), dLon = Int32(clamping: Int(metres / 0.111 / max(0.05, cos(p.lat * .pi / 180))))
-        let lat = Int32(p.lat * 1e6), lon = Int32(p.lon * 1e6)
+        let dy = Int(Int32(clamping: Int(metres / 0.111)))
+        let dx = Int(Int32(clamping: Int(metres / 0.111 / max(0.05, cos(p.lat * .pi / 180)))))
+        let lat = Int(p.lat * 1e6), lon = Int(p.lon * 1e6)
+        let box = Window(lat, lon, dy, dx)
         var found: [(Int, Double)] = []
-        for i in 0..<stopCount where abs(stopLat[i] &- lat) <= dLat && abs(stopLon[i] &- lon) <= dLon {
+        func consider(_ i: Int) {
+            guard abs(Int(stopLat[i]) - lat) <= dy, abs(Int(stopLon[i]) - lon) <= dx else { return }
             let d = coordinate(i).distance(to: p)
             if d <= metres { found.append((i, d)) }
+        }
+        let cached = lookupLock.withLock { windows.last { $0.0 == box }?.1 }
+        if let cached {
+            for i in cached { consider(Int(i)) }
+        } else {
+            var candidates: [Int32] = []
+            for i in 0..<stopCount {
+                let y = Int(stopLat[i])
+                guard y >= box.south, y <= box.north else { continue }
+                let x = Int(stopLon[i])
+                guard x >= box.west, x <= box.east else { continue }
+                if candidates.count <= 2048 { candidates.append(Int32(i)) }
+                consider(i)
+            }
+            // Never reuse a truncated list. Keep the potentially long scan outside the lock.
+            if candidates.count <= 2048 {
+                lookupLock.withLock {
+                    if windows.count == 8 { windows.removeFirst() }
+                    windows.append((box, candidates))
+                }
+            }
         }
         return found.sorted { $0.1 < $1.1 }.map { (stop: $0.0, metres: $0.1) }
     }
 
     /// The stops with this ID, or the platforms of the station with it.
     func stops(id: String) -> [Int] {
+        let key = Data(id.utf8)
+        if let hit = lookupLock.withLock({ platforms[key] }) { return hit }
         guard let n = textIndex(of: id) else { return [] }
-        return (0..<stopCount).filter { stopId[$0] == n || stopParent[$0] == n }
+        let result = (0..<stopCount).filter { stopId[$0] == n || stopParent[$0] == n }
+        if key.count <= 512, result.count <= 256 {
+            lookupLock.withLock {
+                if platforms.count >= 16 { platforms.removeAll(keepingCapacity: true) }
+                platforms[key] = result
+            }
+        }
+        return result
     }
 
     /// Where a text stands in the table (stop IDs are looked up rarely: a walk through the bytes is quick enough).

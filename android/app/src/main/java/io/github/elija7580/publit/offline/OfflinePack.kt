@@ -215,25 +215,58 @@ class OfflinePack(source: ByteBuffer) {
 
     class Near(val stop: Int, val metres: Double)
 
-    /** Stops within `metres` of a point, nearest first. */
+    // Round outwards to hundredths of a degree. Cache only the candidates for these
+    // windows in this immutable pack, never the final distances from a GPS position.
+    private data class Window(val south: Long, val north: Long, val west: Long, val east: Long)
+    private val windows = LinkedHashMap<Window, IntArray>()
+    private val platforms = LinkedHashMap<String, List<Int>>()
+
+    /** Stops within metres of a point, nearest first. */
     fun stopsNear(p: LatLon, metres: Double): List<Near> {
-        val dLat = (metres / 0.111).toLong()
-        val dLon = (metres / 0.111 / max(0.05, cos(Math.toRadians(p.lat)))).toLong()
+        val dy = (metres / 0.111).toLong().coerceAtMost(360_000_000L)
+        val dx = (metres / 0.111 / max(0.05, cos(Math.toRadians(p.lat)))).toLong().coerceAtMost(360_000_000L)
         val lat = (p.lat * 1e6).toLong()
         val lon = (p.lon * 1e6).toLong()
+        fun floorGrid(v: Long) = Math.floorDiv(v, 10000L) * 10000L
+        val box = Window(floorGrid(lat - dy), -floorGrid(-lat - dy), floorGrid(lon - dx), -floorGrid(-lon - dx))
         val found = ArrayList<Near>()
-        for (i in 0 until stopCount) {
-            if (abs(stopLat[i] - lat) > dLat || abs(stopLon[i] - lon) > dLon) continue
+        fun consider(i: Int) {
+            if (abs(stopLat[i] - lat) > dy || abs(stopLon[i] - lon) > dx) return
             val d = coordinate(i).distanceTo(p)
             if (d <= metres) found += Near(i, d)
+        }
+        val cached = synchronized(windows) { windows[box] }
+        if (cached != null) {
+            for (i in cached) consider(i)
+        } else {
+            val candidates = ArrayList<Int>()
+            for (i in 0 until stopCount) {
+                val y = stopLat[i]
+                if (y < box.south || y > box.north) continue
+                val x = stopLon[i]
+                if (x < box.west || x > box.east) continue
+                if (candidates.size <= 2048) candidates.add(i)
+                consider(i)
+            }
+            // Never reuse a truncated list. Keep the scan outside the lock.
+            if (candidates.size <= 2048) synchronized(windows) {
+                if (windows.size >= 8) windows.remove(windows.keys.first())
+                windows[box] = candidates.toIntArray()
+            }
         }
         return found.sortedBy { it.metres }
     }
 
     /** The stops with this ID, or the platforms of the station with it. */
     fun stops(id: String): List<Int> {
+        synchronized(platforms) { platforms[id]?.let { return it } }
         val n = textIndex(id) ?: return emptyList()
-        return (0 until stopCount).filter { stopId[it] == n || stopParent[it] == n }
+        val result = (0 until stopCount).filter { stopId[it] == n || stopParent[it] == n }
+        if (id.length <= 512 && result.size <= 256) synchronized(platforms) {
+            if (platforms.size >= 16) platforms.remove(platforms.keys.first())
+            platforms[id] = java.util.Collections.unmodifiableList(result)
+        }
+        return result
     }
 
     /** Where a text stands in the table (stop IDs are looked up rarely: a walk through the bytes is quick enough). */

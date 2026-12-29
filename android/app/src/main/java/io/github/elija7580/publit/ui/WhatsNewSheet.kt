@@ -204,13 +204,16 @@ fun WhatsNewAfterUpdate(prefs: SharedPreferences, freshInstall: Boolean, ready: 
     var story by remember { mutableStateOf<ReleaseStory?>(null) }
     LaunchedEffect(ready) {
         if (!ready) return@LaunchedEffect
-        val notes = withContext(Dispatchers.IO) { loadNotes(context) }
         val seen = ReleaseNotes.Seen(
             build = prefs.getInt(ReleaseNotes.SEEN_BUILD_KEY, -1).takeIf { it >= 0 },
             versionCode = prefs.getLong(ReleaseNotes.SEEN_VERSION_KEY, -1L).takeIf { it >= 0 },
             legacyRelease = prefs.getInt(ReleaseNotes.LEGACY_KEY, -1).takeIf { it >= 0 },
         )
         val versionCode = BuildConfig.VERSION_CODE.toLong()
+        // An ordinary launch cannot show or advance the bundled notes. The story check is independent.
+        val notes = if (freshInstall || seen.versionCode == null || versionCode > seen.versionCode) {
+            withContext(Dispatchers.IO) { loadNotes(context) }
+        } else emptyList()
         val start = ReleaseNotes.onStart(notes, seen, versionCode, freshInstall)
         val seenStory = prefs.getString(ReleaseStory.SEEN_KEY, null)
         val storyStart = ReleaseStory.onStart(BuildConfig.VERSION_NAME, versionCode, seen.versionCode, seenStory, freshInstall)

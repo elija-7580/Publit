@@ -76,7 +76,7 @@ struct ModeFilter: Codable, Hashable, Sendable {
 
     static let all = ModeFilter()
 
-    var isActive: Bool { !included.isEmpty && included != Set(ModeGroup.allCases) }
+    var isActive: Bool { !included.isEmpty && included.count != ModeGroup.allCases.count }
 
     func allows(_ mode: String) -> Bool {
         !isActive || !ModeStyle.isTransit(mode) || included.contains(ModeGroup.of(mode))
@@ -395,7 +395,7 @@ enum RouteSort: String, Codable, CaseIterable, Identifiable, Sendable {
 
     /// Seconds on foot (walks to, between and from the vehicles).
     static func walkSeconds(_ it: Itinerary) -> Int {
-        it.legs.filter { $0.mode == "WALK" }.reduce(0) { $0 + $1.duration }
+        it.legs.reduce(0) { $0 + ($1.mode == "WALK" ? $1.duration : 0) }
     }
 
     /// Stable: ties keep the planner's order (by departure). `.departure` leaves the list as it is.

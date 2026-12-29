@@ -64,6 +64,8 @@ data class MapStation(
                 val radius = if (pole) StopGrouping.DUPLICATE_RADIUS else StopGrouping.MERGE_RADIUS
                 val a = anchors[k]?.firstOrNull { it.pole == pole && it.at.distanceTo(s.coordinate) < radius }
                 if (a != null) { members[a.index].add(s); continue }
+                // Keep later platforms of visible stations, never allocate an invisible station.
+                if (out.size >= MAX_STATIONS) continue
                 val base = if (pole) s.stopId else s.stationId
                 val id = if (base in used) s.stopId else base
                 used += id
@@ -71,7 +73,7 @@ data class MapStation(
                 members.add(mutableListOf(s))
                 out.add(MapStation(id, s.name, s.coordinate, emptyList(), s.importance ?: 0.0, pole))
             }
-            return out.mapIndexed { i, o -> o.copy(modes = members[i].flatMap { it.modes.orEmpty() }.toSet().sorted()) }.take(MAX_STATIONS)
+            return out.mapIndexed { i, o -> o.copy(modes = members[i].flatMap { it.modes.orEmpty() }.toSet().sorted()) }
         }
     }
 }

@@ -36,8 +36,8 @@ struct LaunchSplash: View {
                 drawn = 1
                 stop = true
             } else {
-                withAnimation(.easeInOut(duration: 0.55)) { drawn = 1 }
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.6).delay(0.45)) { stop = true }
+                withAnimation(.easeInOut(duration: 0.27)) { drawn = 1 }
+                withAnimation(.spring(response: 0.20, dampingFraction: 0.75).delay(0.20)) { stop = true }
             }
         }
     }

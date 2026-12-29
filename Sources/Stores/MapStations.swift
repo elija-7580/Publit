@@ -84,6 +84,9 @@ struct MapStation: Identifiable, Hashable {
                 members[a.index].append(s)
                 continue
             }
+            // Priority order fixes the visible anchors. Keep scanning for additional modes on
+            // those pins, but a new anchor beyond the cap can never change a visible one.
+            guard out.count < maxStations else { continue }
             let base = pole ? s.stopId : s.stationId
             let id = usedIds.contains(base) ? s.stopId : base
             usedIds.insert(id)
@@ -97,6 +100,6 @@ struct MapStation: Identifiable, Hashable {
                                 modes: Array(Set(members[i].flatMap { $0.modes ?? [] })).sorted(),
                                 importance: o.importance, isPole: o.isPole)
         }
-        return Array(out.prefix(maxStations))
+        return out
     }
 }

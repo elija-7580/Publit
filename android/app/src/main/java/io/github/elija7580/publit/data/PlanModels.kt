@@ -86,9 +86,9 @@ data class Itinerary(
     val fareTransfers: List<FareTransfer>? = null,
 ) {
     val transitLegs: List<Leg> get() = legs.filter { it.isTransit }
-    val isDirect: Boolean get() = transitLegs.isEmpty()
+    val isDirect: Boolean get() = legs.none { it.isTransit }
     val isCancelled: Boolean get() = legs.any { it.isTransit && it.cancelled == true }
-    val firstDeparture: Instant? get() = transitLegs.firstOrNull()?.startTime
+    val firstDeparture: Instant? get() = legs.firstOrNull { it.isTransit }?.startTime
     /** Same route across live refreshes (the server id changes with every delay update). */
     val routeKey: String
         get() = legs.joinToString("|") { "${it.mode}~${it.tripId ?: it.from.name}~${(it.scheduledStartTime ?: it.startTime).epochSecond}" }

@@ -76,7 +76,7 @@ enum SmartRouting {
     }
 
     /// Changes between vehicles (the planner's `transfers` can count a stay-seated through-run).
-    static func transitChanges(_ it: Itinerary) -> Int { max(0, it.transitLegs.count - 1) }
+    static func transitChanges(_ it: Itinerary) -> Int { max(0, it.legs.reduce(0) { $0 + ($1.isTransit ? 1 : 0) } - 1) }
 
     /// Cost within a list: felt time plus arriving later than the best (leaving earlier, for arrive-by).
     static func costs(_ list: [Itinerary], arriveBy: Bool, weights w: Weights = weights) -> [Double] {
@@ -110,24 +110,39 @@ enum SmartRouting {
     /// (Krems, 2026-11-28: the same two buses at 19:41 twice, once walking 23 min to arrive 22:06,
     /// once changing again to arrive 22:32).
     static func pruned(_ list: [Itinerary]) -> [Itinerary] {
-        withoutTwins(beatenOnEverything(list))
+        guard list.count > 1 else { return list }
+        let candidates = list.map(Candidate.init)
+        let kept = candidates.filter { a in
+            guard a.ride != nil else { return true }
+            return !candidates.contains { b in
+                guard b.canReplace, b.start >= a.start, b.end <= a.end, b.changes <= a.changes,
+                      b.start > a.start || b.end < a.end || b.changes < a.changes else { return false }
+                let saved = a.end.timeIntervalSince(b.end)
+                let extraWalk = Double(b.walk) - Double(a.walk)
+                return extraWalk <= 60 || (saved >= Reach.longWalkMustSave && extraWalk <= saved)
+            }
+        }
+        return removingTwins(kept)
     }
 
-    private static func beatenOnEverything(_ list: [Itinerary]) -> [Itinerary] {
-        let walks = list.map { Double(RouteSort.walkSeconds($0)) }
-        return list.enumerated().filter { i, a in
-            guard !a.isDirect else { return true }
-            return !list.enumerated().contains { j, b in
-                guard j != i, !b.isDirect, !b.isCancelled else { return false }
-                let saved = a.endTime.timeIntervalSince(b.endTime)
-                let walkOK = walks[j] <= walks[i] + 60
-                    || (saved >= Reach.longWalkMustSave && walks[j] - walks[i] <= saved)
-                let noWorse = b.startTime >= a.startTime && b.endTime <= a.endTime
-                    && transitChanges(b) <= transitChanges(a) && walkOK
-                let better = b.startTime > a.startTime || b.endTime < a.endTime || transitChanges(b) < transitChanges(a)
-                return noWorse && better
-            }
-        }.map(\.element)
+    /// The two comparisons below run for pairs. Inspect the legs only once per route.
+    private struct Candidate {
+        let route: Itinerary
+        let ride: String?
+        let canReplace: Bool
+        let changes: Int
+        let walk: Int
+        var start: Date { route.startTime }
+        var end: Date { route.endTime }
+
+        init(_ it: Itinerary) {
+            route = it
+            ride = it.legs.lazy.filter(\.isTransit).max { $0.duration < $1.duration }
+                .map { "\($0.lineName)|\($0.startTime.timeIntervalSince1970)" }
+            changes = transitChanges(it)
+            walk = RouteSort.walkSeconds(it)
+            canReplace = ride != nil && !it.isCancelled
+        }
     }
 
     /// Twins: routes that leave and arrive within a minute of each other on the same main ride, and
@@ -135,21 +150,23 @@ enum SmartRouting {
     /// the same night train at 19:41, arriving 08:40, listed twice with 6 and 7 changes). Of each group
     /// the one with the fewest changes stays, then the one with less walking, then the first.
     static func withoutTwins(_ list: [Itinerary]) -> [Itinerary] {
-        let twinWindow: TimeInterval = 60
-        func mainRide(_ it: Itinerary) -> String? {
-            it.transitLegs.max { $0.duration < $1.duration }.map { "\($0.lineName)|\($0.startTime.timeIntervalSince1970)" }
-        }
-        func rank(_ it: Itinerary) -> (Int, Int) { (transitChanges(it), RouteSort.walkSeconds(it)) }
-        return list.enumerated().filter { i, a in
-            guard !a.isDirect, let ride = mainRide(a) else { return true }
-            return !list.enumerated().contains { j, b in
-                guard j != i, !b.isDirect, !b.isCancelled, mainRide(b) == ride,
-                      abs(a.startTime.timeIntervalSince(b.startTime)) < twinWindow,
-                      abs(a.endTime.timeIntervalSince(b.endTime)) < twinWindow else { return false }
-                let (ra, rb) = (rank(a), rank(b))
-                return rb < ra || (rb == ra && j < i)
+        guard list.count > 1 else { return list }
+        return removingTwins(list.map(Candidate.init))
+    }
+
+    private static func removingTwins(_ list: [Candidate]) -> [Itinerary] {
+        list.indices.compactMap { i in
+            let a = list[i]
+            guard let ride = a.ride else { return a.route }
+            let beaten = list.indices.contains { j in
+                let b = list[j]
+                guard j != i, b.canReplace, b.ride == ride,
+                      abs(a.start.timeIntervalSince(b.start)) < 60,
+                      abs(a.end.timeIntervalSince(b.end)) < 60 else { return false }
+                return (b.changes, b.walk, j) < (a.changes, a.walk, i)
             }
-        }.map(\.element)
+            return beaten ? nil : a.route
+        }
     }
 
     /// Labels on the routes of a list: the suggested one and the best in each respect.

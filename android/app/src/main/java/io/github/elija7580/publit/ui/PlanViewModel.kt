@@ -13,6 +13,7 @@ import io.github.elija7580.publit.location.LocationAccess
 import io.github.elija7580.publit.location.LocationRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -341,16 +342,19 @@ class PlanViewModel(
     /** Search as you type, 300 ms after the last key. */
     fun query(text: String) {
         geocode?.cancel()
-        if (text.trim().length < 2) { _matches.value = emptyList(); return }
+        val query = text.trim()
+        if (query.length < 2) { _matches.value = emptyList(); return }
+        val bias = io.github.elija7580.publit.data.SearchBias
+        val language = L10n.locale.language.ifEmpty { "en" }
+        val anchor = lastFix?.takeIf { it.isValid } ?: bias.anchor(null, savedPlaces())
+        _matches.value = client.cachedGeocode(query, anchor, language)?.let { bias.nearFirst(it, anchor) }.orEmpty()
         geocode = viewModelScope.launch {
             delay(300)
             try {
                 // Publit#255 (iOS #112): your own town first, also without a position (Home, Work, a saved place).
                 // A "…straße" query also asks for stops spelt "…str."; that second answer may fail.
-                val bias = io.github.elija7580.publit.data.SearchBias
-                val near = bias.anchor(lastFix, savedPlaces())
-                val language = L10n.locale.language.ifEmpty { "en" }
-                _matches.value = kotlinx.coroutines.coroutineScope {
+                val near = lastFix?.takeIf { it.isValid } ?: anchor
+                val results = kotlinx.coroutines.coroutineScope {
                     val short = bias.abbreviated(text.trim())?.let { spelling ->
                         async {
                             try { client.geocode(spelling, near, language, "STOP") }
@@ -358,9 +362,14 @@ class PlanViewModel(
                         }
                     }
                     val found = client.geocode(text.trim(), near, language)
+                    ensureActive()
+                    // Let people pick a match while the optional spelling and town searches finish.
+                    _matches.value = bias.nearFirst(found, near)
                     // A bare word ("Campus"): the stops in your town that carry it, first (wish #75).
                     bias.nearFirst(client.withTownStops(bias.adding(short?.await() ?: emptyList(), found), text.trim(), near, language), near)
                 }
+                ensureActive()
+                _matches.value = results
             } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("geocode error ${e.javaClass.simpleName}") }
         }
     }

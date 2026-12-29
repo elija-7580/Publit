@@ -15,7 +15,12 @@ struct OfflineAnswers: Sendable {
 
     private var router: OfflineRouter { OfflineRouter(pack: pack) }
     /// Names the file the trip numbers in an ID belong to: after an update they mean other trips.
-    private var stamp: String { Self.prefix + pack.info.id + ":" + pack.info.built.filter(\.isNumber) + ":" }
+    private let stamp: String
+
+    init(pack: OfflinePack) {
+        self.pack = pack
+        stamp = Self.prefix + pack.info.id + ":" + pack.info.built.filter(\.isNumber) + ":"
+    }
 
     // MARK: Requests
 
@@ -75,12 +80,23 @@ struct OfflineAnswers: Sendable {
 
     /// Start or destination: a point, or a stop with its platforms.
     private struct End {
-        var point: LatLon
-        var name: String
-        var stopId: String?
-        var access: [OfflineRouter.Access]
+        let point: LatLon
+        let name: String
+        let stopId: String?
+        let access: [OfflineRouter.Access]
         /// Boarding here needs no walk.
-        var own: Set<Int> = []
+        let own: Set<Int>
+        /// All itineraries on a page use the same formatted coordinates in their IDs.
+        let apiValue: String
+
+        init(point: LatLon, name: String, stopId: String? = nil, access: [OfflineRouter.Access], own: Set<Int> = []) {
+            self.point = point
+            self.name = name
+            self.stopId = stopId
+            self.access = access
+            self.own = own
+            apiValue = point.apiValue
+        }
     }
 
     /// At most this many stops around a point: enough for the middle of a big city.
@@ -242,7 +258,7 @@ struct OfflineAnswers: Sendable {
             legs.append(walk(from: place(j.egress.stop), to: place(to), start: j.arrival - j.egress.seconds, seconds: j.egress.seconds, metres: j.egress.metres))
         }
         let rides = j.rides.map { "\($0.pattern).\($0.trip).\($0.day).\($0.board).\($0.alight)" }.joined(separator: "_")
-        func text(_ e: End, _ a: OfflineRouter.Access) -> String { "\(e.point.apiValue),\(a.stop),\(e.own.contains(a.stop) ? 1 : 0)" }
+        func text(_ e: End, _ a: OfflineRouter.Access) -> String { "\(e.apiValue),\(a.stop),\(e.own.contains(a.stop) ? 1 : 0)" }
         return Itinerary(id: stamp + [text(from, j.access), rides, text(to, j.egress), String(Int(pace * 1000))].joined(separator: ";"),
                          duration: j.arrival - j.departure, startTime: date(j.departure), endTime: date(j.arrival),
                          transfers: legs.filter { $0.isTransit && $0.interlineWithPreviousLeg != true }.count - 1, legs: legs)
