@@ -24,6 +24,8 @@ The first location fix wakes the board immediately. Ordinary launches skip parsi
 release notes. The stop, route and map pickers can show fresh matches for an identical
 query during the typing pause. The client shares validated replies and uses installed
 timetables directly. Each offline page allocates stop labels in blocks of 256 as needed.
+A pack keeps up to eight nearby areas and 16 station lookups in memory. Each page still
+checks the precise walking distance and renders the journeys for the requested time.
 Changing a mode filter on the map reuses the already grouped stations. See [measurements and reproduction](../docs/performance.md#journey-benchmarks).
 
 ## Layout

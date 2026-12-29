@@ -83,6 +83,16 @@ final class JourneyPerformanceTests: XCTestCase {
             ?? bundle.url(forResource: "offline_mini", withExtension: "timetable"))
         let pack = try OfflinePack(url: url)
         try pack.check()
+        // Local midnight, distinct from the service day start, around both clock changes.
+        for (midnight, hours) in [("2027-03-27T23:00:00Z", 23), ("2027-10-30T22:00:00Z", 25)] {
+            let start = try XCTUnwrap(ISO8601DateFormatter().date(from: midnight))
+            let end = start.addingTimeInterval(TimeInterval(hours * 3600))
+            let day = pack.day(of: start)
+            XCTAssertEqual(pack.day(of: end.addingTimeInterval(-1)), day)
+            XCTAssertEqual(pack.day(of: end), day + 1)
+            XCTAssertEqual(pack.day(of: start), day)
+            XCTAssertEqual(pack.day(of: start.addingTimeInterval(-1)), day - 1)
+        }
         let router = OfflineRouter(pack: pack)
         func access(_ at: LatLon) -> [OfflineRouter.Access] {
             pack.stops(near: at, metres: 800).map { .init(stop: $0.stop, seconds: Int($0.metres), metres: $0.metres) }
@@ -93,6 +103,23 @@ final class JourneyPerformanceTests: XCTestCase {
         XCTAssertEqual(page.journeys.map(\.departure), [1805698787, 1805699087, 1805702387, 1805702687])
         XCTAssertEqual(page.frontier, 1805702688)
         sample("offline", expected: 4) { router.list(query, count: 4).journeys.count }
+
+        // Include both endpoint lookups, routing and materialising the actual itineraries.
+        let urlText = "https://api.transitous.org/api/v6/plan?fromPlace=47.0001,11.0001&toPlace=47.2,11.3&minTransferTime=2&numItineraries=4"
+        let request = try XCTUnwrap(OfflineAnswers.Request(try XCTUnwrap(URL(string: urlText))))
+        let answers = OfflineAnswers(pack: pack)
+        let now = Date(timeIntervalSince1970: 1805698500)
+        sample("offline-plan", expected: 4) {
+            (answers.answer(request, now: now) as? PlanResponse)?.itineraries.count ?? 0
+        }
+
+        // Nearby points can share a grid window but have different walking radii and distances.
+        let station = pack.coordinate(0)
+        let other = LatLon(lat: station.lat + 0.0005, lon: station.lon)
+        XCTAssertTrue(pack.stops(near: station, metres: 100).contains { $0.stop == 0 && $0.metres == 0 })
+        XCTAssertFalse(pack.stops(near: other, metres: 40).contains { $0.stop == 0 })
+        XCTAssertTrue(pack.stops(near: other, metres: 100).contains { $0.stop == 0 && $0.metres > 50 })
+        for _ in 0..<2 { XCTAssertEqual(pack.stops(id: "at-valley_S"), [3]) }
     }
 
     func testLatePlatformStillContributesModesAfterTheMapLimit() {

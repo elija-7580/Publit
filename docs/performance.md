@@ -153,7 +153,9 @@ at the same time. UI-test times include XCTest's own waiting: compare before/aft
 
 On 29 December 2026 the following core operations ran on the same Apple Silicon Mac
 before and after the change, using main at `4a03ca6a` as the baseline. Values are
-median milliseconds per operation across three paired runs. Swift used release
+median milliseconds per operation across three paired runs, except for the two Swift
+offline rows, where timings varied with build activity. For those rows we waited until
+compilation had stopped and used 12 runs per version, alternating A B B A. Swift used release
 optimisation and Kotlin ran on the desktop JVM. Compare each platform with its own
 baseline. These measurements exclude the network, GPS, drawing and device startup.
 
@@ -164,13 +166,22 @@ baseline. These measurements exclude the network, GPS, drawing and device startu
 | Prune four copies of the same page | 1.0002 | 0.0320 | 0.1061 | 0.0261 |
 | Group 2,000 platforms into 250 visible pins | 4.3609 | 2.0231 | 1.0070 | 0.4048 |
 | Place 500 vehicle labels on a grid | 0.5135 | 0.1122 | 0.3822 | 0.3602 |
-| Find four offline journeys in a sparse pack | 0.3294 | 0.0295 | 0.8168 | 0.0371 |
+| Find four offline journeys in a sparse pack | 0.3118 | 0.0136 | 0.8095 | 0.0398 |
+| Repeat full offline plan for those four journeys | 0.4592 | 0.0431 | 0.9994 | 0.0784 |
 
 Offline stop labels are allocated in blocks of 256 and reused across the forward and
-reverse searches within one page. A separate check compared 1,920 queries per implementation
+reverse searches within one page. Each opened pack can retain the stop indices for eight
+areas (up to 2,048 candidates each) and 16 station IDs (up to 256 platforms each).
+Larger sets are used in full and then discarded. Distances and eligibility are recalculated
+for each query. Swift also reuses up to 32 service day starts calculated from local noon,
+including on days with a clock change. A separate local calendar day interval expires
+at midnight, also on 23-hour and 25-hour days.
+
+A separate check compared 1,920 queries per implementation
 against the previous router on the five-stop fixture. It covered all distinct stop pairs,
 24 times, both directions, and transfer limits of zero and two. All times, ride indices,
-page frontiers and edges matched, including the 468 cases with results.
+page frontiers and edges matched, including the 468 cases with results. Repeating the
+check with the five stops spread across indices 0, 255, 256, 512 and 1,024 also matched.
 
 A fresh decoded search result for the exact query, scope, language and coarse position
 can appear before the usual 220 ms (iOS) or 300 ms (Android) typing pause. The warm-search
@@ -180,12 +191,16 @@ The route fixture is `plan_arrive_by_slow_direct.json`. The repeated page stress
 duplicate detection. Station names in this workload use plain ASCII. The grid leaves
 all labels visible. The small Kotlin label improvement varied between runs. The offline
 fixture adds 150,000 unserved stops to the five-stop test valley to isolate the cost of
-preparing work arrays. Real timetables with many reachable stops will behave differently.
+preparing work arrays. The full plan benchmark repeats the endpoints with an open pack
+and warm candidate lists, including both lookups, routing and itinerary construction.
+It excludes opening the file and the first search in a new area. Real timetables with many reachable stops will behave differently.
 The tests verify all four departure times and the paging boundary. They also cover
 late platforms at the pin limit and overlapping vehicles across the date line and near a pole.
 
 The local Swift timing harness ran 11 batches of 10 operations per case. The separate
-Swift offline harness took 31 samples after 11 warm-ups. Kotlin used 11 batches of 50
+Swift offline harness took 31 samples after 11 warm-ups for routing, and 71 after 19
+warm-ups for full plans, advancing the query time one second per sample.
+Kotlin used 11 batches of 50
 after 150 warm-ups. To repeat with the checked-in tests, run these commands from the
 repository root with Swift, the Android SDK and Gradle available. Both suites use
 batched timing for all cases. Omit the two environment variables for normal assertions.

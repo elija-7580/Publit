@@ -4,6 +4,7 @@ package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
 import io.github.elija7580.publit.data.*
+import io.github.elija7580.publit.offline.OfflineAnswers
 import io.github.elija7580.publit.offline.OfflinePack
 import io.github.elija7580.publit.offline.OfflineRouter
 import java.io.File
@@ -59,6 +60,19 @@ class JourneyPerformanceTest {
         assertEquals(listOf(1805698787L, 1805699087L, 1805702387L, 1805702687L), page.journeys.map { it.departure })
         assertEquals(1805702688L, page.frontier)
         sample("offline", 4) { router.list(query, count = 4).journeys.size }
+
+        val url = "https://api.transitous.org/api/v6/plan?fromPlace=47.0001,11.0001&toPlace=47.2,11.3&minTransferTime=2&numItineraries=4"
+        val request = requireNotNull(OfflineAnswers.Request.of(url))
+        val answers = OfflineAnswers(pack)
+        val now = java.time.Instant.ofEpochSecond(1805698500L)
+        sample("offline-plan", 4) { (answers.answer(request, now) as PlanResponse).itineraries.size }
+
+        val station = pack.coordinate(0)
+        val other = LatLon(station.lat + 0.0005, station.lon)
+        assertTrue(pack.stopsNear(station, 100.0).any { it.stop == 0 && it.metres == 0.0 })
+        assertFalse(pack.stopsNear(other, 40.0).any { it.stop == 0 })
+        assertTrue(pack.stopsNear(other, 100.0).any { it.stop == 0 && it.metres > 50 })
+        repeat(2) { assertEquals(listOf(3), pack.stops("at-valley_S")) }
     }
 
     @Test fun latePlatformStillContributesModesAfterTheMapLimit() {

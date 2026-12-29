@@ -95,7 +95,10 @@ class OfflineAnswers(private val pack: OfflinePack) {
 
     /** Start or destination: a point, or a stop with its platforms. `own`: boarding here needs no walk. */
     private class End(val point: LatLon, val name: String, val stopId: String? = null, val access: List<OfflineRouter.Access> = emptyList(),
-                      val own: Set<Int> = emptySet())
+                      val own: Set<Int> = emptySet()) {
+        // All itineraries on a page share these formatted coordinates in their IDs.
+        val apiValue = point.apiValue
+    }
 
     private fun end(value: String?, name: String, walk: Int, pace: Double): End? {
         if (value == null) return null
@@ -221,7 +224,7 @@ class OfflineAnswers(private val pack: OfflinePack) {
         }
         if (j.egress.stop !in to.own) legs += walk(place(j.egress.stop), place(to), j.arrival - j.egress.seconds, j.egress.seconds, j.egress.metres)
         val rides = j.rides.joinToString("_") { "${it.pattern}.${it.trip}.${it.day}.${it.board}.${it.alight}" }
-        fun text(e: End, a: OfflineRouter.Access) = "${e.point.apiValue},${a.stop},${if (a.stop in e.own) 1 else 0}"
+        fun text(e: End, a: OfflineRouter.Access) = "${e.apiValue},${a.stop},${if (a.stop in e.own) 1 else 0}"
         return Itinerary(stamp + listOf(text(from, j.access), rides, text(to, j.egress), (pace * 1000).toInt().toString()).joinToString(";"),
             (j.arrival - j.departure).toInt(), at(j.departure), at(j.arrival), changes, legs)
     }
