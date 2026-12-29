@@ -181,7 +181,7 @@ fun StopScreen(client: TransitousClient, favorites: io.github.elija7580.publit.d
                                 Box(Modifier.clickable { at?.let { c -> onOpenLine?.invoke(io.github.elija7580.publit.data.SavedLine.of(line.first, stopId, name, c)) } }) { LineRow(line, now) }
                             }
                         } else {
-                            listed.forEachIndexed { i, st ->
+                            MovingRows(listed, { it.id }) { i, st ->
                                 if (i > 0) HorizontalDivider(color = ink.hairline, modifier = Modifier.padding(horizontal = 16.dp))
                                 DepartureRow(st, now) { onOpenTrip(st) }
                             }

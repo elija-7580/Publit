@@ -3,6 +3,12 @@ package io.github.elija7580.publit.ui
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -78,6 +84,20 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
     val ink = LocalInk.current
     val s by store.state.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
+    var removed by remember { mutableStateOf<IndexedValue<SavedPlace>?>(null) }
+    val accessibility = androidx.compose.ui.platform.LocalAccessibilityManager.current
+    LaunchedEffect(removed) {
+        if (removed == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(accessibility?.calculateRecommendedTimeoutMillis(8000L, containsText = true, containsControls = true) ?: 8000L)
+        removed = null
+    }
+    fun remove(p: SavedPlace) {
+        val items = store.state.value.items
+        val index = items.indexOfFirst { it.id == p.id }
+        if (index < 0) return
+        removed = IndexedValue(index, items[index])
+        store.remove(p.id)
+    }
     // The quiet "Support Publit" card at the end (`SupportNudge`): only after ten arrived trips.
     var showSupport by remember { mutableStateOf(io.github.elija7580.publit.core.SupportNudge.shouldShow(context)) }
     // Smart Commute (#444): commutes per connection, a learned regular trip, and the connection being set up.
@@ -112,201 +132,211 @@ fun SavedScreen(store: FavoritesStore, trips: io.github.elija7580.publit.data.Tr
     val plainConnections = s.connections.filter { commuteMap[it.id] == null }
     val commuteScope = androidx.compose.runtime.rememberCoroutineScope()
     val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
-    LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item("title") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(L10n.t("Saved"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
-                IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, L10n.t("Settings")) }
-                IconButton(onClick = { onSearch(L10n.t("Save a place")) { p -> if (!store.state.value.contains(p)) store.toggle(p) } },
-                    modifier = Modifier.padding(end = 8.dp)) { Icon(Icons.Filled.Add, L10n.t("Add")) }
+    Column(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+            item("title") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(L10n.t("Saved"), fontWeight = FontWeight.Bold, fontSize = 32.sp, modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp))
+                    IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, L10n.t("Settings")) }
+                    IconButton(onClick = { onSearch(L10n.t("Save a place")) { p -> if (!store.state.value.contains(p)) store.toggle(p) } },
+                        modifier = Modifier.padding(end = 8.dp)) { Icon(Icons.Filled.Add, L10n.t("Add")) }
+                }
             }
-        }
-        item("roles") {
-            Section(L10n.t("Home and Work")) {
-                PlaceRole.entries.forEachIndexed { i, role ->
-                    if (i > 0) Divider()
-                    val p = s.place(role)
-                    val icon = if (role == PlaceRole.HOME) Icons.Filled.Home else Icons.Filled.Work
-                    val change = { onSearch(L10n.f("Set %@", role.title)) { picked -> store.set(picked, role) } }
-                    if (p == null) Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else TourTarget.HOME_WORK_END)) {
-                        KeyRow(Icons.Filled.Add, L10n.f("Set %@", role.title), null, onClick = change)
-                    } else {
-                        var menu by remember { mutableStateOf(false) }
-                        Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else TourTarget.HOME_WORK_END)) {
-                            KeyRow(icon, role.title, p.name, onClick = { onRoute(p) }, onLong = { menu = true })
-                            DropdownMenu(menu, { menu = false }) {
-                                // Commute from Home to Work and back, once both are set (iOS the same).
-                                val other = s.place(if (role == PlaceRole.HOME) PlaceRole.WORK else PlaceRole.HOME)
-                                if (other != null) DropdownMenuItem({ Text(L10n.t("Commute")) }, {
-                                    menu = false
-                                    editing = io.github.elija7580.publit.data.SavedConnection.of(p.name, p.coordinate, other.name, other.coordinate) to null
-                                })
-                                DropdownMenuItem({ Text(L10n.t("Change")) }, { menu = false; change() })
-                                DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.clear(role) })
+            item("roles") {
+                Section(L10n.t("Home and Work")) {
+                    PlaceRole.entries.forEachIndexed { i, role ->
+                        if (i > 0) Divider()
+                        val p = s.place(role)
+                        val icon = if (role == PlaceRole.HOME) Icons.Filled.Home else Icons.Filled.Work
+                        val change = { onSearch(L10n.f("Set %@", role.title)) { picked -> store.set(picked, role) } }
+                        if (p == null) Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else TourTarget.HOME_WORK_END)) {
+                            KeyRow(Icons.Filled.Add, L10n.f("Set %@", role.title), null, onClick = change)
+                        } else {
+                            var menu by remember { mutableStateOf(false) }
+                            Box(Modifier.tourTarget(if (i == 0) TourTarget.HOME_WORK else TourTarget.HOME_WORK_END)) {
+                                KeyRow(icon, role.title, p.name, onClick = { onRoute(p) }, onLong = { menu = true })
+                                DropdownMenu(menu, { menu = false }) {
+                                    // Commute from Home to Work and back, once both are set (iOS the same).
+                                    val other = s.place(if (role == PlaceRole.HOME) PlaceRole.WORK else PlaceRole.HOME)
+                                    if (other != null) DropdownMenuItem({ Text(L10n.t("Commute")) }, {
+                                        menu = false
+                                        editing = io.github.elija7580.publit.data.SavedConnection.of(p.name, p.coordinate, other.name, other.coordinate) to null
+                                    })
+                                    DropdownMenuItem({ Text(L10n.t("Change")) }, { menu = false; change() })
+                                    DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.clear(role) })
+                                }
                             }
                         }
                     }
-                }
-                // Smart Commute (#444) where people look for it: with Home and Work set and no commute between them yet,
-                // one row sets it up (Elijá 20.12.2026: "nowhere to see how it works"). iOS the same.
-                val home = s.place(PlaceRole.HOME)
-                val work = s.place(PlaceRole.WORK)
-                if (home != null && work != null) {
-                    val there = io.github.elija7580.publit.data.SavedConnection.of(home.name, home.coordinate, work.name, work.coordinate)
-                    val back = io.github.elija7580.publit.data.SavedConnection.of(work.name, work.coordinate, home.name, home.coordinate)
-                    if (commuteMap[there.id] == null && commuteMap[back.id] == null) {
+                    // Smart Commute (#444) where people look for it: with Home and Work set and no commute between them yet,
+                    // one row sets it up (Elijá 20.12.2026: "nowhere to see how it works"). iOS the same.
+                    val home = s.place(PlaceRole.HOME)
+                    val work = s.place(PlaceRole.WORK)
+                    if (home != null && work != null) {
+                        val there = io.github.elija7580.publit.data.SavedConnection.of(home.name, home.coordinate, work.name, work.coordinate)
+                        val back = io.github.elija7580.publit.data.SavedConnection.of(work.name, work.coordinate, home.name, home.coordinate)
+                        if (commuteMap[there.id] == null && commuteMap[back.id] == null) {
+                            Divider()
+                            Box(Modifier.testTag("commuteSetUp")) {
+                                KeyRow(Icons.Filled.CalendarMonth, L10n.t("Set up a commute"),
+                                    "${PlaceRole.HOME.title} → ${PlaceRole.WORK.title}", onClick = { editing = there to null })
+                            }
+                        }
+                    }
+                    // Own shortcuts next to Home and Work (iOS Publit#22).
+                    s.shortcuts.forEachIndexed { i, p ->
                         Divider()
-                        Box(Modifier.testTag("commuteSetUp")) {
-                            KeyRow(Icons.Filled.CalendarMonth, L10n.t("Set up a commute"),
-                                "${PlaceRole.HOME.title} → ${PlaceRole.WORK.title}", onClick = { editing = there to null })
-                        }
-                    }
-                }
-                // Own shortcuts next to Home and Work (iOS Publit#22).
-                s.shortcuts.forEachIndexed { i, p ->
-                    Divider()
-                    var menu by remember { mutableStateOf(false) }
-                    var symbols by remember { mutableStateOf(false) }
-                    Box {
-                        KeyRow(ShortcutSymbol.icon(p.symbol), p.name, p.subtitle, onClick = { onRoute(p) }, onLong = { menu = true })
-                        DropdownMenu(menu, { menu = false }) {
-                            DropdownMenuItem({ Text(L10n.t("Symbol")) }, { menu = false; symbols = true })
-                            moveActions(i, s.shortcuts.size) { up -> store.moveShortcut(i, up) }.forEach { (t, a) -> DropdownMenuItem({ Text(t) }, { menu = false; a() }) }
-                            DropdownMenuItem({ Text(L10n.t("Remove shortcut")) }, { menu = false; store.removeShortcut(p.id) })
-                            DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.remove(p.id) })
-                        }
-                        DropdownMenu(symbols, { symbols = false }) {
-                            ShortcutSymbol.all.forEach { (name, icon) ->
-                                DropdownMenuItem({ Icon(icon, name, tint = if (name == (p.symbol ?: ShortcutSymbol.DEFAULT)) LocalInk.current.ink else LocalInk.current.muted) },
-                                    { symbols = false; store.setSymbol(p.id, name) })
+                        var menu by remember { mutableStateOf(false) }
+                        var symbols by remember { mutableStateOf(false) }
+                        Box {
+                            KeyRow(ShortcutSymbol.icon(p.symbol), p.name, p.subtitle, onClick = { onRoute(p) }, onLong = { menu = true })
+                            DropdownMenu(menu, { menu = false }) {
+                                DropdownMenuItem({ Text(L10n.t("Symbol")) }, { menu = false; symbols = true })
+                                moveActions(i, s.shortcuts.size) { up -> store.moveShortcut(i, up) }.forEach { (t, a) -> DropdownMenuItem({ Text(t) }, { menu = false; a() }) }
+                                DropdownMenuItem({ Text(L10n.t("Remove shortcut")) }, { menu = false; store.removeShortcut(p.id) })
+                                DropdownMenuItem({ Text(L10n.t("Remove"), color = LocalInk.current.danger) }, { menu = false; store.remove(p.id) })
+                            }
+                            DropdownMenu(symbols, { symbols = false }) {
+                                ShortcutSymbol.all.forEach { (name, icon) ->
+                                    DropdownMenuItem({ Icon(icon, name, tint = if (name == (p.symbol ?: ShortcutSymbol.DEFAULT)) LocalInk.current.ink else LocalInk.current.muted) },
+                                        { symbols = false; store.setSymbol(p.id, name) })
+                                }
                             }
                         }
                     }
-                }
-                Divider()
-                KeyRow(Icons.Filled.Add, L10n.t("Add shortcut"), null,
-                    onClick = { onSearch(L10n.t("Add shortcut")) { picked -> store.addShortcut(picked, ShortcutSymbol.DEFAULT) } })
-            }
-        }
-        item("trips") {
-            val ts by trips.state.collectAsStateWithLifecycle()
-            val upcoming = remember(ts) { trips.upcoming() }
-            val past = remember(ts) { trips.past() }
-            // No section while nothing is saved, and no explaining line (UI polish 10.12.2026, as iOS).
-            if (upcoming.isNotEmpty() || past.isNotEmpty() || ts.lostTime.isNotEmpty()) Section(L10n.t("Upcoming trips")) {
-                upcoming.forEachIndexed { i, t ->
-                    if (i > 0) Divider()
-                    RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { trips.remove(t.id) }) { SavedTripRow(t) }
-                }
-                if (past.isNotEmpty() || ts.lostTime.isNotEmpty() || ts.travelLog.isNotEmpty()) {
-                    if (upcoming.isNotEmpty()) Divider()
-                    Text(L10n.t("Your statistics"), fontSize = 17.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
-                }
-            }
-        }
-        if (suggestion != null) item("commuteSuggestion") {
-            CommuteSuggestionCard(suggestion, open = {
-                // Its commute opens; Save there also saves the connection, with your saved place where one is close (iOS the same).
-                fun end(e: io.github.elija7580.publit.data.TravelLog.End): Pair<String, io.github.elija7580.publit.core.LatLon> {
-                    val near = s.items.minByOrNull { it.coordinate.distanceTo(e.coordinate) }?.takeIf { it.coordinate.distanceTo(e.coordinate) <= 250 }
-                    return if (near != null) near.name to near.coordinate else e.name to e.coordinate
-                }
-                val (fn, fc) = end(suggestion.from); val (tn, tc) = end(suggestion.to)
-                val c = io.github.elija7580.publit.data.SavedConnection.of(fn, fc, tn, tc)
-                editing = c to suggestion.commute
-            }, dismiss = { commutes?.dismiss(suggestion.key); commuteTick++ })
-        }
-        // Commutes (#444, Elijá 21.12.2026: their own place), each with the next connections live, and "New commute".
-        item("commutes") {
-            Section(L10n.t("Commutes")) {
-                s.connections.filter { commuteMap[it.id] != null }.forEach { c ->
-                    val cm = commuteMap[c.id] ?: return@forEach
-                    RemovableRow(onClick = { onCommute(c, cm) }, onRemove = {
-                        commutes?.set(c.id, null); io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.id); commuteTick++
-                    }, extra = listOf(L10n.t("Edit") to { editing = c to null }, L10n.t("Way back") to { onConnection(c.reversed) })) {
-                        CommuteRow(c, cm, client)
-                    }
                     Divider()
+                    KeyRow(Icons.Filled.Add, L10n.t("Add shortcut"), null,
+                        onClick = { onSearch(L10n.t("Add shortcut")) { picked -> store.addShortcut(picked, ShortcutSymbol.DEFAULT) } })
                 }
-                KeyRow(Icons.Filled.Add, L10n.t("New commute"), null,
-                    onClick = { onSearch(L10n.t("Start")) { from -> NewCommute.from.value = from } })
             }
-        }
-        if (plainConnections.isNotEmpty()) item("connections") {
-            Section(L10n.t("Connections")) {
-                plainConnections.forEachIndexed { i, c ->
-                    if (i > 0) Divider()
-                    RemovableRow(onClick = { onConnection(c) }, onRemove = { store.removeConnection(c.id) },
-                        extra = listOf(L10n.t("Way back") to { onConnection(c.reversed) }, L10n.t("Commute") to { editing = c to null }) +
-                            // Moving needs the whole list: not while commutes are listed apart.
-                            (if (plainConnections.size == s.connections.size) moveActions(i, s.connections.size) { up -> store.moveConnection(i, up) } else emptyList())) {
-                        Icon(Icons.Filled.Route, null, Modifier.size(20.dp), tint = ink.muted)
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(c.fromName, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text("→ " + c.toName, color = ink.muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            commuteMap[c.id]?.let { cm ->
-                                Text(io.github.elija7580.publit.data.CommuteSchedule.summary(cm), color = ink.muted, fontSize = 13.sp, maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("commuteSummary"))
+            item("trips") {
+                val ts by trips.state.collectAsStateWithLifecycle()
+                val upcoming = remember(ts) { trips.upcoming() }
+                val past = remember(ts) { trips.past() }
+                // No section while nothing is saved, and no explaining line (UI polish 10.12.2026, as iOS).
+                if (upcoming.isNotEmpty() || past.isNotEmpty() || ts.lostTime.isNotEmpty()) Section(L10n.t("Upcoming trips")) {
+                    upcoming.forEachIndexed { i, t ->
+                        if (i > 0) Divider()
+                        RemovableRow(onClick = { onOpenTrip(t.id) }, onRemove = { trips.remove(t.id) }) { SavedTripRow(t) }
+                    }
+                    if (past.isNotEmpty() || ts.lostTime.isNotEmpty() || ts.travelLog.isNotEmpty()) {
+                        if (upcoming.isNotEmpty()) Divider()
+                        Text(L10n.t("Your statistics"), fontSize = 17.sp, modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onPastTrips).padding(16.dp))
+                    }
+                }
+            }
+            if (suggestion != null) item("commuteSuggestion") {
+                CommuteSuggestionCard(suggestion, open = {
+                    // Its commute opens; Save there also saves the connection, with your saved place where one is close (iOS the same).
+                    fun end(e: io.github.elija7580.publit.data.TravelLog.End): Pair<String, io.github.elija7580.publit.core.LatLon> {
+                        val near = s.items.minByOrNull { it.coordinate.distanceTo(e.coordinate) }?.takeIf { it.coordinate.distanceTo(e.coordinate) <= 250 }
+                        return if (near != null) near.name to near.coordinate else e.name to e.coordinate
+                    }
+                    val (fn, fc) = end(suggestion.from); val (tn, tc) = end(suggestion.to)
+                    val c = io.github.elija7580.publit.data.SavedConnection.of(fn, fc, tn, tc)
+                    editing = c to suggestion.commute
+                }, dismiss = { commutes?.dismiss(suggestion.key); commuteTick++ })
+            }
+            // Commutes (#444, Elijá 21.12.2026: their own place), each with the next connections live, and "New commute".
+            item("commutes") {
+                Section(L10n.t("Commutes")) {
+                    s.connections.filter { commuteMap[it.id] != null }.forEach { c ->
+                        val cm = commuteMap[c.id] ?: return@forEach
+                        RemovableRow(onClick = { onCommute(c, cm) }, onRemove = {
+                            commutes?.set(c.id, null); io.github.elija7580.publit.notify.CommuteAlerts.cancel(context, c.id); commuteTick++
+                        }, extra = listOf(L10n.t("Edit") to { editing = c to null }, L10n.t("Way back") to { onConnection(c.reversed) })) {
+                            CommuteRow(c, cm, client)
+                        }
+                        Divider()
+                    }
+                    KeyRow(Icons.Filled.Add, L10n.t("New commute"), null,
+                        onClick = { onSearch(L10n.t("Start")) { from -> NewCommute.from.value = from } })
+                }
+            }
+            if (plainConnections.isNotEmpty()) item("connections") {
+                Section(L10n.t("Connections")) {
+                    plainConnections.forEachIndexed { i, c ->
+                        if (i > 0) Divider()
+                        RemovableRow(onClick = { onConnection(c) }, onRemove = { store.removeConnection(c.id) },
+                            extra = listOf(L10n.t("Way back") to { onConnection(c.reversed) }, L10n.t("Commute") to { editing = c to null }) +
+                                // Moving needs the whole list: not while commutes are listed apart.
+                                (if (plainConnections.size == s.connections.size) moveActions(i, s.connections.size) { up -> store.moveConnection(i, up) } else emptyList())) {
+                            Icon(Icons.Filled.Route, null, Modifier.size(20.dp), tint = ink.muted)
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(c.fromName, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text("→ " + c.toName, color = ink.muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                commuteMap[c.id]?.let { cm ->
+                                    Text(io.github.elija7580.publit.data.CommuteSchedule.summary(cm), color = ink.muted, fontSize = 13.sp, maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("commuteSummary"))
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-        if (s.lines.isNotEmpty()) item("lines") {
-            Section(L10n.t("Lines")) {
-                s.lines.forEachIndexed { i, line ->
-                    if (i > 0) Divider()
-                    RemovableRow(onClick = { onOpenLine(line) }, onRemove = { store.removeLine(line.id) },
-                        extra = moveActions(i, s.lines.size) { up -> store.moveLine(i, up) }) {
-                        LineBadge(line)
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Text(L10n.f("At %@", line.stopName), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            line.headsign?.let { Text("→ $it", color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            if (s.lines.isNotEmpty()) item("lines") {
+                Section(L10n.t("Lines")) {
+                    s.lines.forEachIndexed { i, line ->
+                        if (i > 0) Divider()
+                        RemovableRow(onClick = { onOpenLine(line) }, onRemove = { store.removeLine(line.id) },
+                            extra = moveActions(i, s.lines.size) { up -> store.moveLine(i, up) }) {
+                            LineBadge(line)
+                            Spacer(Modifier.width(10.dp))
+                            Column {
+                                Text(L10n.f("At %@", line.stopName), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                line.headsign?.let { Text("→ $it", color = ink.muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            }
                         }
                     }
                 }
             }
-        }
-        if (s.stops.isEmpty() && s.places.isEmpty() && s.lines.isEmpty() && s.connections.isEmpty()) item("empty") {
-            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Filled.Star, null, tint = ink.muted, modifier = Modifier.size(32.dp))
-                Text(L10n.t("Nothing else saved yet"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-                Text(L10n.t("Save stops from their departure board, lines from a trip, or add places with +."), color = ink.muted, fontSize = 15.sp)
-            }
-        }
-        if (s.stops.isNotEmpty()) item("stops") {
-            Section(L10n.t("Stops")) {
-                s.stops.forEachIndexed { i, p ->
-                    if (i > 0) Divider()
-                    RemovableRow(onClick = { onOpenStop(p) }, onRemove = { store.remove(p.id) },
-                        extra = moveActions(i, s.stops.size) { up -> store.moveStop(i, up) }) { SavedStopRow(p, client) }
+            if (s.stops.isEmpty() && s.places.isEmpty() && s.lines.isEmpty() && s.connections.isEmpty()) item("empty") {
+                Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Filled.Star, null, tint = ink.muted, modifier = Modifier.size(32.dp))
+                    Text(L10n.t("Nothing else saved yet"), fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                    Text(L10n.t("Save stops from their departure board, lines from a trip, or add places with +."), color = ink.muted, fontSize = 15.sp)
                 }
             }
-        }
-        if (s.places.isNotEmpty()) item("places") {
-            Section(L10n.t("Places")) {
-                s.places.forEachIndexed { i, p ->
-                    if (i > 0) Divider()
-                    RemovableRow(onClick = { onRoute(p) }, onRemove = { store.remove(p.id) },
-                        extra = listOf(L10n.t("Home") to { store.set(p, PlaceRole.HOME) }, L10n.t("Work") to { store.set(p, PlaceRole.WORK) },
-                            L10n.t("Make a shortcut") to { store.addShortcut(p, ShortcutSymbol.DEFAULT) }) +
-                            moveActions(i, s.places.size) { up -> store.movePlace(i, up) }) {
-                        PlaceText(Icons.Filled.Place, p)
+            if (s.stops.isNotEmpty()) item("stops") {
+                Section(L10n.t("Stops")) {
+                    FavoriteRows(s.stops, store::drop) { i, p ->
+                        if (i > 0) Divider()
+                        RemovableRow(onClick = { onOpenStop(p) }, onRemove = { remove(p) },
+                            extra = moveActions(i, s.stops.size) { up -> store.moveStop(i, up) }) { SavedStopRow(p, client) }
                     }
                 }
             }
+            if (s.places.isNotEmpty()) item("places") {
+                Section(L10n.t("Places")) {
+                    FavoriteRows(s.places, store::drop) { i, p ->
+                        if (i > 0) Divider()
+                        RemovableRow(onClick = { onRoute(p) }, onRemove = { remove(p) },
+                            extra = listOf(L10n.t("Home") to { store.set(p, PlaceRole.HOME) }, L10n.t("Work") to { store.set(p, PlaceRole.WORK) },
+                                L10n.t("Make a shortcut") to { store.addShortcut(p, ShortcutSymbol.DEFAULT) }) +
+                                moveActions(i, s.places.size) { up -> store.movePlace(i, up) }) {
+                            PlaceText(Icons.Filled.Place, p)
+                        }
+                    }
+                }
+            }
+            // Last, after everything that is the user's own: never between their places and trips.
+            if (showSupport) item("support") {
+                SupportNudgeCard(
+                    open = {
+                        runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse(io.github.elija7580.publit.core.SupportNudge.PAGE)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                    },
+                    dismiss = { io.github.elija7580.publit.core.SupportNudge.dismiss(context); showSupport = false })
+            }
         }
-        // Last, after everything that is the user's own: never between their places and trips.
-        if (showSupport) item("support") {
-            SupportNudgeCard(
-                open = {
-                    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse(io.github.elija7580.publit.core.SupportNudge.PAGE)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                },
-                dismiss = { io.github.elija7580.publit.core.SupportNudge.dismiss(context); showSupport = false })
+        androidx.compose.animation.AnimatedContent(removed, label = "undoFavorite") { entry ->
+            if (entry != null) {
+                InkButton(L10n.t("Save") + " · " + entry.value.name, Modifier.fillMaxWidth().padding(12.dp),
+                    icon = Icons.AutoMirrored.Filled.Undo) {
+                    if (removed == entry) { store.restore(entry); removed = null }
+                }
+            }
         }
     }
     editing?.let { (c, proposed) ->
@@ -427,6 +457,74 @@ private fun KeyRow(icon: ImageVector, title: String, detail: String?, onClick: (
         Spacer(Modifier.weight(1f))
         detail?.let { Text(it, color = ink.muted, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp)) }
     }
+}
+
+/** Drag only by the handle. Keep scrolling and the accessible long-press menu on the row.
+ * Measure actual heights (subtitles, large fonts), and persist just once on release. */
+@Composable
+private fun FavoriteRows(rows: List<SavedPlace>, drop: (SavedPlace, Int) -> Unit,
+                         content: @Composable (Int, SavedPlace) -> Unit) {
+    val heights = remember(rows) { IntArray(rows.size) }
+    val indices = remember(rows) { rows.indices.associateBy { rows[it].id } }
+    var from by remember(rows) { mutableStateOf(-1) }
+    var target by remember(rows) { mutableStateOf(-1) }
+    var dy by remember(rows) { mutableStateOf(0f) }
+
+    // Keep the handle attached to its original item while neighbours make room.
+    // Keying pointerInput by the original index lets the same drag cross several rows.
+    val preview = remember(rows, from, target) {
+        if (from < 0 || from == target) rows
+        else rows.toMutableList().apply { add(target, removeAt(from)) }
+    }
+    MovingRows(preview, { it.id }, liftedId = rows.getOrNull(from)?.id) { slot, p ->
+        val i = indices.getValue(p.id)
+        Row(Modifier.fillMaxWidth().onPlaced { heights[i] = it.size.height }
+            .graphicsLayer {
+                translationY = if (from == i) dy - slotOffset(heights, i, slot) else 0f
+            }.background(LocalInk.current.surface), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { content(i, p) }
+            if (rows.size > 1) {
+                Icon(Icons.Filled.DragHandle, null, tint = LocalInk.current.muted,
+                    modifier = Modifier.size(48.dp).pointerInput(rows, i) {
+                        detectVerticalDragGestures(
+                            onDragStart = { from = i; target = i; dy = 0f },
+                            onDragCancel = { from = -1; dy = 0f },
+                            onDragEnd = {
+                                if (from == i && target != i) drop(p, target)
+                                from = -1
+                                dy = 0f
+                            }
+                        ) { change, delta ->
+                            change.consume()
+                            dy = (dy + delta).coerceIn(slotOffset(heights, i, 0), slotOffset(heights, i, heights.lastIndex))
+                            target = dropIndex(heights, i, dy)
+                        }
+                    }.padding(12.dp))
+            }
+        }
+    }
+}
+
+// A tall row can travel only the height of its shorter neighbours. Compare the
+// moving edge with their midpoints, not the distance between the original centres.
+internal fun slotOffset(heights: IntArray, from: Int, to: Int): Float {
+    var offset = 0f
+    if (from < to) for (i in from + 1..to) offset += heights[i]
+    else for (i in to until from) offset -= heights[i]
+    return offset
+}
+
+internal fun dropIndex(heights: IntArray, from: Int, dy: Float): Int {
+    val step = if (dy < 0f) -1 else 1
+    var remaining = kotlin.math.abs(dy)
+    var slot = from
+    while (slot + step in heights.indices) {
+        val height = heights[slot + step]
+        if (height <= 0 || remaining <= height / 2f) break
+        remaining -= height
+        slot += step
+    }
+    return slot
 }
 
 /** "Move up" and "Move down" for the row at `index` of `count`, where there is a place to move to (dragging on iOS, Publit#124). */

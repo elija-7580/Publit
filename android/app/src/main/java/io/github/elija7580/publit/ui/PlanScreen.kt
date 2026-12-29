@@ -103,6 +103,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.runtime.setValue
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -122,6 +130,25 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+
+/** Move toward the reading direction on open, reverse on back. Live corrections to the
+ * same detail update in place. Navigation and Back handlers stay outside outgoing content. */
+@Composable
+private fun RouteTransition(route: Itinerary?, content: @Composable (Itinerary?) -> Unit) {
+    val reduce = rememberReduceMotion()
+    AnimatedContent(route, contentKey = { it != null }, label = "routeDetail", transitionSpec = {
+        val direction = if (targetState == null) SlideDirection.End else SlideDirection.Start
+        if (reduce) {
+            androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+        } else if (targetState != null) {
+            (fadeIn(tween(160)) + scaleIn(tween(220), initialScale = 0.96f) +
+                slideIntoContainer(direction, tween(220)) { it / 12 }) togetherWith fadeOut(tween(120))
+        } else {
+            fadeIn(tween(180)) togetherWith (fadeOut(tween(150)) + scaleOut(tween(200), targetScale = 0.96f) +
+                slideOutOfContainer(direction, tween(200)) { it / 12 })
+        }
+    }) { content(it) }
+}
 
 private enum class Field { FROM, TO, VIA }
 
@@ -194,20 +221,27 @@ fun PlanScreen(vm: PlanViewModel, onSettings: () -> Unit = {}, onOfflineTimetabl
             searching = null
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
-        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
-            onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
-            onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) }),
-            onCommute = commuteFor(opened)?.let { d -> { commuteDraft = d } },
-            shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
-        dayView && state.to != null -> DayOverviewScreen(vm, state.from.title + " → " + (state.to?.title ?: ""), onBack = { dayView = false }) { r -> vm.open(r) }
-        comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
-            recommended = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key,
-            title = state.to?.title ?: L10n.t("Routes"), onBack = { comparing = false }) { r -> comparing = false; vm.open(r) }
-        // "Arrive by" carries over as "Be there by" at the destination.
-        sections -> SectionPlanScreen(vm, state.from, state.to, saved, vias = state.vias, time = if (state.lastConnection) null else state.time,
-            arriveBy = state.arriveBy && !state.lastConnection && state.time != null, onBack = { sections = false }) { r -> sections = false; vm.open(r) }
-        else -> PlanForm(state, vm, onOfflineTimetables = onOfflineTimetables, onPick = { searching = it }, onPickVia = { i -> viaIndex = i; searching = Field.VIA }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
-            onMap = { comparing = true }, onDay = { dayView = true }, onSections = { sections = true })
+        else -> {
+            if (opened != null) BackHandler { vm.open(null) }
+            RouteTransition(opened) { opened ->
+                when {
+                    opened != null -> { ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, state.from.title, state.to?.title ?: "") },
+                        onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
+                        onReturnTrip = if (opened.isDirect) null else ({ vm.planReturn(opened) }),
+                        onCommute = commuteFor(opened)?.let { d -> { commuteDraft = d } },
+                        shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
+                    dayView && state.to != null -> DayOverviewScreen(vm, state.from.title + " → " + (state.to?.title ?: ""), onBack = { dayView = false }) { r -> vm.open(r) }
+                    comparing && state.routes.isNotEmpty() -> RoutesMapScreen(state.sorted,
+                        recommended = state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key,
+                        title = state.to?.title ?: L10n.t("Routes"), onBack = { comparing = false }) { r -> comparing = false; vm.open(r) }
+                    // "Arrive by" carries over as "Be there by" at the destination.
+                    sections -> SectionPlanScreen(vm, state.from, state.to, saved, vias = state.vias, time = if (state.lastConnection) null else state.time,
+                        arriveBy = state.arriveBy && !state.lastConnection && state.time != null, onBack = { sections = false }) { r -> sections = false; vm.open(r) }
+                    else -> PlanForm(state, vm, onOfflineTimetables = onOfflineTimetables, onPick = { searching = it }, onPickVia = { i -> viaIndex = i; searching = Field.VIA }, onOptions = { options = true }, onSettings = onSettings, pinned = pinned, favorites = favorites, saved = saved,
+                        onMap = { comparing = true }, onDay = { dayView = true }, onSections = { sections = true })
+                }
+            }
+        }
     }
 }
 
@@ -1738,31 +1772,37 @@ fun GoNowScreen(vm: PlanViewModel, onBack: () -> Unit, saved: List<io.github.eli
             vm.route(Endpoint.Here, e); searching = false
         }
         opened != null && change != null -> RouteChangeScreen(vm, opened, change!!, onBack = { change = null }) { built -> change = null; vm.open(built) }
-        opened != null -> { BackHandler { vm.open(null) }; ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
-            onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
-            shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
         else -> {
-            BackHandler(onBack = onBack)
-            LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-                item("head") {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
-                        Text(state.to?.title ?: L10n.t("Route"), fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f).clickable { searching = true })
+            BackHandler { if (opened != null) vm.open(null) else onBack() }
+            RouteTransition(opened) { opened ->
+                when {
+                    opened != null -> { ItineraryDetail(opened, { vm.open(null) }, top = { ViaPassageRows(state.vias, opened) }, tickets = { ConnectionTickets(opened) }, bar = { actions(opened, L10n.t("Current location"), state.to?.title ?: "") },
+                        onChange = { change = it }, findEarlier = { r -> vm.catchEarlier(r) }, onOpen = { vm.open(it) },
+                        shift = if (opened.id.startsWith("built|")) vm.shiftSearch else null, onShifted = { vm.open(it) }) }
+                    else -> {
+                        LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+                            item("head") {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, L10n.t("Back")) }
+                                    Text(state.to?.title ?: L10n.t("Route"), fontWeight = FontWeight.Bold, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f).clickable { searching = true })
+                                }
+                            }
+                            (state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key
+                                ?.let { k -> state.routes.firstOrNull { it.routeKey == k } } ?: state.sorted.firstOrNull { !it.isDirect })?.let { first -> item("map") {
+                                MapHero(L10n.t("Routes"), state.to?.title ?: L10n.t("Route")) { m, _ -> RouteMap(first, m) }
+                            } }
+                            item("coverage") {
+                                val to = (state.to as? Endpoint.At)?.point
+                                CoverageBanner(io.github.elija7580.publit.data.CoverageGuide.notices(vm.lastFix, to))
+                            }
+                            item("from") {
+                                Text(L10n.t("From your location"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp))
+                            }
+                            routeResults(state, vm, ink, timelines, onOptions = { options = true })
+                        }
                     }
                 }
-                (state.badges.entries.firstOrNull { io.github.elija7580.publit.data.SmartRouting.Badge.RECOMMENDED in it.value }?.key
-                    ?.let { k -> state.routes.firstOrNull { it.routeKey == k } } ?: state.sorted.firstOrNull { !it.isDirect })?.let { first -> item("map") {
-                    MapHero(L10n.t("Routes"), state.to?.title ?: L10n.t("Route")) { m, _ -> RouteMap(first, m) }
-                } }
-                item("coverage") {
-                    val to = (state.to as? Endpoint.At)?.point
-                    CoverageBanner(io.github.elija7580.publit.data.CoverageGuide.notices(vm.lastFix, to))
-                }
-                item("from") {
-                    Text(L10n.t("From your location"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 28.dp))
-                }
-                routeResults(state, vm, ink, timelines, onOptions = { options = true })
             }
         }
     }
