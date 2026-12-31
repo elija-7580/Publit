@@ -1377,9 +1377,18 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(add.waitForExistence(timeout: 10))
         snap("plan-third-stop")
         add.tap()
-        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
-        app.navigationBars.buttons["Cancel"].firstMatch.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        // As in F04, the active search can own the close control outside the navigation bar.
+        let close = app.buttons["Close"].firstMatch
+        let cancel = app.buttons["Cancel"].firstMatch
+        if close.exists && close.isHittable { close.tap() } else { cancel.tap() }
+        // Some OS versions first dismiss the keyboard, leaving the picker open.
+        if !add.waitForExistence(timeout: 3), field.exists, cancel.exists && cancel.isHittable { cancel.tap() }
         XCTAssertTrue(add.waitForExistence(timeout: 10))
+        XCTAssertFalse(field.exists)
+        XCTAssertTrue(add.isHittable)
+        snap("plan-third-stop-cancelled")
     }
 
     /// F14 Lines tab: lines around you, a line's route with vehicles and a stop timetable;
