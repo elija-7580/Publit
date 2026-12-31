@@ -94,6 +94,9 @@ enum LayoutAudit {
 
         // Publish only numbers to XCTest. Keep the full hierarchy in the simulator artifact.
         let text = LayoutLines.shared.snapshot()
+        // The view hierarchy can settle before the first post-transition text draw.
+        // Reuse the bounded capture loop. A blank final sample must still fail XCTest.
+        if !final && text.count == 0 { return false }
         let report: [String: Any] = [
             "window": [root.width, root.height], "gaps": gaps,
             "frames": markers.mapValues { [$0.minX, $0.minY, $0.width, $0.height] },
