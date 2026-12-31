@@ -8,6 +8,7 @@ struct PassRoute: Hashable {
 /// older ones in the archive.
 /// Expects a NavigationStack around it and a PassStore in the environment.
 struct PassWalletView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PassStore.self) private var store
     @Environment(AccountStore.self) private var account
     @State private var importing = false
@@ -81,23 +82,38 @@ struct PassWalletView: View {
         .refreshable { await WalletPassRefresher.refresh(store, manual: true) }
     }
 
-    private var empty: some View {
+    @ViewBuilder private var empty: some View {
+        if typeSize.isAccessibilitySize {
+            // The instructions can exceed the remaining height. Keep the action
+            // outside the scroll view so it always stays above the live bar.
+            VStack(spacing: 0) {
+                ScrollView { emptyContent }
+                addTicket.padding(.horizontal).padding(.vertical, 8)
+            }
+            .clearOfLiveBar(fill: .ground)
+        } else {
+            emptyContent.clearOfLiveBar(fill: .ground)
+        }
+    }
+
+    private var addTicket: some View {
+        Button { importing = true } label: { Label(L10n.t("Add ticket"), systemImage: "plus") }
+            .buttonStyle(.ink)
+            .accessibilityIdentifier("addFirstTicket")
+    }
+
+    private var emptyContent: some View {
         // The tab no longer stands empty: what can be added in one short line, the key, and below it the
         // place held for buying tickets (UI pass Dec 2026; the long explanation went).
         VStack(spacing: 0) {
             EmptyState(title: L10n.t("No tickets yet"), systemImage: "ticket",
                        message: L10n.t("PDF, image or Wallet pass")) {
-                Button { importing = true } label: { Label(L10n.t("Add ticket"), systemImage: "plus") }
-                    .buttonStyle(.ink)
-                    .accessibilityIdentifier("addFirstTicket")
+                if !typeSize.isAccessibilitySize { addTicket }
             }
             .frame(maxHeight: .infinity)
             SoonBanner(title: L10n.t("Buy tickets in Publit"), systemImage: "cart")
                 .padding(.horizontal).padding(.bottom, 12)
         }
-        // The banner is pinned to the bottom: with a trip in the live bar it stays above the bar
-        // (the tab's bottom padding does not reach this page; UI test F15 found the bar over the banner).
-        .clearOfLiveBar(fill: .ground)
     }
 }
 

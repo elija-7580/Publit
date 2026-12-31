@@ -11,7 +11,6 @@ struct SavedTripView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isVisible = false
     @State private var errorMessage: String?
-    @Environment(\.liveBarInset) private var liveInset
 
     var body: some View {
         if let trip = trips.trip(tripId) {
@@ -26,7 +25,6 @@ struct SavedTripView: View {
                     .screenTrail("Saved trip")
                 }
             }
-            .environment(\.liveBarInset, errorMessage == nil ? liveInset : 0)
             // On the live trip the panel covers the bottom: the note sits at the top there.
             .safeAreaInset(edge: .top, spacing: 0) {
                 // The guide says it itself, in its line over the stage card (`LiveFreshnessLine`).
@@ -41,6 +39,7 @@ struct SavedTripView: View {
                     Text(errorMessage).font(.footnote).padding(8)
                         .matteSurface(in: RoundedRectangle(cornerRadius: 12))
                         .padding(.horizontal, 12).padding(.bottom, 8)
+                        .clearOfLiveBar(fill: .ground)
                 }
             }
             .onAppear {
