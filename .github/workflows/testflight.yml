@@ -7,6 +7,10 @@ on:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      internal_only:
+        description: "Keep this upload internal to App Store Connect"
+        type: boolean
+        default: false
       ticket_shop_url:
         description: "Optional ticket shop (https://…) for this build only; empty = no in-app ticket shop"
         required: false
@@ -27,6 +31,8 @@ jobs:
       ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check external beta rules
+        run: python3 tools/appstore/test_external_beta.py
       - name: Newest Xcode
         run: |
           XC=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
@@ -147,3 +153,23 @@ jobs:
         run: |
           rm -f "$RUNNER_TEMP/keys/"*.p8 "$HOME/private_keys/"*.p8
           security delete-keychain "$RUNNER_TEMP/build.keychain-db" || true
+
+  external:
+    name: Submit the uploaded build for external TestFlight testing
+    needs: upload
+    if: ${{ success() && !inputs.internal_only && !inputs.ticket_shop_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q pyjwt cryptography requests pillow
+      - name: Check processing and submit to the existing external group
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/appstore/external_beta.py

@@ -22,6 +22,10 @@ on:
     tags: ['android-v*', 'play-v*']
   workflow_dispatch:
     inputs:
+      closed_only:
+        description: "Do not copy the default closed releases to internal testers"
+        type: boolean
+        default: false
       phone_track:
         description: 'Phone track (API id of the closed test "Alpha" is alpha; never production)'
         required: true
@@ -109,6 +113,10 @@ jobs:
           echo "Phone $NAME ($CODE), watch N=$WEAR_N"
           { echo "name=$NAME"; echo "code=$CODE"; echo "wear_n=$WEAR_N"; } >> "$GITHUB_OUTPUT"
 
+      - name: Test release before signing
+        working-directory: android
+        run: gradle --no-daemon -Ppublit.release=true :app:testReleaseUnitTest
+
       - name: Signed bundles
         working-directory: android
         env:
@@ -189,3 +197,18 @@ jobs:
           status: ${{ env.STATUS }}
           releaseName: Wear ${{ steps.version.outputs.wear_n }}
           whatsNewDirectory: whatsnew
+
+      # Only the standard closed pair. Drafts, custom tracks and replay tags stay separate.
+      - name: Copy both completed releases to their internal tracks
+        if: >-
+          success() && !inputs.closed_only && !startsWith(github.ref_name, 'play-v') &&
+          env.PHONE_TRACK == 'alpha' && env.WEAR_TRACK == 'wear:Wear Beta' &&
+          env.PHONE_STATUS == 'completed' && env.STATUS == 'completed'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PHONE_CODE: ${{ steps.version.outputs.code }}
+          WEAR_N: ${{ steps.version.outputs.wear_n }}
+        run: |
+          python3 -m pip install -q pyjwt cryptography requests
+          python3 tools/test_play_internal.py
+          python3 tools/play_internal.py "$PHONE_CODE" "$((2000000 + WEAR_N))"

@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Beta distribution tests
+on:
+  pull_request:
+    paths:
+      - 'tools/appstore/*external_beta.py'
+      - 'tools/*play_internal.py'
+      - '.github/workflows/beta-checks.yml'
+      - '.github/workflows/testflight.yml'
+      - '.github/workflows/play-release.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/appstore/test_external_beta.py
+      - run: python3 tools/test_play_internal.py
