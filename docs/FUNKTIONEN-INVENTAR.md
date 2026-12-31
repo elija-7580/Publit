@@ -150,7 +150,7 @@
 
 ## `Sources/Views/Components/LiveTripBar.swift`
 - Views: `LiveTripBar`
-- Sichtbare Texte: End trip · Start trip · Hide · Open trip · Live trip · min
+- Sichtbare Texte: Live trip · End trip · Start trip · Hide · Open trip · min
 
 ## `Sources/Views/Components/LogoLoader.swift`
 - Views: `LogoLoader`
