@@ -1015,7 +1015,8 @@ fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, on
                 OptionTileGrid(2, listOf(
                     OptionTileSpec(Icons.AutoMirrored.Filled.Accessible, L10n.t("Step-free"), o.wheelchair, tag = "routeStepFree") { o = o.copy(wheelchair = !o.wheelchair) },
                     OptionTileSpec(Icons.AutoMirrored.Filled.DirectionsBike, L10n.t("Bike on board"), o.bikeAlong, tag = "routeBikeAlong") { o = o.copy(bikeAlong = !o.bikeAlong) },
-                    OptionTileSpec(Icons.Filled.ElectricScooter, L10n.t("Shared bikes and e-scooters"), o.sharing, tag = "routeSharing") { o = o.copy(sharing = !o.sharing) },
+                    OptionTileSpec(Icons.Filled.ElectricScooter, L10n.t("Shared bikes and e-scooters"), o.usesSharing,
+                        locked = o.carriesOwnBike, tag = "routeSharing") { o = o.copy(sharing = !o.sharing) },
                     OptionTileSpec(Icons.Filled.DirectionsCar, L10n.t("Compare with walking, cycling and driving"), o.compareStreetModes, tag = "compareStreet") {
                         o = o.copy(compareStreetModes = !o.compareStreetModes)
                     },

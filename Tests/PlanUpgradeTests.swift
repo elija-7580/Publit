@@ -37,6 +37,10 @@ final class PlanUpgradeTests: XCTestCase {
         parked.sharing = true
         XCTAssertEqual(parked.postTransitModes, ["WALK", "RENTAL"])
         let ownBike = PlanQuickFilter.bikeAlong.toggled(parked)
+        XCTAssertFalse(ownBike.usesSharing)
+        XCTAssertEqual(ownBike.activeCount, carried.activeCount)
+        XCTAssertFalse(ownBike.isSlowSearch)
+        XCTAssertTrue(PlanQuickFilter.bikeAlong.toggled(ownBike).usesSharing)
         XCTAssertEqual(ownBike.preTransitModes, ["WALK", "BIKE"])
         XCTAssertEqual(ownBike.postTransitModes, ["WALK", "BIKE"])
     }
