@@ -2,6 +2,10 @@
 
 > Since 06.12.2026 the Android app lives in the Publit repository (`android/`, formerly `android-native/` in Publit-Android on branch `native-android`). The iOS sources are next to it in `../Sources/`, the string catalog is `../Sources/Shared/Localizable.xcstrings` (no `upstream/IOS_COMMIT` any more: entries below that mention it are history). Old issue and PR numbers without a repository name refer to Publit-Android.
 
+## Bike & Ride · 31.12.2026
+
+With both Bike & Ride and Bike on board selected, Plan offers walking and personal cycling on both sides of transit (#500). Sharing stays saved but is omitted for that trip. Turn carriage off to leave the bike at the station.
+
 ## Motion · 29.12.2026
 
 - `BevelSegmented` moves one key, including RTL. `RouteTransition` opens and closes Plan and Go now details with a short scale and directional slide. Live detail updates keep the same screen.

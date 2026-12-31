@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
 package io.github.elija7580.publit
 
+import io.github.elija7580.publit.data.FirstMile
 import io.github.elija7580.publit.data.PlanQuickFilter
 import io.github.elija7580.publit.data.RouteOptions
 import org.junit.Assert.assertEquals
@@ -12,6 +13,21 @@ import org.junit.Test
 
 /** One-tap filters above the routes and "Bike on board" (iOS PlanUpgradeTests). */
 class PlanQuickFilterTest {
+    @Test fun bikeOnBoardRoutesBothEndsOnlyWithOwnBike() {
+        val parked = RouteOptions(firstMile = FirstMile.BIKE)
+        val filter = PlanQuickFilter.BIKE_ALONG
+        val carried = filter.toggled(parked)
+        assertTrue(carried.bikeAlong)
+        assertEquals(listOf("WALK", "BIKE"), carried.preTransitModes)
+        assertEquals(listOf("WALK", "BIKE"), carried.postTransitModes)
+        assertEquals(listOf("WALK"), filter.toggled(carried).postTransitModes)
+        assertEquals(listOf("WALK"), filter.toggled(RouteOptions()).postTransitModes)
+        val sharing = parked.copy(sharing = true)
+        assertEquals(listOf("WALK", "RENTAL"), sharing.postTransitModes)
+        assertEquals(listOf("WALK", "BIKE"), filter.toggled(sharing).preTransitModes)
+        assertEquals(listOf("WALK", "BIKE"), filter.toggled(sharing).postTransitModes)
+    }
+
     @Test fun everyFilterTogglesItsOptionAndBackToTheDefault() {
         val plain = RouteOptions()
         for (f in PlanQuickFilter.entries) {

@@ -96,8 +96,15 @@ data class RouteOptions(
         !(noCoaches && it.legs.any { leg -> isCoach(leg) })
     val filter: ModeFilter get() = ModeFilter(modes.mapNotNull { ModeGroup.fromRaw(it) }.toSet())
     val isDefault get() = !filter.isActive && maxTransfers == null && maxWalkMinutes == DEFAULT_WALK && !wheelchair && !sharing && firstMile == FirstMile.WALK && ownTickets.isEmpty() && !regionalOnly && !noCoaches && !bikeAlong
-    val preTransitModes: List<String> get() = listOfNotNull("WALK", firstMile.apiMode, if (sharing) "RENTAL" else null)
-    val postTransitModes: List<String> get() = if (sharing) listOf("WALK", "RENTAL") else listOf("WALK")
+    // Bike & Ride alone leaves the bike at the station. Carrying it rules out rentals at either end.
+    private val carriesOwnBike get() = firstMile == FirstMile.BIKE && bikeAlong
+    val preTransitModes: List<String> get() =
+        listOfNotNull("WALK", firstMile.apiMode, if (sharing && !carriesOwnBike) "RENTAL" else null)
+    val postTransitModes: List<String> get() = when {
+        carriesOwnBike -> listOf("WALK", "BIKE")
+        sharing -> listOf("WALK", "RENTAL")
+        else -> listOf("WALK")
+    }
     val comparisonModes: List<String> get() = if (compareStreetModes) listOf("BIKE", "CAR") else emptyList()
     /** Park & Ride and sharing take the server much longer. */
     val isSlowSearch get() = firstMile == FirstMile.CAR || sharing
@@ -113,7 +120,7 @@ data class RouteOptions(
             if (maxWalkMinutes != DEFAULT_WALK) parts += L10n.f("Walk up to %lld min", maxWalkMinutes)
             if (wheelchair) parts += L10n.t("Step-free")
             if (firstMile != FirstMile.WALK) parts += firstMile.summary
-            if (sharing) parts += L10n.t("With sharing")
+            if (sharing && !carriesOwnBike) parts += L10n.t("With sharing")
             if (bikeAlong) parts += L10n.t("Bike on board")
             ownTickets.takeIf { it.isNotEmpty() }?.let { parts += OwnTicket.summary(it) }
             return parts.joinToString(" · ").ifEmpty { null }

@@ -19,6 +19,28 @@ final class PlanUpgradeTests: XCTestCase {
 
     // MARK: One-tap filters
 
+    func testBikeOnBoardRoutesBothEndsOnlyWithOwnBike() {
+        var parked = RouteOptions()
+        parked.firstMile = .bike
+        let carried = PlanQuickFilter.bikeAlong.toggled(parked)
+        for arriveBy in [false, true] {
+            let query = TransitousClient.planQuery(from: LatLon(lat: 48.2, lon: 16.37),
+                                                   to: LatLon(lat: 48.3, lon: 14.28),
+                                                   time: nil, arriveBy: arriveBy, options: carried)
+            func value(_ name: String) -> String? { query.first { $0.name == name }?.value }
+            XCTAssertEqual(value("preTransitModes"), "WALK,BIKE")
+            XCTAssertEqual(value("postTransitModes"), "WALK,BIKE")
+            XCTAssertEqual(value("requireBikeTransport"), "true")
+        }
+        XCTAssertEqual(PlanQuickFilter.bikeAlong.toggled(carried).postTransitModes, ["WALK"])
+        XCTAssertEqual(PlanQuickFilter.bikeAlong.toggled(RouteOptions()).postTransitModes, ["WALK"])
+        parked.sharing = true
+        XCTAssertEqual(parked.postTransitModes, ["WALK", "RENTAL"])
+        let ownBike = PlanQuickFilter.bikeAlong.toggled(parked)
+        XCTAssertEqual(ownBike.preTransitModes, ["WALK", "BIKE"])
+        XCTAssertEqual(ownBike.postTransitModes, ["WALK", "BIKE"])
+    }
+
     func testEveryQuickFilterTogglesItsOptionAndBack() {
         let plain = RouteOptions()
         for f in PlanQuickFilter.allCases {

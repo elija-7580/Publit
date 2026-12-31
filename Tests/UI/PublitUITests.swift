@@ -1330,6 +1330,30 @@ final class PublitUITests: XCTestCase {
         plan.buttons["routeOptionsDone"].tap()
     }
 
+    func testF55BikeAndRideWithBikeOnBoard() {
+        let app = launch(["PUBLIT_TAB": "plan"])
+        nudge(app)
+        let options = app.buttons["routeOptions"]
+        let sheet = app.navigationBars["Route options"]
+        XCTAssertTrue(openSheet(options, sheet: sheet))
+        let reset = app.buttons["Reset"]
+        if reset.isEnabled { reset.tap() }
+        let bike = app.buttons["firstMile-bike"]
+        XCTAssertTrue(reveal(bike, in: app))
+        bike.tap()
+        let carriage = app.buttons["routeBikeAlong"]
+        XCTAssertTrue(reveal(carriage, in: app))
+        carriage.tap()
+        app.buttons["routeOptionsDone"].tap()
+        let both = NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Bike & Ride", "Bike on board")
+        let updated = XCTNSPredicateExpectation(predicate: both, object: options)
+        XCTAssertEqual(XCTWaiter.wait(for: [updated], timeout: 10), .completed)
+        snap("plan-bike-on-board")
+        XCTAssertTrue(openSheet(options, sheet: sheet))
+        reset.tap()
+        app.buttons["routeOptionsDone"].tap()
+    }
+
     /// F14 Lines tab: lines around you, a line's route with vehicles and a stop timetable;
     /// the station map with line shapes and live vehicles; sorting routes.
     func disabled_testF14LinesTabAndLiveMap() {
