@@ -203,6 +203,7 @@ final class LayoutMatrixTests: XCTestCase {
     /// rotate the already pushed detail while both bars are visible. Read new
     /// screen coordinates after each transition, not the initial JSON sample.
     private func rotateWithLiveBar(_ name: String) {
+        checkTargets(name + "-initial")
         for orientation: UIDeviceOrientation in [.landscapeLeft, .portrait] {
             XCUIDevice.shared.orientation = orientation
             let changed = NSPredicate { _, _ in
@@ -211,16 +212,29 @@ final class LayoutMatrixTests: XCTestCase {
             }
             let wait = XCTNSPredicateExpectation(predicate: changed, object: nil)
             XCTAssertEqual(XCTWaiter.wait(for: [wait], timeout: 15), .completed, name)
-            let live = app.descendants(matching: .any)["liveTripBar"].firstMatch
-            let end = app.buttons["liveTripBarEnd"].firstMatch
-            XCTAssertTrue(live.waitForExistence(timeout: 10) && end.exists, name)
-            let top = live.frame.union(end.frame).minY - 10
-            for id in ["saveTrip", "addToCalendar", "startTrip", "shareArrival", "leaveReminder"] {
-                let key = app.buttons[id].firstMatch
-                XCTAssertTrue(key.exists && key.isHittable, "\(name) after rotation: \(id)")
-                XCTAssertLessThanOrEqual(key.frame.maxY, top + 1, "\(name) after rotation: \(id)")
-            }
-            save(name + (orientation == .portrait ? "-restored" : "-rotated"))
+            let phase = name + (orientation == .portrait ? "-restored" : "-rotated")
+            checkTargets(phase)
+            save(phase)
+        }
+    }
+
+    private func checkTargets(_ phase: String) {
+        let window = app.windows.firstMatch.frame
+        let live = app.descendants(matching: .any)["liveTripBar"].firstMatch
+        let end = app.buttons["liveTripBarEnd"].firstMatch
+        guard live.waitForExistence(timeout: 10), end.exists else { return XCTFail(phase) }
+        let bar = live.frame.union(end.frame)
+        let top = bar.minY - 10
+        for id in ["saveTrip", "addToCalendar", "startTrip", "shareArrival", "leaveReminder"] {
+            let key = app.buttons[id].firstMatch
+            guard key.exists else { XCTFail("\(phase) missing \(id)"); continue }
+            let frame = key.frame
+            let hit = key.isHittable
+            let info = "\(phase) \(id) \(frame) enabled=\(key.isEnabled) hittable=\(hit) window=\(window) bar=\(bar)"
+            print("LAYOUT \(info)")
+            XCTAssertTrue(hit, info)
+            XCTAssertTrue(window.contains(frame) && !frame.isEmpty, info)
+            XCTAssertLessThanOrEqual(frame.maxY, top + 1, info)
         }
     }
 

@@ -94,7 +94,10 @@ struct WideMapScreen<Panel: View>: View {
             let width = WideLayout.panelWidth(for: geo.size.width)
             ZStack(alignment: .topLeading) {
                 WideMapCanvas(leadingInset: width + WideLayout.margin * 2)
-                    .ignoresSafeArea()
+                    // Draw behind the status and tab bars (#120), but keep the sidebar's
+                    // leading safe area. Otherwise MapKit places its interaction region
+                    // across the right-hand actions of the panel on iPad rotation (#471).
+                    .ignoresSafeArea(edges: .vertical)
                 NavigationStack { panel.panelMargins() }
                     .liveTripBar()
                     // The panel is a phone-sized column: its screens lay out as on iPhone.
