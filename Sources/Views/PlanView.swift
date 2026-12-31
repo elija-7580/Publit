@@ -462,22 +462,19 @@ struct PlanView: View {
         .transition(.opacity.combined(with: .move(edge: .top)))
     }
 
-    @ViewBuilder
-    private func addStopKey(_ plan: PlanModel) -> some View {
-        if plan.canAddVia {
-            Button { picking = .via(nil) } label: {
-                HStack(spacing: 6) {
-                    if resolvingVia { ProgressView().controlSize(.small) } else {
-                        Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
-                    }
-                    Text("Add stop").lineLimit(1).fixedSize()
+    private func addStopKey(_ title: String) -> some View {
+        Button { picking = .via(nil) } label: {
+            HStack(spacing: 6) {
+                if resolvingVia { ProgressView().controlSize(.small) } else {
+                    Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
                 }
-                .font(.subheadline.weight(.semibold))
-                .cardChipLook()
+                Text(verbatim: title).fixedSize(horizontal: false, vertical: true)
             }
-            .disabled(resolvingVia)
-            .accessibilityIdentifier("viaAdd")
+            .font(.subheadline.weight(.semibold))
+            .cardChipLook()
         }
+        .accessibilityLabel(Text(verbatim: app.plan.vias.isEmpty ? title : L10n.t("Add stop") + ", " + title))
+        .accessibilityIdentifier("viaAdd")
     }
 
     private func sectionsKey(_ plan: PlanModel) -> some View {
@@ -486,7 +483,7 @@ struct PlanView: View {
                 Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
                     .font(.footnote.weight(.semibold)).accessibilityHidden(true)
                 Text(verbatim: plan.vias.isEmpty ? L10n.t("Plan in sections") : L10n.t("Plan each part separately"))
-                    .lineLimit(1).fixedSize()
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .font(.subheadline.weight(.semibold))
             .cardChipLook()
@@ -494,18 +491,45 @@ struct PlanView: View {
         .accessibilityIdentifier("planInSections")
     }
 
-    /// Under the card's places: "Add stop" (while the server takes more) and "Plan in sections", which
-    /// takes the places as they are, each part its own way to travel.
-    @ViewBuilder
+    /// Keep the plus visible at the direct limit and name the editor where the next stop goes.
+    private func continueInSections(_ title: String) -> some View {
+        Button { planningSections = true } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "plus").accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: title).font(.subheadline.weight(.semibold))
+                    Text("Plan in sections").font(.footnote).foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward").accessibilityHidden(true)
+            }
+            .multilineTextAlignment(.leading)
+            .font(.footnote.weight(.bold))
+            .foregroundStyle(Color.ink)
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .background(Color.inkFill, in: RoundedRectangle(cornerRadius: 14))
+            .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("planInSections")
+    }
+
     private func addStopRow(_ plan: PlanModel) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            // Side by side where both fit on one line each; otherwise one under the other. Squeezed into
-            // one row, "In Abschnitten planen" was cut to "In Abschnitt…" (UI audit Dec 2026, German).
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { addStopKey(plan); sectionsKey(plan); Spacer(minLength: 0) }
-                VStack(alignment: .leading, spacing: 8) { addStopKey(plan); sectionsKey(plan) }
+            Group {
+                let entry = plan.nextStopEntry
+                if entry.inSections {
+                    continueInSections(entry.title)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { addStopKey(entry.title); sectionsKey(plan) }
+                            .fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading, spacing: 8) { addStopKey(entry.title); sectionsKey(plan) }
+                    }
+                }
             }
             .buttonStyle(.borderless)
+            .disabled(resolvingVia)
             if let viaMissing {
                 Text(verbatim: viaMissing).font(.footnote).foregroundStyle(.secondary)
             }
@@ -903,6 +927,7 @@ extension View {
 
 /// One route in the comparison list: when to leave, the times, the rides as chips, where to get on, at most one note.
 struct ItineraryRow: View {
+    @AppStorage(TicketPrompts.key) private var showTicketPrompts = true
     @AppStorage("routeTimelines") private var showTimeline = true
     let itinerary: Itinerary
     let windowStart: Date
@@ -1006,7 +1031,7 @@ struct ItineraryRow: View {
                 }
                 Spacer(minLength: 8)
                 // The fare where the operators' data gives one for the whole route ("≈ €4.20"); gives way first.
-                if let fare = itinerary.fareEstimate {
+                if showTicketPrompts, let fare = itinerary.fareEstimate {
                     Text(verbatim: "≈ " + fare.formattedAmount)
                         .font(.footnote.weight(.semibold).monospacedDigit())
                         .foregroundStyle(.secondary)

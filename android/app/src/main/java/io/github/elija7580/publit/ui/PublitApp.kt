@@ -92,6 +92,7 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.ModeFilter
 import io.github.elija7580.publit.data.ModeGroup
 import io.github.elija7580.publit.data.Reach
+import io.github.elija7580.publit.data.TicketPrompts
 import io.github.elija7580.publit.location.LocationAccess
 import kotlinx.coroutines.delay
 import java.time.Instant
@@ -215,9 +216,11 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         val tripTargets = remember { mutableMapOf<String, TripTarget>() }
         // Wish #44: the Tickets tab can be left out (Settings → General); a ticket opened from outside still shows it.
         var showsTicketsTab by remember { mutableStateOf(prefs.getBoolean(TAB_TICKETS_KEY, true)) }
-        val tabListener = remember {
+        var prompts by remember(prefs) { mutableStateOf(TicketPrompts(prefs.getBoolean(TicketPrompts.KEY, true))) }
+        val tabListener = remember(prefs) {
             android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, key ->
                 if (key == TAB_TICKETS_KEY) showsTicketsTab = p.getBoolean(TAB_TICKETS_KEY, true)
+                if (key == TicketPrompts.KEY || key == null) prompts = TicketPrompts(p.getBoolean(TicketPrompts.KEY, true))
             }
         }
         androidx.compose.runtime.DisposableEffect(prefs) {
@@ -253,6 +256,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
         ) { padding ->
             // Back on a tab's top screen goes to Nearby, as leaving a tab on iOS.
             androidx.activity.compose.BackHandler(enabled = tab != "nearby" && entry?.destination?.route == tab) { tab = "nearby" }
+            androidx.compose.runtime.CompositionLocalProvider(LocalTicketPrompts provides prompts) {
             androidx.compose.runtime.key(tab) {
             // consumeWindowInsets: the tab bar already sits above the system navigation bar, so screens that add
             // navigationBarsPadding() (trip action bar, settings …) must not add that gap a second time.
@@ -401,6 +405,7 @@ fun PublitApp(vm: NearbyViewModel, plan: PlanViewModel, client: io.github.elija7
                 composable("accountticket?id={id}") { e -> AccountTicketScreen(e.arguments?.getString("id").orEmpty()) { nav.popBackStack() } }
                 composable("wishes") { WishesScreen(prefs) { nav.popBackStack() } }
                 composable("support") { SupportScreen { nav.popBackStack() } }
+            }
             }
             }
         }

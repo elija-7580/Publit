@@ -319,6 +319,12 @@ final class PlanModel {
 
     var canAddVia: Bool { vias.count < PlanStops.maxVias }
 
+    /// Keep a visible entry even when the next stop needs the section editor.
+    var nextStopEntry: (title: String, inSections: Bool) {
+        if vias.isEmpty || !canAddVia { return (L10n.t("Add stop"), !canAddVia) }
+        return (L10n.t("Stop in between") + " \(vias.count + 1)", false)
+    }
+
     /// A stop in between, after the others (the same station twice is ignored).
     func addVia(_ via: PlanVia) {
         guard !vias.contains(where: { $0.stopId == via.stopId }) else { return }
@@ -1248,7 +1254,7 @@ final class AppState {
             while Calendar.current.isDateInWeekend(day) { day = Calendar.current.date(byAdding: .day, value: 1, to: day) ?? day }
             plan.timeMode = .departAt
             plan.date = Calendar.current.date(bySettingHour: 8, minute: 30, second: 0, of: day) ?? day
-        case "vienna-via":
+        case "vienna-via", "via-handoff":
             // Two stops on the way, one ridden through and one with a stay: how "Add stop" looks.
             plan.from = .place(SavedPlace(id: "demo-wien-hbf", name: "Wien Hbf", subtitle: "Wien",
                                           lat: 48.1852, lon: 16.3775, stopId: nil))
@@ -1256,6 +1262,16 @@ final class AppState {
                                         lat: 47.8128, lon: 13.0457, stopId: nil))
             let stops = [(SavedPlace(id: "demo-stpoelten", name: "St. Pölten Hbf", subtitle: nil, lat: 48.2079, lon: 15.6248, stopId: nil), 0),
                          (SavedPlace(id: "demo-linz", name: "Linz Hbf", subtitle: nil, lat: 48.2903, lon: 14.2913, stopId: nil), 30)]
+            #if DEBUG
+            // Resolve neither stop over the network when testing the handoff itself.
+            if name == "via-handoff" {
+                for ((place, stay), id) in zip(stops, ["at-Railway-Current-Reference-Data-2026_Pat:43:4848",
+                                                       "at-Railway-Current-Reference-Data-2026_Pat:44:41164"]) {
+                    plan.addVia(PlanVia(place: place, stopId: id, stayMinutes: stay))
+                }
+                return
+            }
+            #endif
             Task { @MainActor in
                 for (place, stay) in stops {
                     if let via = await PlanVia.resolve(place, stay: stay) { plan.addVia(via) }

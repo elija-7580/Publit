@@ -896,6 +896,17 @@ final class PublitUITests: XCTestCase {
         app.terminate()
     }
 
+    func testHiddenTicketPromptsKeepTheLivePassReachable() {
+        let app = launch(["PUBLIT_UI_SAMPLE": "live-undated-ticket"],
+                         defaults: ["tabBarTickets": "NO", "showTicketPrompts": "NO"])
+        let ticket = app.buttons["quickTicket"]
+        XCTAssertTrue(ticket.waitForExistence(timeout: 15))
+        ticket.tap()
+        XCTAssertTrue(app.navigationBars["DEMO KlimaTicket — no dates"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["importFile"].exists)
+        app.terminate()
+    }
+
     /// Live-trip ticket access must not treat an undated saved pass as an empty wallet.
     func testLiveTripOpensSavedUndatedTicketInsteadOfImport() {
         let app = sample("live-undated-ticket")
@@ -1352,6 +1363,23 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(openSheet(options, sheet: sheet))
         reset.tap()
         app.buttons["routeOptionsDone"].tap()
+    }
+
+    func testF56ThirdStopOpensSectionsAndAllowsCancellation() {
+        let app = launch(["PUBLIT_DEMO": "via-handoff", "PUBLIT_TAB": "plan"])
+        nudge(app)
+        let handoff = app.buttons["planInSections"]
+        XCTAssertTrue(reveal(handoff, in: app))
+        XCTAssertTrue(handoff.label.contains("Add stop"))
+        snap("plan-two-stops")
+        handoff.tap()
+        let add = app.buttons["addSectionStop"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        snap("plan-third-stop")
+        add.tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 10))
+        app.navigationBars.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
     }
 
     /// F14 Lines tab: lines around you, a line's route with vehicles and a stop timetable;

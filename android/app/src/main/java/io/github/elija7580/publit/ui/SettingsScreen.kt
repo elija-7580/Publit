@@ -93,6 +93,9 @@ import io.github.elija7580.publit.data.SavedPlace
 const val START_TAB_KEY = "startTab"
 /** Wish #44: whether the tab bar shows Tickets (on by default). */
 const val TAB_TICKETS_KEY = "tabBarTickets"
+
+/** Wish #81: independent of the tab, the saved tickets and the route filters. */
+internal val LocalTicketPrompts = androidx.compose.runtime.compositionLocalOf { io.github.elija7580.publit.data.TicketPrompts() }
 const val ONBOARDING_DONE_KEY = "onboardingDone"
 private const val REPOSITORY = "https://github.com/elija-7580/Publit"
 
@@ -214,6 +217,16 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                         if (!ticketsTab) {
                             Line()
                             LinkRow(L10n.t("Tickets")) { onTickets() }
+                        }
+                    }
+                }
+                item {
+                    val prompts = LocalTicketPrompts.current
+                    val details = L10n.f("%@ · %@", L10n.t("Fare information"),
+                        L10n.f("%@ · %@", L10n.t("Buy tickets"), L10n.t("Add ticket for this trip")))
+                    Group(L10n.t("Suggestions"), listOf(details)) {
+                        SwitchRow(Icons.Filled.ConfirmationNumber, L10n.t("Single ticket"), prompts.enabled) {
+                            prefs.edit().putBoolean(io.github.elija7580.publit.data.TicketPrompts.KEY, it).apply()
                         }
                     }
                 }
@@ -493,7 +506,7 @@ private fun CategoryRow(c: SettingsCategory, onClick: () -> Unit) {
 
 /** The pages of Settings (SettingsCategory on iOS) and the settings on each, by their words on screen, for the search. */
 enum class SettingsCategory(private val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, private val settings: List<String>) {
-    GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab")),
+    GENERAL("General", Icons.Filled.Settings, listOf("Start screen", "Tickets tab", "Single ticket", "Fare information", "Buy tickets", "Add ticket for this trip")),
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     /** Opens `OfflineTimetablesScreen`, a screen of its own. */
     OFFLINE("Offline timetables", Icons.Filled.Download, listOf("Offline timetables", "Download timetables for offline use")),

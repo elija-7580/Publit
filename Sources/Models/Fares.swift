@@ -1,5 +1,14 @@
 import Foundation
 
+/// Wish #81. Presentation only: a hidden offer says nothing about a route's coverage.
+enum TicketPrompts {
+    static let key = "showTicketPrompts"
+
+    static func showTripTickets(enabled: Bool, hasTickets: Bool) -> Bool {
+        enabled || hasTickets
+    }
+}
+
 struct FareRiderCategory: Codable, Hashable, Sendable {
     let riderCategoryName: String
     let isDefaultFareCategory: Bool

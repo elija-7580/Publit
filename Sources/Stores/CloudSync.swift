@@ -262,7 +262,7 @@ enum CloudSettings {
     /// or measured values, the Google API key (a credential), and screen state (filters, onboarding, hidden bars).
     static let keys: [String] = [
         // General
-        "startTab", "startStop", "tabBarTickets",
+        "startTab", "startStop", "tabBarTickets", TicketPrompts.key,
         // Travel
         "getOffAlert", "rideCheck", "estimateUnderground", "liveActivityStops", "routeTimelines", "routeOptions",
         "smartRouting", "smartTransferMinutes", "smartWalkWeight", "smartExtraTransfer", "smartFlatWalks", "smartRoadTraffic",

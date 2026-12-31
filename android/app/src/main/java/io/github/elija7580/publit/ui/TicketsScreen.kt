@@ -771,6 +771,8 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
     val ink = LocalInk.current
     val all by store.passes.collectAsStateWithLifecycle()
     val list = remember(all, tripId, at) { store.forTrip(tripId, at) }
+    val prompts = LocalTicketPrompts.current
+    if (!prompts.showTripTickets(list.isNotEmpty())) return
     Column(Modifier.padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(L10n.t("Tickets"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 16.dp))
         if (list.isEmpty()) Text(L10n.t("No ticket for this trip"), color = ink.muted, fontSize = 15.sp, modifier = Modifier.padding(start = 16.dp))
@@ -789,13 +791,15 @@ fun TripPasses(store: PassStore, tripId: String?, at: Instant, onOpen: (String) 
                 Text(L10n.t("Default ticket"), fontSize = 15.sp, color = ink.muted)
             }
         }
-        Surface(onClick = onAdd, shape = RoundedCornerShape(14.dp), color = ink.surface, modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Add, null); Spacer(Modifier.width(10.dp)); Text(L10n.t("Add ticket for this trip"))
+        if (prompts.enabled) {
+            Surface(onClick = onAdd, shape = RoundedCornerShape(14.dp), color = ink.surface, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Add, null); Spacer(Modifier.width(10.dp)); Text(L10n.t("Add ticket for this trip"))
+                }
             }
+            Text(L10n.t("Add the ticket from a PDF, a photo or a screenshot. Day, weekly and annual passes show up for every trip while they are valid."),
+                color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
         }
-        Text(L10n.t("Add the ticket from a PDF, a photo or a screenshot. Day, weekly and annual passes show up for every trip while they are valid."),
-            color = ink.muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 

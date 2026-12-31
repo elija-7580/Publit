@@ -207,6 +207,7 @@ struct SectionOptionsMenu: View {
 /// duration never get cut off, and the lines wrap onto a second row instead of being squeezed
 /// into narrow badges one letter wide (feedback on build 98: "F E", "12 h 51 mi").
 struct SectionSummary: View {
+    @AppStorage(TicketPrompts.key) private var showTicketPrompts = true
     let route: Itinerary
     let mode: SectionMode
     var canChoose = false
@@ -226,7 +227,7 @@ struct SectionSummary: View {
                     Image(systemName: "pin.fill").font(.caption.weight(.bold)).foregroundStyle(Color.ink)
                         .accessibilityLabel(Text("Connection kept"))
                 }
-                if let fare = route.fareEstimate {
+                if showTicketPrompts, let fare = route.fareEstimate {
                     Text(verbatim: "≈ " + fare.formattedAmount)
                         .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                         .lineLimit(1)

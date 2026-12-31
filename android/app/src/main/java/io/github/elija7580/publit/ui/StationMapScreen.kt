@@ -1,6 +1,11 @@
 package io.github.elija7580.publit.ui
 
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.key
+import androidx.compose.material3.TextButton
 import io.github.elija7580.publit.core.Fmt
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
@@ -139,14 +144,19 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     var categoryLoading by remember { mutableStateOf(false) }
     var categoryFailed by remember { mutableStateOf(false) }
     var categoryRequest by remember { mutableStateOf(0) }
+    var selected by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(category, categoryRequest) {
         val c = category ?: return@LaunchedEffect
         val r = region ?: return@LaunchedEffect
+        if (selected?.startsWith("c|") == true) selected = null
+        categoryHits = emptyList()
         categoryLoading = true; categoryFailed = false
         runCatching { io.github.elija7580.publit.data.OSMPlaces.places(r.center, r.latSpan, r.lonSpan, c) }
-            .onSuccess { categoryHits = it; categoryRegion = r }.onFailure { categoryFailed = true }
+            .onSuccess { categoryHits = it; categoryRegion = r }.onFailure { if (it is CancellationException) throw it else categoryFailed = true }
         categoryLoading = false
     }
+    val placeOpen = selected?.startsWith("c|") == true
+    androidx.activity.compose.BackHandler(enabled = placeOpen) { selected = null }
     var layers by remember { mutableStateOf(false) }
     var tracks by remember { mutableStateOf(emptyList<io.github.elija7580.publit.data.VehicleTrack>()) }
     // When the live layer last loaded and how often it refreshes: old live data is said on the map (#445).
@@ -157,7 +167,6 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     var liveHidden by remember { mutableStateOf(false) }
     var rentals by remember { mutableStateOf(io.github.elija7580.publit.data.RentalsResponse()) }
     var tick by remember { mutableStateOf(java.time.Instant.now()) }
-    var selected by remember { mutableStateOf<String?>(null) }
     // The ride of the vehicle picked on the map, for "Plan from this vehicle" (VehicleTripView on iOS, Publit#192;
     // idea: BudapestGO, BKK). Loaded once per picked vehicle; without it the card stays as it is.
     var vehicleRide by remember { mutableStateOf<Pair<String, Leg>?>(null) }
@@ -299,7 +308,7 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
     // The city view's stations (MapHub): above the stations' own pins only, closer in those show the stations.
     val hubsShown = showStations && showLines && overviewLines && (region?.latSpan ?: 0.0) in MAX_STATION_SPAN..OVERVIEW_HUB_SPAN
     val content = remember(stations, focus, ink.dark, shapes, showLines, rentals, showStations, categoryHits, region?.center, gapsShown, filter, mapTier, overviewLines, hubs, hubsShown) {
-        val categoryDots = categoryHits.mapIndexed { i, c -> MapContent.Dot(c.at, hexColor(c.category.colorHex), Color.White, 14f, 2f, id = "c|$i", label = c.name) }
+        val categoryDots = categoryHits.map { c -> MapContent.Dot(c.at, hexColor(c.category.colorHex), Color.White, 14f, 2f, id = c.markerId, label = c.name) }
         // Like Apple Maps' transit view (LiveMap.lineWidth): thin lines zoomed out, the grey web a little transparent,
         // rail blue and grey in their night shades on a dark map.
         val lines = if (showLines && (!overview || overviewLines)) io.github.elija7580.publit.data.LiveMap.shapes(shapes, filter).map {
@@ -339,7 +348,10 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                 id.startsWith("s|") -> stations.firstOrNull { it.id == id.removePrefix("s|") }?.let { s -> onOpenStation(s.id, s.name, s.isPole) }
                 // A station on the city view: zoom in to it, where its pin and departures are.
                 id.startsWith("h|") -> hubs.firstOrNull { it.id == id.removePrefix("h|") }?.let { h -> camera = MapCamera.Around(h.coordinate, 1250.0 + (System.nanoTime() % 7)) }
-                else -> selected = id
+                else -> {
+                    if (id.startsWith("c|")) layers = false
+                    selected = id
+                }
             }
         })
         Column(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -459,12 +471,39 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
                             }
                             Unit
                         } ?: Text(L10n.t("Trip"), color = ink.muted)
-                        sel.startsWith("c|") -> categoryHits.getOrNull(sel.removePrefix("c|").toIntOrNull() ?: -1)?.let { c ->
-                            Text(c.name, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                            Text(listOfNotNull(c.category.title, c.street).joinToString(" · "), color = ink.muted)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                androidx.compose.material3.TextButton({ onRoute?.invoke(c.name, c.at, true) }) { Text(L10n.t("Route here"), color = ink.ink) }
-                                androidx.compose.material3.TextButton({ onRoute?.invoke(c.name, c.at, false) }) { Text(L10n.t("Route from here"), color = ink.ink) }
+                        sel.startsWith("c|") -> categoryHits.firstOrNull { it.markerId == sel }?.let { c ->
+                            key(c.markerId) {
+                                Column(Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(c.name, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                                        IconButton(onClick = { selected = null }) { Icon(Icons.Filled.Close, L10n.t("Close")) }
+                                    }
+                                    Text(listOfNotNull(c.category.title, c.street).joinToString(" · "), color = ink.muted)
+                                    c.openingHours?.let { hours ->
+                                        Row(Modifier.testTag("osmOpeningHours"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            Icon(Icons.Filled.Schedule, null, tint = ink.muted)
+                                            Text(hours, color = ink.ink)
+                                        }
+                                    }
+                                    fun open(url: String) {
+                                        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+                                    }
+                                    TextButton({ open(c.editUrl) }, Modifier.testTag("editOSMPlace")) {
+                                        Text(L10n.t("Edit in OpenStreetMap"), color = ink.ink)
+                                    }
+                                    TextButton({ open("https://www.openstreetmap.org/copyright") }) {
+                                        Text(L10n.t("Map data © OpenStreetMap contributors"), color = ink.muted, fontSize = 13.sp)
+                                    }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        TextButton({ onRoute?.invoke(c.name, c.at, true) }, Modifier.weight(1f)) {
+                                            Text(L10n.t("Route here"), color = ink.ink)
+                                        }
+                                        TextButton({ onRoute?.invoke(c.name, c.at, false) }, Modifier.weight(1f)) {
+                                            Text(L10n.t("Route from here"), color = ink.ink)
+                                        }
+                                    }
+                                }
                             }
                         }
                         sel.startsWith("rs|") -> rentals.stations.firstOrNull { it.id == sel.removePrefix("rs|") }?.let { st ->
@@ -487,7 +526,8 @@ fun StationMapScreen(client: TransitousClient, start: LatLon?, onBack: () -> Uni
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 6.dp, bottom = 4.dp, end = 120.dp)
                 .background(Color.White.copy(alpha = 0.85f), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 2.dp))
-        Surface(shape = CircleShape, color = ink.surface, shadowElevation = 3.dp,
+        // Keep the layer control clear of the scrollable place card.
+        if (!placeOpen) Surface(shape = CircleShape, color = ink.surface, shadowElevation = 3.dp,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 88.dp)) {
             IconButton(onClick = { layers = !layers }) { Icon(androidx.compose.material.icons.Icons.Filled.Layers, L10n.t("Map layers")) }
         }

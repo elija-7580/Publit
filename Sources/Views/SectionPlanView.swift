@@ -17,6 +17,7 @@ import SwiftUI
 /// earlier and later departures, a place inserted between any two, the way back, and the last plans kept
 /// as drafts. The rows live in `SectionPlanStopViews.swift` and `SectionPlanSectionViews.swift`.
 struct SectionPlanView: View {
+    @AppStorage(TicketPrompts.key) private var showTicketPrompts = true
     @Environment(LocationManager.self) private var location
     @State private var model: SectionPlanModel
     /// The place being chosen, by its position.
@@ -28,7 +29,10 @@ struct SectionPlanView: View {
     @State private var shown: BuiltRoute?
     @State private var drafts = SectionPlanDrafts.shared
 
-    private struct StopIndex: Identifiable { let id: Int }
+    private struct StopIndex: Identifiable {
+        let id: Int
+        var insert = false
+    }
 
     init(from: Endpoint?, to: Endpoint?, date: Date = .now) {
         _model = State(initialValue: SectionPlanModel(from: from, to: to, date: date))
@@ -42,7 +46,20 @@ struct SectionPlanView: View {
     /// Changes when anything that needs a new search changes.
     private var searchKey: String { "\(model.revision)|\(model.isComplete)" }
 
+    private var addStopButton: some View {
+        Button { picking = StopIndex(id: model.stops.count - 1, insert: true) } label: {
+            Label("Add a stop in between", systemImage: "plus")
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(.chip)
+        .listRowSeparator(.hidden)
+        .accessibilityIdentifier("addSectionStop")
+    }
+
     var body: some View {
+        // After the handoff the next stop should not be three route cards below the fold.
+        let addAtTop = model.stops.count - 2 >= PlanStops.maxVias
         List {
             // Nothing laid out yet: the plans from before, to open again.
             if model.isBlank, !drafts.drafts.isEmpty {
@@ -51,6 +68,7 @@ struct SectionPlanView: View {
 
             // The whole journey first: what the sections add up to, or what is still missing.
             Section {
+                if model.canAddStop && addAtTop { addStopButton }
                 journeyCard
             }
             .inkCard()
@@ -88,18 +106,8 @@ struct SectionPlanView: View {
                     withAnimation(.snappy(duration: 0.25)) { model.moveStops(from: offsets, to: destination) }
                 }
                 .onDelete { offsets in offsets.sorted(by: >).forEach { model.removeStop(at: $0) } }
-                if model.canAddStop {
-                    Button { model.addStop(); picking = StopIndex(id: model.stops.count - 2) } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "plus").font(.footnote.weight(.bold)).accessibilityHidden(true)
-                            Text("Add a stop in between")
-                        }
-                        .font(.subheadline.weight(.semibold))
-                    }
-                    .buttonStyle(.chip)
-                    .padding(.leading, 24)
-                    .listRowSeparator(.hidden)
-                    .accessibilityIdentifier("addSectionStop")
+                if model.canAddStop && !addAtTop {
+                    addStopButton.padding(.leading, 24)
                 }
             } footer: {
                 Text("Each section starts when the one before has arrived, plus the time you stay.")
@@ -146,8 +154,13 @@ struct SectionPlanView: View {
         .onChange(of: model.revision) { keepDraft() }
         .onDisappear { keepDraft() }
         .sheet(item: $picking) { target in
-            PlaceSearchView(title: target.id == 0 ? "From" : target.id == model.stops.count - 1 ? "To" : "Stop in between",
+            PlaceSearchView(title: target.id == 0 ? "From" : !target.insert && target.id == model.stops.count - 1 ? "To" : "Stop in between",
                             allowCurrentLocation: true, chooseOnMap: true) { endpoint in
+                // Cancelling the picker must leave the complete journey and its draft intact.
+                if target.insert {
+                    guard model.canAddStop else { return }
+                    model.insertStop(at: target.id)
+                }
                 model.setPlace(endpoint, at: target.id)
             }
         }
@@ -192,10 +205,7 @@ struct SectionPlanView: View {
                 }
                 SectionRow(model: model, index: index, section: model.sections[index],
                            onChoose: { choosing = StopIndex(id: index) },
-                           onInsert: {
-                               model.insertStop(at: index + 1)
-                               picking = StopIndex(id: index + 1)
-                           })
+                           onInsert: { picking = StopIndex(id: index + 1, insert: true) })
                     .journeyRail(.line)
             }
         }
@@ -261,7 +271,7 @@ struct SectionPlanView: View {
                         .font(.headline.monospacedDigit())
                         .lineLimit(1).minimumScaleFactor(0.8)
                     Spacer(minLength: 8)
-                    if let price = summary.price {
+                    if showTicketPrompts, let price = summary.price {
                         Text(verbatim: "≈ " + price.formattedAmount)
                             .font(.footnote.weight(.semibold).monospacedDigit())
                             .foregroundStyle(.secondary)
