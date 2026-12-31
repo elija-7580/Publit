@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Play internal test 1004024
+on:
+  push:
+    branches: ['codex/play-internal-1004024']
+permissions:
+  contents: read
+jobs:
+  run:
+    if: github.event.before == '12baa2a47830f64a0f37e61c7c0d2b3202cac5f7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q pyjwt cryptography requests pillow
+      - run: python3 tools/test_play_internal.py
+      - name: Promote verified closed tests to internal testers
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 tools/play_internal.py 1004024 2001418
