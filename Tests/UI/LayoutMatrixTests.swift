@@ -225,7 +225,6 @@ final class LayoutMatrixTests: XCTestCase {
         guard live.waitForExistence(timeout: 10), end.exists else { return XCTFail(phase) }
         let bar = live.frame.union(end.frame)
         let top = bar.minY - 10
-        let snapshot = try? app.snapshot()
         for id in ["saveTrip", "addToCalendar", "startTrip", "shareArrival", "leaveReminder"] {
             let key = app.buttons[id].firstMatch
             guard key.exists else { XCTFail("\(phase) missing \(id)"); continue }
@@ -233,20 +232,6 @@ final class LayoutMatrixTests: XCTestCase {
             let hit = key.isHittable
             let info = "\(phase) \(id) \(frame) enabled=\(key.isEnabled) hittable=\(hit) window=\(window) bar=\(bar)"
             print("LAYOUT \(info)")
-            if !hit {
-                var covering = [String]()
-                func trace(_ node: XCUIElementSnapshot) {
-                    if node.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) {
-                        covering.append("\(node.elementType.rawValue)-\(node.identifier.prefix(40)) \(node.frame)")
-                    }
-                    node.children.forEach(trace)
-                }
-                if let snapshot { trace(snapshot) }
-                let predicate = NSPredicate { _, _ in key.exists && key.isHittable }
-                let wait = XCTNSPredicateExpectation(predicate: predicate, object: nil)
-                let recovered = XCTWaiter.wait(for: [wait], timeout: 5) == .completed
-                print("LAYOUT \(phase) \(id) recovered=\(recovered) covering=\(covering)")
-            }
             XCTAssertTrue(hit, info)
             XCTAssertTrue(window.contains(frame) && !frame.isEmpty, info)
             XCTAssertLessThanOrEqual(frame.maxY, top + 1, info)
