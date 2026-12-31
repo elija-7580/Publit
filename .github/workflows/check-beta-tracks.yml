@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: Check TestFlight and Play tracks
+on:
+  push:
+    branches: ['codex/channel-status-189']
+permissions:
+  contents: read
+jobs:
+  run:
+    if: github.event.before == '12baa2a47830f64a0f37e61c7c0d2b3202cac5f7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q pyjwt cryptography requests pillow
+      - name: TestFlight group status without personal data
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 - <<'PY'
+          from tools.appstore.campaign_upload import call
+          def read(path):
+              r=call('GET','/v1/'+path)
+              r.raise_for_status()
+              return r.json()['data']
+          app,=read('apps?filter[bundleId]=io.github.elija7580.publit')
+          app=app['id']
+          groups=read('apps/'+app+'/betaGroups?limit=200')
+          for g in groups:
+              a=g['attributes']
+              if a.get('isInternalGroup') is not False: continue
+              builds=read('betaGroups/'+g['id']+'/builds?limit=200')
+              print('External group',g['id'],'public link enabled',a.get('publicLinkEnabled'), 'builds',sorted([b['attributes']['version'] for b in builds])[-12:])
+          for build in read('builds?filter[app]='+app+'&filter[version]=189'):
+              b='builds/'+build['id']
+              print('Status',read(b+'/buildBetaDetail')['attributes'].get('externalBuildState'))
+              print('Test notes',[(i['attributes']['locale'],bool(i['attributes'].get('whatsNew'))) for i in read(b+'/betaBuildLocalizations')])
+          PY
+      - name: Read existing Play tracks and discard the temporary edit
+        if: always()
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 - <<'PY'
+          from tools.play_listing import token,API
+          import requests
+          h={'Authorization':'Bearer '+token()}
+          r=requests.post(API+'/edits',headers=h,json={},timeout=45)
+          r.raise_for_status()
+          url=API+'/edits/'+r.json()['id']
+          try:
+              res=requests.get(url+'/tracks',headers=h,timeout=45)
+              res.raise_for_status()
+              for t in res.json()['tracks']:
+                  if t['track'] in ('alpha','internal','production','wear:production','wear:Wear Beta','wear:internal'):
+                      print('Track',t['track'],[(x.get('status'),x.get('versionCodes')) for x in t.get('releases',[])])
+          finally:
+              requests.delete(url,headers=h,timeout=45).raise_for_status()
+          PY
