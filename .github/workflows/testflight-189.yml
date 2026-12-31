@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Elija Samuel Friedrich-Ulrich
+name: External TestFlight 189
+on:
+  push:
+    branches: ['codex/testflight-189-external']
+permissions:
+  contents: read
+jobs:
+  run:
+    if: github.event.before == '914a797328917e91f50399614fc0e8ad376a2469'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -q pyjwt cryptography requests pillow
+      - run: python3 tools/appstore/test_external_beta.py
+      - name: Submit only build 189 to TestFlight review
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: python3 tools/appstore/external_beta.py 1.3 189
