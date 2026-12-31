@@ -19,6 +19,7 @@ name: Google Play test release
 # app sources of android-vX.Y.Z with this workflow, so the tag can sit on a newer commit.
 on:
   push:
+    branches: ['codex/beta-189-upload']
     tags: ['android-v*', 'play-v*']
   workflow_dispatch:
     inputs:
@@ -46,6 +47,7 @@ concurrency:
 
 jobs:
   release:
+    if: github.ref != 'refs/heads/codex/beta-189-upload' || github.event.before == '914a797328917e91f50399614fc0e8ad376a2469'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -108,6 +110,10 @@ jobs:
           WEAR_N=$((1400 + GITHUB_RUN_NUMBER))
           echo "Phone $NAME ($CODE), watch N=$WEAR_N"
           { echo "name=$NAME"; echo "code=$CODE"; echo "wear_n=$WEAR_N"; } >> "$GITHUB_OUTPUT"
+
+      - name: Run release unit tests before signing
+        working-directory: android
+        run: gradle --no-daemon -Ppublit.release=true :app:testReleaseUnitTest
 
       - name: Signed bundles
         working-directory: android

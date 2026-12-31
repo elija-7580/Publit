@@ -4,6 +4,7 @@ name: TestFlight
 # and uploaded to TestFlight. No Mac needed. Secrets: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (Admin key).
 on:
   push:
+    branches: ['codex/beta-189-upload']
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -18,6 +19,7 @@ concurrency:
 
 jobs:
   upload:
+    if: github.ref != 'refs/heads/codex/beta-189-upload' || github.event.before == '914a797328917e91f50399614fc0e8ad376a2469'
     name: Archive and upload to TestFlight
     runs-on: xcode-27
     # Archive 7–12 min, sign and upload 2 min.
