@@ -2,6 +2,22 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 189) – 2026-12-31
+
+### Deutsch
+
+- Sobald dein Standort feststeht, lädt Publit die Abfahrten in der Nähe. Das Logo verschwindet, sobald die Tafel bereit ist.
+- Wenn du denselben Ort erneut suchst, erscheinen Treffer oft schon beim Tippen. Du kannst einen Treffer auswählen, während weitere Anbieter noch suchen.
+- In heruntergeladenen Fahrplänen kannst du schneller durch frühere und spätere Verbindungen blättern. Die Fußwege werden von deinem aktuellen Standort aus neu berechnet.
+- Du kannst das Löschen eines gespeicherten Halts oder Orts rückgängig machen. Ändern sich die Abfahrtszeiten, wechseln die Zeilen sichtbar ihre Position.
+
+### English
+
+- Nearby starts loading departures as soon as your location is available. The logo fades as soon as the board is ready.
+- When you repeat a place search, recent matches can appear while you type. You can pick a result before the other sources finish.
+- Looking through earlier and later journeys in a downloaded timetable is faster. Walking distances are recalculated from your current location.
+- You can undo the removal of a saved stop or place. When departure times change, the rows move into their new order.
+
 ## Publit 1.3 (build 187) – 2026-12-27
 
 ### Deutsch
