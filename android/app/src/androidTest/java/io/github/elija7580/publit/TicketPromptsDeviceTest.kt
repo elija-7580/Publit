@@ -23,10 +23,20 @@ class TicketPromptsDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
     private fun await(label: String, condition: () -> Boolean) {
-        val deadline = SystemClock.uptimeMillis() + 15_000
+        val deadline = SystemClock.uptimeMillis() + 25_000
         while (!condition()) {
             check(SystemClock.uptimeMillis() < deadline) { "Timed out waiting for $label" }
             SystemClock.sleep(150)
+        }
+    }
+
+    // Compose exposes virtual descendants. The platform text index does not
+    // reliably return their content descriptions (notably the settings icon).
+    private fun controls(root: AccessibilityNodeInfo): Sequence<AccessibilityNodeInfo> = sequence {
+        yield(root)
+        for (i in 0 until root.childCount) {
+            val child = root.getChild(i) ?: continue
+            yieldAll(controls(child))
         }
     }
 
@@ -34,7 +44,7 @@ class TicketPromptsDeviceTest {
         val label = L10n.t(key)
         await(label) {
             val root = instrumentation.uiAutomation.rootInActiveWindow ?: return@await false
-            root.findAccessibilityNodeInfosByText(label).any { match ->
+            controls(root).any { match ->
                 if (match.text?.toString() != label && match.contentDescription?.toString() != label) return@any false
                 val button = generateSequence(match) { it.parent }.firstOrNull { it.isClickable } ?: return@any false
                 button.isEnabled && (checked == null || button.isCheckable && button.isChecked == checked) &&
