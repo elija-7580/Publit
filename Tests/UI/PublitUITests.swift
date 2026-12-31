@@ -1383,11 +1383,28 @@ final class PublitUITests: XCTestCase {
         let close = app.buttons["Close"].firstMatch
         let cancel = app.buttons["Cancel"].firstMatch
         if close.exists && close.isHittable { close.tap() } else { cancel.tap() }
-        // Some OS versions first dismiss the keyboard, leaving the picker open.
-        if !add.waitForExistence(timeout: 3), field.exists, cancel.exists && cancel.isHittable { cancel.tap() }
-        XCTAssertTrue(add.waitForExistence(timeout: 10))
-        XCTAssertFalse(field.exists)
-        XCTAssertTrue(add.isHittable)
+        // The section planner behind the sheet can already be in the accessibility tree.
+        // Closing the active search may first reveal the picker's own toolbar.
+        let returned = NSPredicate { _, _ in !field.exists && add.exists && add.isHittable }
+        func backInPlanner(_ seconds: TimeInterval) -> Bool {
+            let wait = XCTNSPredicateExpectation(predicate: returned, object: nil)
+            return XCTWaiter.wait(for: [wait], timeout: seconds) == .completed
+        }
+        if !backInPlanner(4) && field.exists {
+            if cancel.exists && cancel.isHittable {
+                cancel.tap()
+            } else if close.exists && close.isHittable {
+                close.tap()
+            } else {
+                // A sheet can also be dismissed by dragging its top edge down.
+                let bar = app.navigationBars.firstMatch
+                bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+                    .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)))
+            }
+        }
+        XCTAssertTrue(backInPlanner(10), "Picker still open or section planner inaccessible")
+        XCTAssertFalse(app.buttons.matching(identifier: "sectionStop")
+            .matching(NSPredicate(format: "label CONTAINS %@", "Where do you stop?")).firstMatch.exists)
         snap("plan-third-stop-cancelled")
     }
 
