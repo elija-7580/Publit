@@ -257,6 +257,27 @@ final class FavoritesStore {
         persist()
     }
 
+    // Keep only the removed rows. Undo must not roll back a later save or sync.
+    struct Removal: Identifiable {
+        let id = UUID()
+        let rows: [EnumeratedSequence<[SavedPlace]>.Element]
+    }
+
+    func removeFavorites(_ places: [SavedPlace]) -> Removal? {
+        let ids = Set(places.map(\.id))
+        let rows = items.enumerated().filter { ids.contains($0.element.id) && $0.element.role == nil && !$0.element.isShortcut }
+        guard !rows.isEmpty else { return nil }
+        remove(rows.map { $0.element.id })
+        return Removal(rows: rows)
+    }
+
+    func restore(_ removal: Removal) {
+        for (index, place) in removal.rows where !contains(place.id) && !contains(place) {
+            items.insert(place, at: min(index, items.count))
+        }
+        persist()
+    }
+
     func remove(_ ids: [String]) {
         items.removeAll { ids.contains($0.id) }
         persist()

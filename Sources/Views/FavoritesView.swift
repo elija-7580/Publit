@@ -4,6 +4,9 @@ struct FavoritesView: View {
     @Environment(FavoritesStore.self) private var favorites
     @Environment(AppState.self) private var app
     @Environment(TripStore.self) private var trips
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @State private var removed: FavoritesStore.Removal?
     @State private var adding = false
     @State private var settingRole: PlaceRole?
     @State private var addingShortcut = false
@@ -183,7 +186,7 @@ struct FavoritesView: View {
                             SavedStopRow(stop: s)
                         }
                     }
-                    .onDelete { idx in favorites.remove(idx.map { favorites.stops[$0].id }) }
+                    .onDelete { idx in removed = favorites.removeFavorites(idx.map { favorites.stops[$0] }) }
                     .onMove { favorites.moveStops(fromOffsets: $0, toOffset: $1) }
                 }
             }
@@ -207,7 +210,7 @@ struct FavoritesView: View {
                             Button { favorites.addShortcut(p) } label: { Label("Make a shortcut", systemImage: "star.circle") }
                         }
                     }
-                    .onDelete { idx in favorites.remove(idx.map { favorites.places[$0].id }) }
+                    .onDelete { idx in removed = favorites.removeFavorites(idx.map { favorites.places[$0] }) }
                     .onMove { favorites.movePlaces(fromOffsets: $0, toOffset: $1) }
                 }
             }
@@ -223,6 +226,31 @@ struct FavoritesView: View {
         }
         .readableWidth()
         .inkList()
+        .safeAreaInset(edge: .bottom) {
+            if let removed, let first = removed.rows.first {
+                Button {
+                    withAnimation(reduceMotion ? nil : .snappy(duration: 0.22)) {
+                        favorites.restore(removed)
+                        self.removed = nil
+                    }
+                } label: {
+                    HStack {
+                        Text(verbatim: first.element.name).lineLimit(1)
+                        Spacer()
+                        Label(UndoManager().undoMenuItemTitle, systemImage: "arrow.uturn.backward")
+                    }
+                }
+                .buttonStyle(.ink)
+                .padding(.horizontal)
+                .transition(reduceMotion ? .identity : .move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: removed?.id)
+        .task(id: removed?.id) {
+            guard let id = removed?.id else { return }
+            do { try await Task.sleep(for: .seconds(voiceOver ? 30 : 8)) } catch { return }
+            if removed?.id == id { removed = nil }
+        }
         .navigationDestination(isPresented: $openSupport) { SupportView() }
         // Back from the support page: after a purchase the card has nothing left to ask.
         .onChange(of: openSupport) { _, open in
