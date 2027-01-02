@@ -15,7 +15,7 @@ not. This lets riders say so with two taps, and shows it to others once several 
 
 1. **The operator always wins.** As soon as there is a live time or a cancellation for a ride, from the timetable
    server or from an operator source the app reads itself, rider reports for it are refused, deleted and hidden. The
-   server checks shown rides again every 2 to 3 minutes and hides them if it cannot check for 6 minutes.
+   server checks shown rides again every 2 to 4 minutes and hides them after 6 minutes without an answer.
 2. **Information only.** A rider report never changes a route, a transfer check, an alarm or a departure time, and it
    never marks a ride as cancelled. It is one extra line, labelled "reported by riders".
 3. **Nobody is believed alone.** One report is never shown.
@@ -74,15 +74,16 @@ This is a technical view, not legal advice.
 
 | Measure | Value in the prototype |
 |---|---|
-| Independent confirmations | Reports from at least 3 different networks (IPv4 /24, IPv6 /48) with the same or the neighbouring delay. IPv4 and IPv6 are counted apart, because one phone often has both; the larger number counts |
-| Contradiction | The agreeing reports must be at least twice as many as those saying something else within the same 20 minutes |
+| Independent confirmations | Reports from at least 3 different networks (IPv4 /24, IPv6 /48) with the same or the neighbouring delay. IPv4 and IPv6 are counted apart, because one phone often has both; only the larger number counts |
+| Contradiction | The agreeing reports must be at least twice as many as those saying something else within the same 20 minutes. Here every report counts: when in doubt, nothing is shown |
 | Same network again | Replaces its earlier report; never counts twice |
 | Shown delay | The lower middle of the agreeing reports: rather too little than too much |
 | Reason | Only if at least 3 reports and more than half of the agreeing ones name the same |
 | Plausibility | The ride and stop must exist, and the vehicle must be able to be there now with that delay (± 15 minutes). Forecasts are refused |
 | Maximum delay | The top step counts up to 120 minutes; later reports are refused |
 | Rate limit | 12 reports per connection (IPv4 address, IPv6 /64) and 60 per network in 10 minutes |
-| Timetable lookups | 30 per minute for new reports and 20 for checking shown rides; answers kept for 2 to 3 minutes. This spares a free service, and limits the prototype to about 100 shown rides at a time |
+| Timetable lookups | 30 per minute for new reports and 20 for checking shown rides; answers kept for 2 to 3 minutes. This spares a free service |
+| Shown rides | At most 80 at a time, as many as can be checked again in time. A shown ride keeps its place, others wait |
 | Memory | Limited number of rides and reports; unconfirmed rides make room first |
 | Web pages | Cannot make their visitors send reports (JSON only, no cross-site permission) |
 
@@ -99,7 +100,8 @@ This is a technical view, not legal advice.
   before trying it.
 - **Someone can learn that a ride was just reported.** A very fast answer to a probe suggests that the ride was looked
   up in the last minutes, though not by whom.
-- **A distributed attack can block reporting** by using up the lookup budget or the table of the rate limiter. Trip planning is not affected.
+- **An attacker with many networks can block new reports** by using up the lookup budget, the table of the rate limiter
+  or the 80 places. On a bad day, 80 real rides would fill the places too; more needs our own timetable server. Trip planning is not affected.
 - **One train can have several trip IDs** when several feeds contain it. Reports under different IDs do not add up yet.
 - **The server cannot see every operator source** the app uses itself. Rule 1 therefore also has to hold in the app.
 
