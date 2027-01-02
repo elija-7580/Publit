@@ -7,6 +7,7 @@ import io.github.elija7580.publit.data.AlertPeriod
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
+import io.github.elija7580.publit.data.PlatformWord
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.TransitLabels
 import io.github.elija7580.publit.offline.OfflineAnswers
@@ -43,10 +44,25 @@ data class LiveRide(
      */
     val noTrack: Boolean = false,
 ) {
+    val isHeavyRail: Boolean get() = isHeavyRail(mode)
+
     companion object {
         /** Modes whose platform matters and is posted at the station. */
         fun needsTrack(mode: String, track: String?): Boolean =
-            track.isNullOrBlank() && io.github.elija7580.publit.data.PlatformWord.isRail(mode)
+            track.isNullOrBlank() && PlatformWord.isRail(mode)
+
+        /** A train on the railway (S-Bahn, regional, long-distance), not a metro. */
+        fun isHeavyRail(mode: String): Boolean = PlatformWord.isRail(mode) && mode != "SUBWAY"
+
+        /**
+         * Names to match a ride by. A train's number tells it apart where the line is spelled differently
+         * ("RE 38524" here, "RE10" there); short numbers could be a line, so only four digits and more count.
+         */
+        fun lines(names: List<String?>, tripShortName: String?, mode: String): List<String> {
+            val known = names.filterNotNull().filter { it.isNotEmpty() }
+            if (!isHeavyRail(mode) || tripShortName == null) return known
+            return known + LiveMatch.numbers(tripShortName).map { it.trimStart('0') }.filter { it.length >= 4 && it !in known }.sorted()
+        }
     }
 }
 
@@ -65,6 +81,12 @@ data class LiveFix(
 ) {
     val hasTimes get() = departure != null || cancelled
     val hasTrack get() = !track.isNullOrEmpty()
+    /** The source says the ride leaves from another platform than planned. */
+    val trackMoved: Boolean get() {
+        val now = TransitLabels.clean(track) ?: return false
+        val planned = TransitLabels.clean(plannedTrack) ?: return false
+        return !TransitLabels.samePlatform(now, planned)
+    }
 }
 
 interface LiveSource {
@@ -193,11 +215,17 @@ object LiveMatch {
 }
 
 object LiveMerge {
-    /** Keep a live platform from Transitous. A correction carries both platforms for the change indicator. */
+    /**
+     * Keep a live platform from Transitous. A correction carries both platforms for the change indicator. Sources
+     * write the same platform with and without its sections ("9", "9 D-G"): that is neither a correction nor a change.
+     */
     fun withPlatform(place: Place, track: String?, planned: String?, replacing: Boolean): Place {
-        val current = TransitLabels.clean(track) ?: return place
-        if (!replacing && !place.track.isNullOrBlank()) return place
-        return place.copy(track = current, scheduledTrack = place.scheduledTrack?.takeIf { it.isNotBlank() } ?: TransitLabels.clean(planned))
+        val new = TransitLabels.clean(track) ?: return place
+        val known = TransitLabels.clean(place.track)
+        if (!replacing && known != null) return place
+        val current = known?.takeIf { TransitLabels.samePlatform(it, new) } ?: new
+        val scheduled = TransitLabels.clean(place.scheduledTrack) ?: TransitLabels.clean(planned)
+        return place.copy(track = current, scheduledTrack = scheduled?.let { if (TransitLabels.samePlatform(it, current)) current else it })
     }
 
     fun adding(new: List<Alert>, old: List<Alert>?): List<Alert>? {
@@ -226,7 +254,7 @@ object LiveMerge {
             }
             if (fix.cancelled) l = l.copy(cancelled = true, liveSource = fix.source)
         }
-        val from = withPlatform(l.from, fix.track, fix.plannedTrack, replacing = !leg.realTime && fix.hasTimes)
+        val from = withPlatform(l.from, fix.track, fix.plannedTrack, replacing = !leg.realTime && (fix.hasTimes || fix.trackMoved))
         return l.copy(from = from, alerts = adding(fix.alerts, leg.alerts))
     }
 
@@ -269,7 +297,7 @@ object LiveMerge {
             }
             if (fix.cancelled) s = s.copy(cancelled = true, liveSource = fix.source)
         }
-        val place = withPlatform(s.place, fix.track, fix.plannedTrack, replacing = !st.realTime && fix.hasTimes)
+        val place = withPlatform(s.place, fix.track, fix.plannedTrack, replacing = !st.realTime && (fix.hasTimes || fix.trackMoved))
         return s.copy(place = place.copy(alerts = adding(fix.alerts, st.place.alerts)))
     }
 }
@@ -278,34 +306,49 @@ object LiveOverlay {
     @Volatile var enabled = true
 
     val sources: List<LiveSource> = listOf(WienerLinienSource, HafasSource.oebb, SearchChSource, EFASource.vrr,
-        HafasSource.vbb, HafasSource.rmv, HafasSource.vbn, HafasSource.nahsh, EFASource.vrn, ACTVSource, SLSource, CarrisMetropolitanaSource, TfLStatusSource)
-    val sourceNames get() = sources.map { it.name }
+        HafasSource.vbb, HafasSource.rmv, HafasSource.vbn, HafasSource.nahsh, EFASource.vrn,
+        EFASource.bayern, EFASource.vrrTrains, EFASource.bw, ACTVSource, SLSource, CarrisMetropolitanaSource, TfLStatusSource)
+    val sourceNames get() = sources.map { it.name }.distinct()
 
-    fun ride(leg: Leg) = LiveRide(leg.from.coordinate, leg.from.stopId, leg.from.name, listOfNotNull(leg.routeShortName, leg.displayName).filter { it.isNotEmpty() },
+    fun ride(leg: Leg) = LiveRide(leg.from.coordinate, leg.from.stopId, leg.from.name, LiveRide.lines(listOf(leg.routeShortName, leg.displayName), leg.tripShortName, leg.mode),
         leg.headsign, leg.scheduledStartTime ?: leg.startTime, leg.mode, leg.from.tz, leg.realTime, leg.tripId,
         LiveRide.needsTrack(leg.mode, leg.from.track))
 
-    fun ride(st: StopTime) = LiveRide(st.place.coordinate, st.place.stopId, st.place.name, listOfNotNull(st.routeShortName, st.displayName).filter { it.isNotEmpty() },
+    fun ride(st: StopTime) = LiveRide(st.place.coordinate, st.place.stopId, st.place.name, LiveRide.lines(listOf(st.routeShortName, st.displayName), st.tripShortName, st.mode),
         st.headsign, st.scheduledDepartureTime ?: st.departureTime, st.mode, st.place.tz, st.realTime, st.tripId,
         LiveRide.needsTrack(st.mode, st.place.track))
 
     fun wanted(r: LiveRide, now: Instant) = r.scheduled > now.minusSeconds(30 * 60) && sources.any { it.asks(r, now) }
 
-    /** Times from the first source that has them, alerts from all that cover the ride. */
-    suspend fun fix(r: LiveRide, now: Instant): LiveFix? {
+    /**
+     * Times from the first source that has them, alerts from all asked up to there. A train still without a platform
+     * then gets it from a later source; `partial` hands over the times before that, so they never wait for the platform.
+     */
+    suspend fun fix(r: LiveRide, now: Instant, sources: List<LiveSource> = this.sources, partial: (LiveFix) -> Unit = {}): LiveFix? {
         var result: LiveFix? = null
         val alerts = ArrayList<Alert>()
         for (src in sources) {
-            if (!src.asks(r, now)) continue
+            if (!src.asks(r, now) || (result != null && !src.fillsTracks)) continue
             val f = runCatching { src.fix(r, now) }.getOrNull() ?: continue
+            val known = result
+            if (known != null) {
+                if (!f.hasTrack) continue
+                result = known.copy(track = f.track, plannedTrack = f.plannedTrack)
+                break
+            }
             alerts += f.alerts
-            // For a train without a platform, the platform alone is news too.
-            if (result == null && (f.hasTimes || (r.noTrack && f.hasTrack))) result = f
-            if (result != null) break
+            // For a train without a platform, the platform alone is news too, and so is another platform than planned.
+            if (!f.hasTimes && !(r.noTrack && f.hasTrack) && !(PlatformWord.isRail(r.mode) && f.trackMoved)) continue
+            result = f
+            if (!misses(f, r)) break
+            partial(f.copy(alerts = LiveMerge.adding(alerts, null).orEmpty()))
         }
         if (result == null && alerts.isNotEmpty()) result = LiveFix(source = "")
         return result?.copy(alerts = LiveMerge.adding(alerts, null).orEmpty())
     }
+
+    /** The train has its time, but still no platform. */
+    private fun misses(fix: LiveFix, r: LiveRide) = r.noTrack && !fix.hasTrack && !fix.cancelled
 
     /** Rides side by side; what arrived within `budget` ms. Late answers still fill the caches. */
     @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
@@ -315,7 +358,7 @@ object LiveOverlay {
     suspend fun lookupChecked(rides: List<LiveRide>, now: Instant, budget: Long): Pair<Map<LiveRide, LiveFix>, Boolean> {
         if (rides.isEmpty()) return emptyMap<LiveRide, LiveFix>() to true
         val results = ConcurrentHashMap<LiveRide, LiveFix>()
-        val jobs = rides.map { r -> GlobalScope.async(Dispatchers.IO) { fix(r, now)?.let { results[r] = it } } }
+        val jobs = rides.map { r -> GlobalScope.async(Dispatchers.IO) { fix(r, now, partial = { results[r] = it })?.let { results[r] = it } } }
         val complete = withTimeoutOrNull(budget) { jobs.awaitAll() } != null
         return HashMap(results) to complete
     }
@@ -340,10 +383,13 @@ object LiveOverlay {
         show(mergedStopTimes(list, first, now))
         if (complete) return
         // Keep the first corrections even if the second lookup only returns other rides.
-        val remaining = rides.filterNot { it in first }
+        // A train with its time but no platform yet is asked again too.
+        val remaining = rides.filter { r -> first[r]?.let { misses(it, r) } ?: true }
         if (remaining.isEmpty()) return
         val (rest, _) = lookup(remaining, now, maxOf(budget - QUICK_BUDGET, 500L))
-        if (rest.isNotEmpty()) show(mergedStopTimes(list, first + rest, now))
+        if (rest.isEmpty()) return
+        val better = rest.filter { (r, late) -> late.hasTimes || first[r]?.hasTimes != true }
+        show(mergedStopTimes(list, first + better, now))
     }
 
     private fun mergedStopTimes(list: List<StopTime>, fixes: Map<LiveRide, LiveFix>, now: Instant): List<StopTime> {

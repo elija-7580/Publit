@@ -301,6 +301,22 @@ enum TransitLabels {
         value.uppercased().filter { $0.isLetter || $0.isNumber }
     }
 
+    /// The same platform in two spellings. One source names the sections a train stops at ("9 D-G"), another
+    /// only the platform ("9"); two different sections ("9 A-C", "9 D-G") stay different.
+    static func samePlatform(_ a: String, _ b: String) -> Bool {
+        if identity(a) == identity(b) { return true }
+        let (x, y) = (sections(a), sections(b))
+        return x.platform == y.platform && x.named != y.named
+    }
+
+    /// "9 D-G" → platform "9" with its sections named; "9", "1a" and "9 Süd" have none.
+    private static func sections(_ value: String) -> (platform: String, named: Bool) {
+        let words = value.uppercased().split(whereSeparator: \.isWhitespace)
+        guard words.count > 1, words[0].allSatisfy(\.isNumber),
+              words.dropFirst().joined().allSatisfy({ ("A"..."I").contains($0) || $0 == "-" }) else { return (identity(value), false) }
+        return (String(words[0]), true)
+    }
+
     /// The line name as riders know it. Paris publishes its two short metro lines as "3B" and "7B";
     /// on the platforms and maps they are "3bis" and "7bis".
     static func lineName(_ raw: String?, mode: String) -> String? {

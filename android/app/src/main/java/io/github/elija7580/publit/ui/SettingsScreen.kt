@@ -456,6 +456,8 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                                 "VBN" to ("Lower Saxony and Bremen" to "Live times of buses, trams and trains where Transitous has none"),
                                 "NAH.SH" to ("Schleswig-Holstein" to "Live times of buses, trams and trains where Transitous has none"),
                                 "VRN" to ("Rhineland-Palatinate" to "Live times of buses, trams and trains where Transitous has none"),
+                                "NVBW" to ("Baden-Württemberg" to "Platforms and live times of trains where Transitous has none"),
+                                "Bahnland Bayern" to ("Bavaria" to "Platforms and live times of trains where Transitous has none"),
                                 "ACTV" to ("Venice" to "Live times of waterbuses and buses"),
                                 "SL" to ("Stockholm" to "Live departures and disruptions"),
                                 "Carris Metropolitana" to ("Lisbon area" to "Live times of buses around Lisbon"),

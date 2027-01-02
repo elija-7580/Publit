@@ -20,6 +20,8 @@ struct LiveSourcesView: View {
         Source(name: "VBN", area: L10n.t("Lower Saxony and Bremen"), what: L10n.t("Live times of buses, trams and trains where Transitous has none")),
         Source(name: "NAH.SH", area: L10n.t("Schleswig-Holstein"), what: L10n.t("Live times of buses, trams and trains where Transitous has none")),
         Source(name: "VRN", area: L10n.t("Rhineland-Palatinate"), what: L10n.t("Live times of buses, trams and trains where Transitous has none")),
+        Source(name: "NVBW", area: L10n.t("Baden-Württemberg"), what: L10n.t("Platforms and live times of trains where Transitous has none")),
+        Source(name: "Bahnland Bayern", area: L10n.t("Bavaria"), what: L10n.t("Platforms and live times of trains where Transitous has none")),
         Source(name: "ACTV", area: L10n.t("Venice"), what: L10n.t("Live times of waterbuses and buses")),
         Source(name: "SL", area: L10n.t("Stockholm"), what: L10n.t("Live departures and disruptions")),
         Source(name: "Carris Metropolitana", area: L10n.t("Lisbon area"), what: L10n.t("Live times of buses around Lisbon")),

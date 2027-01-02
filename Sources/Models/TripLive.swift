@@ -179,7 +179,7 @@ extension TripLive {
         guard stops.indices.contains(left), let scheduled = stops[left].scheduledDeparture ?? stops[left].departure else { return nil }
         let stop = stops[left]
         return LiveRide(point: stop.coordinate, stopId: stop.stopId, stopName: stop.name,
-                        lines: [leg.routeShortName, leg.displayName].compactMap { $0 }.filter { !$0.isEmpty },
+                        lines: LiveRide.lines([leg.routeShortName, leg.displayName], tripShortName: leg.tripShortName, mode: leg.mode),
                         headsign: leg.headsign, scheduled: scheduled, mode: leg.mode, tz: stop.tz, live: false, tripId: leg.tripId,
                         noTrack: LiveRide.needsTrack(mode: leg.mode, track: stop.track))
     }
