@@ -287,8 +287,14 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                 item {
                     var dirApp by remember { mutableStateOf(io.github.elija7580.publit.DirectionsApp.current(context)) }
                     var nearbyMap by remember { mutableStateOf(prefs.getBoolean(NEARBY_MAP_KEY, true)) }
+                    // #510: the same choice as the hide key on the map itself.
+                    var mapAtTop by rememberMapAtTop()
+                    Group(null, footer = listOf(L10n.t("The map above the list on Nearby, stops, routes, trips and lines. While it is hidden, it is not loaded and the list has the room. “Show map” brings it back."))) {
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.Map, L10n.t("Map at the top"), mapAtTop) { mapAtTop = it }
+                    }
+                    Spacer(Modifier.height(12.dp))
                     Group(L10n.t("Nearby")) {
-                        SwitchRow(androidx.compose.material.icons.Icons.Filled.Map, L10n.t("Map"), nearbyMap) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
+                        SwitchRow(androidx.compose.material.icons.Icons.Filled.Map, L10n.t("Map"), nearbyMap, enabled = mapAtTop) { nearbyMap = it; prefs.edit().putBoolean(NEARBY_MAP_KEY, it).apply() }
                     }
                     // Wish #41: the nearby widget by station, both directions of a street stop together.
                     var byStation by remember { mutableStateOf(prefs.getBoolean(io.github.elija7580.publit.widget.NearbyWidget.BY_STATION_KEY, false)) }
@@ -510,7 +516,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     /** Opens `OfflineTimetablesScreen`, a screen of its own. */
     OFFLINE("Offline timetables", Icons.Filled.Download, listOf("Offline timetables", "Download timetables for offline use")),
-    MAP("Map", Icons.Filled.Map, listOf("Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
+    MAP("Map", Icons.Filled.Map, listOf("Map at the top", "Nearby", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
     DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),
     DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),

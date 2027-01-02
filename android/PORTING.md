@@ -765,3 +765,11 @@ Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/Of
 
 - #486: `AlternativesCard` (Alternativen bei „off the route“, „Missed it?“, Ausfall) hat unter den Verbindungen von hier „Earlier connections“: Suche ab 20 min vor jetzt, `TripAlternative.earlierChoices` in `data/TripGuide.kt` (Port aus `CityGuide.swift`) behält bis zu fünf Verbindungen, deren erste Fahrt in den letzten 20 min abfuhr oder gerade abfährt, die jüngste zuerst; „Switch“ wie sonst. Die Zeile je Verbindung ist jetzt `AlternativeChoice`. Test: `FasterWayTest.earlierConnectionsHoldTheRunsThatJustLeft`. Kein neuer Text. Nicht am Gerät getestet.
 - #487: Kein Land ließ sich laden: `File.createTempFile` verlangt ein Präfix aus mindestens drei Zeichen, die Länder-IDs haben zwei, jeder Download endete mit „The download was incomplete“. Jetzt `OfflineDownload.partFile` mit Präfix `<id>-download-`. Test: `OfflineTimetableTest.downloadFileForATwoLetterCountry`.
+
+## Karte oben ausblenden (#510, 02.01.2027)
+
+- [x] `data/MapAtTop.kt` (iOS `MapAtTop.swift`, Schlüssel `mapAtTop`, Standard: sichtbar), Test `MapAtTopTest` mit denselben Fällen wie iOS.
+- [x] `ui/SharedComponents.kt`: `MapHero` hat neben der Vergrößern-Taste „Hide map“; ausgeblendet wird die Karte nicht komponiert, an ihrer Stelle steht `ShowMapKey` („Show map“). Gilt damit ohne Änderung an den Screens für Haltestelle, Fahrt, Linie, Route und Go now. `rememberMapAtTop` hält alle Screens und die Einstellungen gleich; `MapRoundKey` nimmt ein Symbol.
+- [x] Nearby (`NearbyMapLayout`): „Hide map“ in der oberen Tastenreihe; ausgeblendet die reine Liste (wie mit „Map“ aus) mit „Show map“ als erster Zeile. Wer „Map“ unter Nearby abgeschaltet hat, sieht dort wie bisher nur die Liste.
+- [x] Einstellungen → Map → „Map at the top“, auch in der Suche.
+- Unverändert: Stationskarte und Live-Fahrt (`GuideMap` gehört zur Führung). Nur kompiliert und Unit-Tests; nicht am Gerät getestet.

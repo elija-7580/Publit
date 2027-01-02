@@ -534,8 +534,11 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
     // The map as the screen and the board as a sheet over it, like the live trip (Settings → Nearby → Map).
     val mapOn = remember { context.getSharedPreferences("publit", android.content.Context.MODE_PRIVATE).getBoolean(NEARBY_MAP_KEY, true) }
     val located = state.access != LocationAccess.NOT_ASKED && state.servicesOn
-    if (mapOn && located) {
-        NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, header = { WhereToRow(onWhereTo, onAboard) }) {
+    // Hidden with its key (#510): the plain list, headed by the key that brings the map back.
+    var mapAtTop by rememberMapAtTop()
+    val mapSlot = io.github.elija7580.publit.data.MapAtTop.slot(hasMap = mapOn && located, shown = mapAtTop)
+    if (mapSlot == io.github.elija7580.publit.data.MapAtTop.Slot.MAP) {
+        NearbyMapLayout(state, onOpenMap, onSettings, onOpenStop, onHide = { mapAtTop = false }, header = { WhereToRow(onWhereTo, onAboard) }) {
             nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo = null, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, commute = commute, commuteDeparts = commuteDeparts, onCommute = onCommute, onSettingsApp = {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -572,6 +575,7 @@ fun NearbyScreen(vm: NearbyViewModel, onOpenMap: () -> Unit = {}, onSettings: ()
             else -> PullToRefreshBox(isRefreshing = false, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
+                    if (mapSlot == io.github.elija7580.publit.data.MapAtTop.Slot.SHOW_KEY) item("showMap") { ShowMapKey { mapAtTop = true } }
                     nearbyBoard(this, state, vm, now, pinned, nextTrip, appointment, onAppointment, onWhereTo, onAboard, onOpenSaved, onRoute, onOpenTrip, onOpenStop, commute = commute, commuteDeparts = commuteDeparts, onCommute = onCommute, onSettingsApp = {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

@@ -112,6 +112,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Job | iOS | Android |
 |---|---|---|
 | Map at the top of a screen (edge to edge, fades into the cards, expand key, full map) | `MapHeroSpace` + `inkList(hero:)` | `MapHero` + `FullMap` |
+| Hide that map and bring it back (one choice for every screen, #510; hidden = not built, a "Show map" chip in its place) | built into `MapHeroSpace` + `inkList(hero:)` (`MapAtTop`) | built into `MapHero` (`MapAtTop`, `rememberMapAtTop`, `ShowMapKey`) |
 | Map of a stop (stop or platforms, you) | `StopMap` | `PublitMap` in `MapHero` |
 | Map look from Settings | `publitMapStyle()` | `PublitMap(base:)` |
 | Disruptions on a route, ride or line map (red dashed closed stretch, warning sign at a stop) | `DisruptionMarks` (`DisruptionMap`) | `DisruptionMarks` (`DisruptionMap`) |

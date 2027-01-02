@@ -55,6 +55,7 @@ var core = [
     "Models/RunSwitch.swift",
     "Models/TripTrace.swift",
     "Models/MapLayers.swift",
+    "Models/MapAtTop.swift",
     "Models/MapTiles.swift",
     "Models/VehicleIcons.swift",
     "Views/Map/VehicleIconArt.swift",

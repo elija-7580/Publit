@@ -267,7 +267,7 @@ enum CloudSettings {
         "getOffAlert", "rideCheck", "estimateUnderground", "liveActivityStops", "routeTimelines", "routeOptions",
         "smartRouting", "smartTransferMinutes", "smartWalkWeight", "smartExtraTransfer", "smartFlatWalks", "smartRoadTraffic",
         // Map
-        "nearbyMap", "mapProvider", "mapBase", "map3D", "mapPOI", "mapTraffic", "mapLines", "mapVehicles", "mapVehicleIcons",
+        "nearbyMap", MapAtTop.defaultsKey, "mapProvider", "mapBase", "map3D", "mapPOI", "mapTraffic", "mapLines", "mapVehicles", "mapVehicleIcons",
         "mapOverviewLines", "mapOverviewVehiclesOn", "mapSharing", "directionsApp",
         // Stations
         "stationPlatformMap", "stationBoardByPlatform", "stationChangeGuide", "stationPhotos", "nearbyLessModes", "nearbyHiddenStops", "nearbyHiddenLines", "nearbyFoldedStops", "nearbySoonestFirst",

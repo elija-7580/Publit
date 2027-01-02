@@ -52,7 +52,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .travel: return ["Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Detect rides automatically", "Route options", "Show connection timelines", "How to read connections",
                               "Smart routing", "Road traffic for buses", "Changes", "Calendar", "Appointments as destinations"]
         case .offline: return ["Offline timetables", "Download timetables for offline use"]
-        case .map: return ["Nearby", "Map provider", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
+        case .map: return ["Map at the top", "Nearby", "Map provider", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
                            "Open directions in"]
         case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos", "Show less in Nearby", "Hidden stops"]
         case .search: return ["Place search", "Google API key"]
