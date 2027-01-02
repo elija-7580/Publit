@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Platforms of trains in all of Germany** (#436, `EFASource`): a train that reaches Publit without a platform now gets it from Bahnland Bayern, VRR or NVBW, with a platform change where the source knows it (reliably in NRW, Bavaria and Baden-Württemberg, elsewhere partly). "9" and "9 D-G" no longer count as a change. Trains are also matched by their number. iOS and Android.
 - **VoiceOver, the rest of #300** (wish #43): the live trip also says a delay of the ride ahead ("U6 is 5 min late.") and "Get off here: …" at the stop; the get-off alert's title is now "Get off at <stop>"; the compass and voice keys on the map say when they are on; Settings → Travel explains the get-off alert in one line.
 - **Take the next one** (#324, wish #47, `SkipRide`): in the route details, a ride you won't catch is swiped aside ("Next one") or skipped with "Take the next one": the legs before it stay, and the rest is planned again from its stop after it leaves.
 - **Walk hint opens the map** (#322, wish #49): on the live trip, a tap on the walk's "450 m · 6 min" lowers the panel and shows the way on the map; on the walk you are on, the map follows you and turns with you.

@@ -471,7 +471,11 @@ object SearchChSource : LiveSource {
 }
 
 /** A German transport association's EFA departure monitor (rapidJSON, no key), matched by DHID. */
-class EFASource(override val name: String, private val endpoint: String, private val regions: List<String>) : LiveSource {
+class EFASource(
+    override val name: String, private val endpoint: String, private val regions: List<String>,
+    /** Only asked for trains: outside its own area the server knows the railway, not the local buses. */
+    private val trainsOnly: Boolean = false,
+) : LiveSource {
     override val horizon = 2 * 3600L
     override val onlyWithoutLive = true
     /** The departure monitor has every train's platform ("9 D-G"), also where Transitous has none. */
@@ -482,10 +486,25 @@ class EFASource(override val name: String, private val endpoint: String, private
         private val boards = TTLCache<List<LiveDeparture>>(160)
         val vrr = EFASource("VRR", "https://efa.vrr.de/standard/XML_DM_REQUEST", listOf("de:05"))
         val vrn = EFASource("VRN", "https://www.vrn.de/mngvrn/XML_DM_REQUEST", listOf("de:07"))
+
+        // Trains in the rest of Germany (wish #436). Many reach Transitous without a platform. Compared with the
+        // station boards on 02.01.2027: Bahnland Bayern knows platform changes in Bavaria, NVBW in Baden-Württemberg,
+        // VRR at part of the stations elsewhere. NVBW has the planned platforms everywhere, so it is asked last.
+        val bayern = EFASource("Bahnland Bayern", "https://bahnland-bayern.de/efa/XML_DM_REQUEST", listOf("de:09"), trainsOnly = true)
+        val vrrTrains = EFASource(vrr.name, vrr.endpoint,
+            listOf("01", "02", "03", "04", "06", "10", "11", "12", "13", "14", "15", "16").map { "de:$it" }, trainsOnly = true)
+        val bw = EFASource("NVBW", "https://www.efa-bw.de/nvbw/XML_DM_REQUEST", listOf("de:"), trainsOnly = true)
+
+        /**
+         * Trains, S-Bahn and long-distance trains only. Servers cap a board (VRR at 40 departures, whatever `limit`
+         * says): at a big station trams and buses fill it within 20 minutes; trains alone reach much further.
+         */
+        private val RAIL_ONLY = "&includedMeans=checkbox" + listOf(0, 1, 13, 14, 15, 16, 18).joinToString("") { "&inclMOT_$it=1" }
     }
 
     override fun covers(ride: LiveRide): Boolean {
         if (ride.tz != null && ride.tz != TZ) return false
+        if (trainsOnly && !ride.isHeavyRail) return false
         val id = ride.stopId?.let(::dhid) ?: return false
         return regions.any { id.startsWith(it) }
     }
@@ -494,14 +513,17 @@ class EFASource(override val name: String, private val endpoint: String, private
         val id = ride.stopId?.let(::dhid) ?: return null
         val start = Instant.ofEpochSecond(ride.scheduled.epochSecond / 1800 * 1800 - 120)
         val z = start.atZone(ZoneId.of(TZ))
-        val deps = boards.value("$name|$id|${start.epochSecond}", 30) {
+        val deps = boards.value("$name|$id|${start.epochSecond}" + if (ride.isHeavyRail) "|rail" else "", 30) {
             val url = "$endpoint?outputFormat=rapidJSON&type_dm=stop&name_dm=" + java.net.URLEncoder.encode(id, "UTF-8") +
                 "&mode=direct&useRealtime=1&depType=stopEvents&itdDate=" + z.format(DateTimeFormatter.ofPattern("yyyyMMdd")) +
-                "&itdTime=" + z.format(DateTimeFormatter.ofPattern("HHmm")) + "&limit=120"
+                "&itdTime=" + z.format(DateTimeFormatter.ofPattern("HHmm")) + "&limit=120" +
+                if (ride.isHeavyRail) RAIL_ONLY else ""
             J.objs(JSONObject(LiveHTTP.text(url)).optJSONArray("stopEvents")).mapNotNull { e ->
                 val scheduled = iso(J.str(e, "departureTimeBaseTimetable") ?: J.str(e, "departureTimePlanned")) ?: return@mapNotNull null
                 val t = e.optJSONObject("transportation")
-                val lines = listOfNotNull(J.str(t, "number"), J.str(t, "disassembledName"), J.str(t, "name")).map { it.trim() }.filter { it.isNotEmpty() }
+                // Line, product and train number: any of them may be the name Transitous uses.
+                val lines = listOfNotNull(J.str(t, "number"), J.str(t, "disassembledName"), J.str(t, "name"),
+                    J.str(t?.optJSONObject("properties"), "trainNumber")).map { it.trim() }.filter { it.isNotEmpty() }
                 if (lines.isEmpty()) return@mapNotNull null
                 val status = J.strs(e.optJSONArray("realtimeStatus"))
                 val cancelled = e.optBoolean("isCancelled") || "TRIP_CANCELLED" in status || "STOP_CANCELLED" in status

@@ -169,6 +169,24 @@ object TransitLabels {
     fun clean(value: String?): String? = value?.trim()?.takeIf { it.isNotEmpty() }
     fun identity(value: String): String = value.uppercase().filter { it.isLetterOrDigit() }
 
+    /**
+     * The same platform in two spellings. One source names the sections a train stops at ("9 D-G"), another only
+     * the platform ("9"); two different sections ("9 A-C", "9 D-G") stay different.
+     */
+    fun samePlatform(a: String, b: String): Boolean {
+        if (identity(a) == identity(b)) return true
+        val (x, xNamed) = sections(a)
+        val (y, yNamed) = sections(b)
+        return x == y && xNamed != yNamed
+    }
+
+    /** "9 D-G" → platform "9" with its sections named; "9", "1a" and "9 Süd" have none. */
+    private fun sections(value: String): Pair<String, Boolean> {
+        val words = value.uppercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val named = words.size > 1 && words[0].all { it.isDigit() } && words.drop(1).joinToString("").all { it in 'A'..'I' || it == '-' }
+        return if (named) words[0] to true else identity(value) to false
+    }
+
     /*
      * Austrian regional trains (ÖBB feed in Transitous): the feed puts the train number in the short name
      * ("REX 2855", "R 6050"), which changes with every run, while people and the ÖBB app know the line

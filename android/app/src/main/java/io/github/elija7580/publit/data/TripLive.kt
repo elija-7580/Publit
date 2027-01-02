@@ -178,7 +178,7 @@ object TripLive {
         } ?: 0
         val stop = stops.getOrNull(left) ?: return null
         val scheduled = stop.scheduledDeparture ?: stop.departure ?: return null
-        return LiveRide(stop.coordinate, stop.stopId, stop.name, listOfNotNull(leg.routeShortName, leg.displayName).filter { it.isNotEmpty() },
+        return LiveRide(stop.coordinate, stop.stopId, stop.name, LiveRide.lines(listOf(leg.routeShortName, leg.displayName), leg.tripShortName, leg.mode),
             leg.headsign, scheduled, leg.mode, stop.tz, live = false, tripId = leg.tripId,
             noTrack = LiveRide.needsTrack(leg.mode, stop.track))
     }

@@ -6,7 +6,8 @@ import FoundationNetworking
 // Extra real-time sources for regions where Transitous has timetables but (almost) no live data:
 // Austria (ÖBB/VAO), Vienna (Wiener Linien), Switzerland (search.ch), in Germany North Rhine-Westphalia
 // (VRR), Berlin/Brandenburg (VBB), Hesse (RMV), Lower Saxony/Bremen (VBN), Schleswig-Holstein (NAH.SH)
-// and Rhineland-Palatinate (VRN), Venice (ACTV), Stockholm (SL), the Lisbon area (Carris Metropolitana)
+// and Rhineland-Palatinate (VRN), trains in Bavaria (Bahnland Bayern), Baden-Württemberg (NVBW) and the rest
+// of Germany (VRR and NVBW again: platforms above all), Venice (ACTV), Stockholm (SL), the Lisbon area (Carris Metropolitana)
 // and London (TfL line status).
 // Transitous stays the router; these only correct times, cancellations, platforms and add alerts
 // to rides it already found. A live time from Transitous always wins.
@@ -16,7 +17,7 @@ struct LiveRide: Sendable, Hashable {
     let point: LatLon
     let stopId: String?
     let stopName: String
-    /// Line names as Transitous gives them (short name, display name).
+    /// Line names as Transitous gives them (short name, display name), for a train also its number.
     let lines: [String]
     let headsign: String?
     let scheduled: Date
@@ -34,6 +35,20 @@ struct LiveRide: Sendable, Hashable {
     /// Modes whose platform matters and is posted at the station.
     static func needsTrack(mode: String, track: String?) -> Bool {
         TransitLabels.clean(track) == nil && PlatformWord.isRail(mode)
+    }
+
+    /// A train on the railway (S-Bahn, regional, long-distance), not a metro.
+    var isHeavyRail: Bool { Self.isHeavyRail(mode) }
+    static func isHeavyRail(_ mode: String) -> Bool { PlatformWord.isRail(mode) && mode != "SUBWAY" }
+
+    /// Names to match a ride by. A train's number tells it apart where the line is spelled differently
+    /// ("RE 38524" here, "RE10" there); short numbers could be a line, so only four digits and more count.
+    static func lines(_ names: [String?], tripShortName: String?, mode: String) -> [String] {
+        let known = names.compactMap { $0 }.filter { !$0.isEmpty }
+        guard isHeavyRail(mode), let tripShortName else { return known }
+        let numbers = LiveMatch.numbers(tripShortName).map { String($0.drop { $0 == "0" }) }
+            .filter { $0.count >= 4 && !known.contains($0) }
+        return known + numbers.sorted()
     }
 }
 
@@ -64,6 +79,11 @@ struct LiveFix: Sendable, Hashable {
 
     var hasTimes: Bool { departure != nil || cancelled }
     var hasTrack: Bool { !(track ?? "").isEmpty }
+    /// The source says the ride leaves from another platform than planned.
+    var trackMoved: Bool {
+        guard let now = TransitLabels.clean(track), let planned = TransitLabels.clean(plannedTrack) else { return false }
+        return !TransitLabels.samePlatform(now, planned)
+    }
 }
 
 protocol LiveSource: Sendable {
@@ -210,13 +230,15 @@ enum LiveMatch {
 
 enum LiveMerge {
     /// Keep a live platform from Transitous. When accepting a correction, take the
-    /// timetable platform along so the board and the route can both show the change.
+    /// timetable platform along so the board and the route can both show the change. Sources write the
+    /// same platform with and without its sections ("9", "9 D-G"): that is neither a correction nor a change.
     static func applyPlatform(_ current: String?, planned: String?, to place: inout Place, replacing: Bool) {
-        guard let track = TransitLabels.clean(current), replacing || TransitLabels.clean(place.track) == nil else { return }
+        let known = TransitLabels.clean(place.track)
+        guard let new = TransitLabels.clean(current), replacing || known == nil else { return }
+        let track = known.flatMap { TransitLabels.samePlatform($0, new) ? $0 : nil } ?? new
         place.track = track
-        if TransitLabels.clean(place.scheduledTrack) == nil {
-            place.scheduledTrack = TransitLabels.clean(planned)
-        }
+        place.scheduledTrack = (TransitLabels.clean(place.scheduledTrack) ?? TransitLabels.clean(planned))
+            .map { TransitLabels.samePlatform($0, track) ? track : $0 }
     }
 
     static func merge(_ leg: Leg, _ fix: LiveFix) -> Leg {
@@ -247,7 +269,7 @@ enum LiveMerge {
                 l.liveSource = fix.source
             }
         }
-        applyPlatform(fix.track, planned: fix.plannedTrack, to: &l.from, replacing: !leg.realTime && fix.hasTimes)
+        applyPlatform(fix.track, planned: fix.plannedTrack, to: &l.from, replacing: !leg.realTime && (fix.hasTimes || fix.trackMoved))
         l.alerts = adding(fix.alerts, to: leg.alerts)
         return l
     }
@@ -316,7 +338,7 @@ enum LiveMerge {
             }
             if fix.cancelled { s.cancelled = true; s.liveSource = fix.source }
         }
-        applyPlatform(fix.track, planned: fix.plannedTrack, to: &s.place, replacing: !st.realTime && fix.hasTimes)
+        applyPlatform(fix.track, planned: fix.plannedTrack, to: &s.place, replacing: !st.realTime && (fix.hasTimes || fix.trackMoved))
         s.place.alerts = adding(fix.alerts, to: st.place.alerts)
         return s
     }
@@ -330,21 +352,25 @@ enum LiveOverlay {
 
     static let sources: [any LiveSource] = [WienerLinienSource(), HafasSource.oebb, SearchChSource(), EFASource.vrr,
                                             HafasSource.vbb, HafasSource.rmv, HafasSource.vbn, HafasSource.nahsh, EFASource.vrn,
+                                            EFASource.bayern, EFASource.vrrTrains, EFASource.bw,
                                             ACTVSource(), SLSource(), CarrisMetropolitanaSource(), TfLStatusSource()]
 
     /// Names of all extra sources, for the credits in Settings.
-    static var sourceNames: [String] { sources.map { $0.name } }
+    static var sourceNames: [String] {
+        var seen = Set<String>()
+        return sources.map { $0.name }.filter { seen.insert($0).inserted }
+    }
 
     static func ride(_ leg: Leg) -> LiveRide {
         LiveRide(point: leg.from.coordinate, stopId: leg.from.stopId, stopName: leg.from.name,
-                 lines: [leg.routeShortName, leg.displayName].compactMap { $0 }.filter { !$0.isEmpty },
+                 lines: LiveRide.lines([leg.routeShortName, leg.displayName], tripShortName: leg.tripShortName, mode: leg.mode),
                  headsign: leg.headsign, scheduled: leg.scheduledStartTime, mode: leg.mode, tz: leg.from.tz, live: leg.realTime,
                  tripId: leg.tripId, noTrack: LiveRide.needsTrack(mode: leg.mode, track: leg.from.track))
     }
 
     static func ride(_ st: StopTime) -> LiveRide {
         LiveRide(point: st.place.coordinate, stopId: st.place.stopId, stopName: st.place.name,
-                 lines: [st.routeShortName, st.displayName].compactMap { $0 }.filter { !$0.isEmpty },
+                 lines: LiveRide.lines([st.routeShortName, st.displayName], tripShortName: st.tripShortName, mode: st.mode),
                  headsign: st.headsign, scheduled: st.scheduledDepartureTime ?? st.departureTime, mode: st.mode, tz: st.place.tz,
                  live: st.realTime, tripId: st.tripId, noTrack: LiveRide.needsTrack(mode: st.mode, track: st.place.track))
     }
@@ -354,22 +380,38 @@ enum LiveOverlay {
         return sources.contains { $0.asks(ride, now: now) }
     }
 
-    /// Everything the sources know about one ride: times from the first that has them,
-    /// alerts from all that cover it.
-    static func fix(for ride: LiveRide, now: Date) async -> LiveFix? {
+    /// Everything the sources know about one ride: times from the first that has them, alerts from
+    /// all asked up to there. A train still without a platform then gets it from a later source;
+    /// `partial` hands over the times before that, so they never wait for the platform.
+    static func fix(for ride: LiveRide, now: Date, sources: [any LiveSource] = LiveOverlay.sources,
+                    partial: (LiveFix) async -> Void = { _ in }) async -> LiveFix? {
         var result: LiveFix?
         var alerts: [Alert] = []
         for source in sources where source.asks(ride, now: now) {
+            if result != nil, !source.fillsTracks { continue }
             guard let f = try? await source.fix(for: ride, now: now) else { continue }
+            if result != nil {
+                guard f.hasTrack else { continue }
+                result?.track = f.track
+                result?.plannedTrack = f.plannedTrack
+                break
+            }
             alerts += f.alerts
-            // Times from the first source that has them; for a train without a platform, the platform alone is news too.
-            if result == nil, f.hasTimes || (ride.noTrack && f.hasTrack) { result = f }
-            if result != nil { break }
+            // For a train without a platform, the platform alone is news too, and so is another platform than planned.
+            guard f.hasTimes || (ride.noTrack && f.hasTrack) || (PlatformWord.isRail(ride.mode) && f.trackMoved) else { continue }
+            result = f
+            guard misses(f, ride) else { break }
+            var early = f
+            early.alerts = LiveMerge.adding(alerts, to: nil) ?? []
+            await partial(early)
         }
         if result == nil, !alerts.isEmpty { result = LiveFix(source: "") }
         result?.alerts = LiveMerge.adding(alerts, to: nil) ?? []
         return result
     }
+
+    /// The train has its time, but still no platform.
+    private static func misses(_ fix: LiveFix, _ ride: LiveRide) -> Bool { ride.noTrack && !fix.hasTrack && !fix.cancelled }
 
     /// Looks up rides side by side and returns what arrived within `budget`. Late answers
     /// still land in the caches, so the next refresh has them.
@@ -383,7 +425,7 @@ enum LiveOverlay {
         let box = Collector()
         for r in rides {
             Task.detached(priority: .utility) {
-                let found = await LiveOverlay.fix(for: r, now: now)
+                let found = await LiveOverlay.fix(for: r, now: now, partial: { await box.note(r, $0) })
                 await box.put(r, found)
             }
         }
@@ -400,6 +442,8 @@ enum LiveOverlay {
     private actor Collector {
         var results: [LiveRide: LiveFix] = [:]
         var count = 0
+        /// A first answer; the ride is still being asked.
+        func note(_ r: LiveRide, _ f: LiveFix) { results[r] = f }
         func put(_ r: LiveRide, _ f: LiveFix?) { count += 1; if let f { results[r] = f } }
     }
 
@@ -477,11 +521,12 @@ enum LiveOverlay {
         await show(merged(res, first.fixes, now: now))
         guard !first.complete, !Task.isCancelled else { return }
         // Keep the first corrections even if the second lookup only returns other rides.
-        let remaining = rides.filter { first.fixes[$0] == nil }
+        // A train with its time but no platform yet is asked again too.
+        let remaining = rides.filter { r in first.fixes[r].map { misses($0, r) } ?? true }
         guard !remaining.isEmpty else { return }
         let rest = await lookup(remaining, now, max(budget - quickBudget, 0.5))
         guard !Task.isCancelled, !rest.fixes.isEmpty else { return }
-        let all = first.fixes.merging(rest.fixes) { early, _ in early }
+        let all = first.fixes.merging(rest.fixes) { early, late in late.hasTimes || !early.hasTimes ? late : early }
         await show(merged(res, all, now: now))
     }
 

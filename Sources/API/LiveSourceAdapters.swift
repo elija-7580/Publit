@@ -646,6 +646,8 @@ struct EFASource: LiveSource {
     let endpoint: URL
     /// DHID prefixes the server has live data for ("de:05" = North Rhine-Westphalia).
     let regions: [String]
+    /// Only asked for trains: outside its own area the server knows the railway, not the local buses.
+    var trainsOnly = false
     static let tz = "Europe/Berlin"
     private static let boards = TTLCache<[LiveDeparture]>(limit: 160)
     private static let day = J.formatter("yyyyMMdd", tz)
@@ -657,8 +659,20 @@ struct EFASource: LiveSource {
     /// VRN: Rhineland-Palatinate's Palatinate and Rhine-Neckar operators.
     static let vrn = EFASource(name: "VRN", endpoint: URL(string: "https://www.vrn.de/mngvrn/XML_DM_REQUEST")!, regions: ["de:07"])
 
+    // Trains in the rest of Germany (wish #436). Many reach Transitous without a platform. Compared with the
+    // station boards on 02.01.2027: Bahnland Bayern knows platform changes in Bavaria, NVBW in Baden-Württemberg,
+    // VRR at part of the stations elsewhere. NVBW has the planned platforms everywhere, so it is asked last.
+    static let bayern = EFASource(name: "Bahnland Bayern", endpoint: URL(string: "https://bahnland-bayern.de/efa/XML_DM_REQUEST")!,
+                                  regions: ["de:09"], trainsOnly: true)
+    static let vrrTrains = EFASource(name: vrr.name, endpoint: vrr.endpoint,
+                                     regions: ["de:01", "de:02", "de:03", "de:04", "de:06", "de:10", "de:11", "de:12", "de:13",
+                                               "de:14", "de:15", "de:16"], trainsOnly: true)
+    static let bw = EFASource(name: "NVBW", endpoint: URL(string: "https://www.efa-bw.de/nvbw/XML_DM_REQUEST")!,
+                              regions: ["de:"], trainsOnly: true)
+
     func covers(_ ride: LiveRide) -> Bool {
         if let tz = ride.tz, tz != Self.tz { return false }
+        if trainsOnly, !ride.isHeavyRail { return false }
         guard let id = ride.stopId.flatMap(Self.dhid) else { return false }
         return regions.contains { id.hasPrefix($0) }
     }
@@ -666,8 +680,8 @@ struct EFASource: LiveSource {
     func fix(for ride: LiveRide, now: Date) async throws -> LiveFix? {
         guard let id = ride.stopId.flatMap(Self.dhid) else { return nil }
         let start = Date(timeIntervalSince1970: (ride.scheduled.timeIntervalSince1970 / 1800).rounded(.down) * 1800 - 120)
-        let deps = try await Self.boards.value("\(name)|\(id)|\(Int64(start.timeIntervalSince1970))", ttl: 30) {
-            try await board(id, from: start)
+        let deps = try await Self.boards.value("\(name)|\(id)|\(Int64(start.timeIntervalSince1970))\(ride.isHeavyRail ? "|rail" : "")", ttl: 30) {
+            try await board(id, from: start, railOnly: ride.isHeavyRail)
         }
         return LiveMatch.best(for: ride, in: deps).map { LiveMatch.fix($0, source: name) }
     }
@@ -683,7 +697,12 @@ struct EFASource: LiveSource {
         return "de:\(parts[1]):\(stop)"
     }
 
-    func board(_ id: String, from start: Date) async throws -> [LiveDeparture] {
+    /// Trains, S-Bahn and long-distance trains in EFA's numbering.
+    private static let railMeans = [0, 1, 13, 14, 15, 16, 18]
+
+    /// `railOnly`: servers cap a board (VRR at 40 departures, whatever `limit` says). At a big station
+    /// trams and buses fill it within 20 minutes; trains alone reach much further.
+    func board(_ id: String, from start: Date, railOnly: Bool) async throws -> [LiveDeparture] {
         var c = URLComponents(url: endpoint, resolvingAgainstBaseURL: false)!
         c.queryItems = [URLQueryItem(name: "outputFormat", value: "rapidJSON"), URLQueryItem(name: "type_dm", value: "stop"),
                         URLQueryItem(name: "name_dm", value: id), URLQueryItem(name: "mode", value: "direct"),
@@ -691,6 +710,10 @@ struct EFASource: LiveSource {
                         URLQueryItem(name: "itdDate", value: Self.day.string(from: start)),
                         URLQueryItem(name: "itdTime", value: Self.clock.string(from: start)),
                         URLQueryItem(name: "limit", value: "120")]
+        if railOnly {
+            c.queryItems? += [URLQueryItem(name: "includedMeans", value: "checkbox")]
+                + Self.railMeans.map { URLQueryItem(name: "inclMOT_\($0)", value: "1") }
+        }
         return Self.parseStopEvents(J.dict(try await LiveHTTP.json(LiveHTTP.request(c.url!))))
     }
 
@@ -702,7 +725,8 @@ struct EFASource: LiveSource {
             guard let scheduled = (J.str(e["departureTimeBaseTimetable"]) ?? J.str(e["departureTimePlanned"])).flatMap({ iso.date(from: $0) })
             else { return nil }
             let t = J.dict(e["transportation"])
-            let lines = [J.str(t["number"]), J.str(t["disassembledName"]), J.str(t["name"])]
+            let lines = [J.str(t["number"]), J.str(t["disassembledName"]), J.str(t["name"]),
+                         J.str(J.dict(t["properties"])["trainNumber"])]
                 .compactMap { $0?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
             guard !lines.isEmpty else { return nil }
             let status = J.list(e["realtimeStatus"]).compactMap { J.str($0) }

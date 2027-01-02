@@ -153,6 +153,8 @@ data class StopTime(
     val tripCancelled: Boolean? = null,
     val directionId: String? = null,
     val tripTo: SegmentStop? = null,
+    /** The train's number ("38524"), where the feed has one. */
+    val tripShortName: String? = null,
     val liveSource: String? = null,
     @Serializable(with = UpcomingStopsSerializer::class)
     val nextStops: List<String> = emptyList(),
