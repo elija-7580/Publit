@@ -77,6 +77,8 @@ class PublitApplication : Application() {
                 trips.state.map { it.trips }.distinctUntilChanged()) { a, b -> a to b }
                 .drop(1).collect { io.github.elija7580.publit.data.AccountStore.syncSoon() }
         }
+        // Delay messages for saved trips (#509): the next look, and old messages gone with their trip.
+        kotlinx.coroutines.MainScope().launch { io.github.elija7580.publit.notify.DelayAlerts.observe(this@PublitApplication) }
         // Long-press on the app icon: Home, Work and saved places (iOS Siri "Route home").
         kotlinx.coroutines.MainScope().launch {
             favorites.state.map { it.items }.distinctUntilChanged().collect {

@@ -253,6 +253,7 @@ object TripSession {
         io.github.elija7580.publit.notify.RideWatch.forget(trip.id)
         io.github.elija7580.publit.notify.RunSwitchWatch.forget(trip.id)
         io.github.elija7580.publit.notify.RerouteNotifier.forget(trip.id)
+        io.github.elija7580.publit.notify.DelayAlerts.tidy(ctx)
     }
 
     fun forget(ctx: Context, store: TripStore, trip: SavedTrip) {
@@ -276,6 +277,8 @@ object TripSession {
                 runCatching { io.github.elija7580.publit.notify.ChangeRiskNotifier.follow(ctx, u, skip = offered) }
             }
         }
+        // #509: a ride that runs late; after the messages above, which come first.
+        runCatching { store.trip(t.id)?.let { u -> io.github.elija7580.publit.notify.DelayAlerts.follow(ctx, u) } }
         true
     } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { false }
 }

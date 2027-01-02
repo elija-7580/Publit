@@ -57,6 +57,7 @@ enum TripSession {
                trips.update(trip, with: fresh), let updated = trips.trip(trip.id) {
                 lastActivityUpdate[trip.id] = now
                 await follow(trip, to: updated)
+                await DelayNotifier.follow(updated, in: trips, now: now)
                 return updated
             }
         }
@@ -109,6 +110,7 @@ enum TripSession {
         RideEstimator.shared.forget()
         LeaveReminder.cancel(trip.id)
         GetOffReminder.cancelAll(trip.itinerary)
+        DelayNotifier.tidy(trips)
         await LiveTripActivity.end(trip.id)
     }
 }

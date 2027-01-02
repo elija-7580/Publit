@@ -88,6 +88,7 @@ struct SavedTripView: View {
                 if trips.activeTripId == t.id || LiveTripActivity.isRunning(t.id) {
                     await TripChangeAlert.follow(t.id, from: t.itinerary, to: updated.itinerary)
                 }
+                await DelayNotifier.follow(updated, in: trips)
             }
             return true
         } catch {

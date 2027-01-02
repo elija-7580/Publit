@@ -765,3 +765,11 @@ Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/Of
 
 - #486: `AlternativesCard` (Alternativen bei „off the route“, „Missed it?“, Ausfall) hat unter den Verbindungen von hier „Earlier connections“: Suche ab 20 min vor jetzt, `TripAlternative.earlierChoices` in `data/TripGuide.kt` (Port aus `CityGuide.swift`) behält bis zu fünf Verbindungen, deren erste Fahrt in den letzten 20 min abfuhr oder gerade abfährt, die jüngste zuerst; „Switch“ wie sonst. Die Zeile je Verbindung ist jetzt `AlternativeChoice`. Test: `FasterWayTest.earlierConnectionsHoldTheRunsThatJustLeft`. Kein neuer Text. Nicht am Gerät getestet.
 - #487: Kein Land ließ sich laden: `File.createTempFile` verlangt ein Präfix aus mindestens drei Zeichen, die Länder-IDs haben zwei, jeder Download endete mit „The download was incomplete“. Jetzt `OfflineDownload.partFile` mit Präfix `<id>-download-`. Test: `OfflineTimetableTest.downloadFileForATwoLetterCountry`.
+
+## Verspätungs-Mitteilung (#509, 02.01.2027)
+
+- [x] `data/DelayWatch.kt` (iOS `DelayWatch.swift`, gleiche Regeln, gleiche Testfälle `DelayWatchTest`): je Fahrtabschnitt eine Mitteilung ab der Schwelle (Abfahrt, im Fahrzeug Ankunft), erneut erst nach weiterem Wachsen um die Schwelle, sonst stiller Text-Wechsel oder Rücknahme; nur Live-Zeiten, kein Ausfall; „Change at risk“, „Better: …“ und Pendelstrecke gehen vor.
+- [x] `notify/DelayAlerts.kt` (iOS `DelayNotifier`): hängt an `TripSession.refresh`; dazu ein eigener ungenauer Alarm (`DelayAlertReceiver`) ab 60 min vor Beginn, alle 15 min, höchstens drei Fahrten, je eine Live-Abfrage (`refresh`, kein `plan`). Kanal „Reminders“, fragt nie selbst nach Erlaubnis.
+- [x] `ui/DelayAlertSettings.kt`: Einstellungen → Notifications → „Delays on your trips“ (Off / 3 / 5 / 10 / 15 min, Standard 5) als Auswahlzeilen wie „Get-off alert“.
+- Anders als iOS: die Mitteilung läuft mit dem Ende der Fahrt von selbst ab (`setTimeoutAfter`).
+- Nur kompiliert und Unit-Tests; nicht am Gerät getestet.

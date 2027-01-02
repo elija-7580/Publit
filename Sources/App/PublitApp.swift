@@ -150,7 +150,11 @@ struct PublitApp: App {
                 .onChange(of: favorites.connections) { account.syncSoon(); ICloudSync.shared.syncSoon() }
                 .onChange(of: favorites.lines) { ICloudSync.shared.syncSoon() }
                 .onChange(of: passes.passes) { ICloudSync.shared.syncSoon() }
-                .onChange(of: trips.trips.map(\.id)) { account.syncSoon() }
+                .onChange(of: trips.trips.map(\.id)) {
+                    account.syncSoon()
+                    // A deleted trip takes its delay messages along (#509).
+                    DelayNotifier.tidy(trips)
+                }
                 .onChange(of: favorites.stops.count) { PublitShortcuts.updateAppShortcutParameters() }
                 .onChange(of: favorites.items.count) { PublitShortcuts.updateAppShortcutParameters() }
                 // Calendar events at "Work", "Zuhause" or a saved place's name route to that place.
@@ -168,13 +172,18 @@ struct PublitApp: App {
     }
 
     /// In a background refresh: the started trip and trips with a running Live Activity get live data
-    /// again and their changes checked. iOS decides when (and whether) this runs.
+    /// again and their changes checked; saved trips that begin soon get it for their delay messages (#509).
+    /// iOS decides when (and whether) this runs.
     @MainActor
     private func followTripsInBackground() async {
         let now = Date()
-        for trip in trips.upcoming(now: now.addingTimeInterval(-15 * 60)) where trips.activeTripId == trip.id || LiveTripActivity.isRunning(trip.id) {
-            // Asked for before the request: one failed refresh (a tunnel) must not end the checks for this trip.
-            LineAlertMonitor.scheduleBackgroundCheck(forTrips: true)
+        let followed = trips.upcoming(now: now.addingTimeInterval(-15 * 60)).filter {
+            trips.activeTripId == $0.id || LiveTripActivity.isRunning($0.id)
+        }
+        let allowed = await DelayNotifier.isAllowed()
+        // Asked for before the requests: one failed refresh (a tunnel) must not end the checks for a trip.
+        LineAlertMonitor.scheduleBackgroundCheck(forTrips: !followed.isEmpty, tripsAt: allowed ? DelayNotifier.nextCheck(trips, now: now) : nil)
+        for trip in followed {
             guard let fresh = try? await TripRefreshCoordinator.shared.refresh(route: trip.itinerary),
                   trips.update(trip, with: fresh) else { continue }
             if let updated = trips.trip(trip.id) {
@@ -182,8 +191,14 @@ struct PublitApp: App {
                 // refresh in the app sees no difference any more and would never move them.
                 await TripSession.follow(trip, to: updated)
                 await ChangeRiskNotifier.follow(updated)
+                await DelayNotifier.follow(updated, in: trips)
             }
         }
+        let due = await DelayNotifier.dueTrips(trips, now: now).subtracting(followed.map(\.id))
+        for trip in trips.upcoming(now: now) where due.contains(trip.id) {
+            await SavedTripView.refresh(trip, in: trips)
+        }
+        DelayNotifier.tidy(trips)
     }
 }
 
@@ -397,7 +412,8 @@ struct RootView: View {
             }
             if scenePhase == .background {
                 LineAlertMonitor.scheduleBackgroundCheck(forTrips: trips.activeTrip != nil || !trips.upcoming(now: .now).filter {
-                    $0.startTime.timeIntervalSinceNow < LiveTripActivity.maxLead && LiveTripActivity.isRunning($0.id) }.isEmpty)
+                    $0.startTime.timeIntervalSinceNow < LiveTripActivity.maxLead && LiveTripActivity.isRunning($0.id) }.isEmpty,
+                    tripsAt: DelayNotifier.nextCheck(trips))
                 // On board with the location-based get-off alert: the location keeps running.
                 location.setTripTracking(GetOffAlerts.wantsTracking(trips.activeTrip) || TripLearningSession.wantsTracking(trips.activeTrip))
                 location.pause()
@@ -532,10 +548,12 @@ struct RootView: View {
                     // Changes recomputed with the new live data; warns when one becomes unlikely.
                     await ChangeRiskNotifier.follow(updated, here: trips.activeTripId == trip.id ? location.location.map {
                         LatLon(lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) } : nil)
+                    await DelayNotifier.follow(updated, in: trips)
                 }
             }
             if let t = trips.trip(trip.id) { await LiveTripActivity.update(t) }
         }
+        DelayNotifier.tidy(trips)
         // Trips with a leave reminder that start within 8 hours get their Live Activity now.
         for trip in trips.upcoming(now: now) where !LiveTripActivity.isRunning(trip.id) {
             if trips.wantsLiveActivity(trip.id), trip.startTime.timeIntervalSince(now) < LiveTripActivity.maxLead {
