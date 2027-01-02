@@ -32,6 +32,14 @@ class TripTilesTest {
         assertEquals(TripTile.Kind.CHANGE, tiles[2].kind)
     }
 
+    @Test fun noStageForMissingLegs() {
+        val t = java.time.Instant.EPOCH
+        val route = io.github.elija7580.publit.data.Itinerary("", 0, t, t, legs = emptyList())
+        val steps = io.github.elija7580.publit.data.TripGuide.steps(route)
+        assertEquals(0, steps.size)
+        assertEquals(0, TripTile.tiles(steps).size)
+    }
+
     @Test fun walkOnly() {
         val tiles = TripTile.tiles(listOf(GuideStep(WALK, 0), GuideStep(ARRIVE, 0)))
         assertEquals(listOf(TripTile.Kind.ARRIVE), tiles.map { it.kind })

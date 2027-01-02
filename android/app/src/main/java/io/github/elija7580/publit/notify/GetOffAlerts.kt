@@ -20,6 +20,9 @@ import io.github.elija7580.publit.data.GetOffWatch
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.SavedTrip
 import io.github.elija7580.publit.data.RideLead
+import io.github.elija7580.publit.data.RideEstimate
+import io.github.elija7580.publit.location.RideMotion
+import kotlinx.coroutines.flow.MutableStateFlow
 import io.github.elija7580.publit.data.TripGuide
 import io.github.elija7580.publit.data.TripProgress
 import java.time.Instant
@@ -61,7 +64,16 @@ object GetOffAlerts {
     /** "Next stop: Odeonsplatz · 2 stops to go", per running trip, for the live notification. */
     private val notes = HashMap<String, String>()
     fun rideNote(tripId: String): String? = synchronized(notes) { notes[tripId] }
-    fun forget(tripId: String) = synchronized(notes) { notes.remove(tripId); leftByTrip.remove(tripId) }
+    data class Estimate(val tripId: String, val key: String, val result: RideEstimate.Result)
+    val estimate = MutableStateFlow<Estimate?>(null)
+    private val estimatedDelivered = mutableMapOf<String, MutableSet<String>>()
+
+    fun forget(tripId: String) = synchronized(notes) {
+        if (estimate.value?.tripId == tripId) estimate.value = null
+        estimatedDelivered.remove(tripId)
+        notes.remove(tripId)
+        leftByTrip.remove(tripId)
+    }
     /** Stops still to go until getting off, from where the phone is, per running trip (wish #65). */
     private val leftByTrip = HashMap<String, Int>()
     fun stopsLeft(tripId: String): Int? = synchronized(notes) { leftByTrip[tripId] }
@@ -69,24 +81,61 @@ object GetOffAlerts {
     const val STOPS_KEY = "liveActivityStops"
 
     fun handle(ctx: Context, fix: Location, trip: SavedTrip, now: Instant = Instant.now()) {
-        if (!fix.hasAccuracy() || fix.accuracy > MAX_ACCURACY || now.toEpochMilli() - fix.time > 30_000) return
+        if (!fix.hasAccuracy() || fix.accuracy !in 0f..MAX_ACCURACY || now.toEpochMilli() - fix.time !in 0L until 30_000L) return
         val here = LatLon(fix.latitude, fix.longitude)
         val leg = rideNow(trip, now, 60) ?: return
         val ride = RideLead.position(leg, now, here)
         if (!ride.fromGps) return
+        estimate.value = null
+        follow(ctx, trip, leg, now, ride.progress, here.distanceTo(leg.to.coordinate))
+    }
+
+    /** Motion runs only for a started ride, from one minute before departure to two minutes after arrival. */
+    fun tick(ctx: Context, trip: SavedTrip, motion: RideMotion, now: Instant = Instant.now()) {
+        val leg = trip.itinerary.transitLegs.firstOrNull { now in it.startTime.minusSeconds(60)..it.endTime.plusSeconds(120) }
+        val enabled = ctx.getSharedPreferences("publit", Context.MODE_PRIVATE).getBoolean("estimateUnderground", true)
+        if (!enabled || leg == null || !alert(ctx).usesLocation) {
+            motion.stop(reset = true)
+            estimate.value = null
+            return
+        }
+        val anchor = RideLead.anchor(leg)
+        if (RideEstimate.needsMotion(anchor?.at, now)) motion.start() else motion.stop()
+        if (RideEstimate.gpsIsFresh(anchor?.at, now)) { estimate.value = null; return }
+        // Boarding underground without any fix: start counting from the first stop.
+        val result = RideEstimate.estimate(leg.allStops, now, leg.realTime, null,
+            anchor ?: RideLead.Anchor(leg.startTime.minusSeconds(60)), motion.samples)
+        if (result.basis != RideEstimate.Basis.MOTION && result.basis != RideEstimate.Basis.LAST_FIX) {
+            estimate.value = null
+            return
+        }
+        estimate.value = Estimate(trip.id, RideLead.key(leg), result)
+        follow(ctx, trip, leg, now, result.progress, metresToExit = null)
+    }
+
+    private fun follow(ctx: Context, trip: SavedTrip, leg: Leg, now: Instant, progress: TripProgress, metresToExit: Double?) {
+        val estimated = metresToExit == null
         val stops = leg.allStops
-        TripProgress.nextStopIndex(ride.progress, stops.size)?.let { next ->
-            val left = TripGuide.stopsLeft(ride.progress, stops.size)
-            val note = if (left <= 1) L10n.f("Next stop: %@. Get off there.", stops[next].name)
+        val left = TripGuide.stopsLeft(progress, stops.size)
+        TripProgress.nextStopIndex(progress, stops.size)?.let { next ->
+            val text = if (left <= 1) L10n.f("Next stop: %@. Get off there.", stops[next].name)
                 else L10n.f("Next stop: %@ · %lld stops to go", stops[next].name, left)
+            val note = if (estimated) L10n.f("Estimated · %@", text) else text
             val changed = synchronized(notes) { leftByTrip[trip.id] = left; (notes.put(trip.id, note) != note) }
             if (changed) TripNotifications.showLive(ctx, trip, now)
         }
         val key = TripNotifications.getOffKey(leg)
         if (wasDelivered(ctx, key)) return
-        if (!GetOffWatch.isDue(alert(ctx), ride.progress, stops.size, here.distanceTo(leg.to.coordinate))) return
-        markDelivered(ctx, key)
-        TripNotifications.postGetOffNow(ctx, leg, GetOffWatch.message(leg.to.name, TripGuide.stopsLeft(ride.progress, stops.size)), trip.id)
+        val text = GetOffWatch.message(leg.to.name, left)
+        if (estimated) {
+            if (!GetOffWatch.isDueEstimated(alert(ctx), progress, stops.size)) return
+            if (!synchronized(notes) { estimatedDelivered.getOrPut(trip.id) { mutableSetOf() }.add(key) }) return
+            TripNotifications.postGetOffNow(ctx, leg, L10n.f("%@ (Estimated position, no GPS.)", text), trip.id, estimated = true)
+        } else {
+            if (!GetOffWatch.isDue(alert(ctx), progress, stops.size, metresToExit)) return
+            markDelivered(ctx, key)
+            TripNotifications.postGetOffNow(ctx, leg, text, trip.id)
+        }
     }
 }
 
@@ -97,6 +146,19 @@ object GetOffAlerts {
  */
 class GetOffService : Service(), LocationListener {
     private var listening = false
+    private val motion by lazy { RideMotion(this) }
+    private val handler = android.os.Handler(Looper.getMainLooper())
+    private var motionTrip: String? = null
+    // A tunnel has no location callbacks, so the existing location service also checks on a timer.
+    private val checkMotion = object : Runnable {
+        override fun run() {
+            val trip = activeTrip()
+            if (trip == null || !tracks(this@GetOffService, trip) || !hasLocation(this@GetOffService)) { stopSelf(); return }
+            if (motionTrip != trip.id) { motion.stop(reset = true); motionTrip = trip.id }
+            GetOffAlerts.tick(this@GetOffService, trip, motion)
+            handler.postDelayed(this, 5_000)
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -110,6 +172,8 @@ class GetOffService : Service(), LocationListener {
             else startForeground(TripNotifications.LIVE_ID, n)
         }.isSuccess
         if (!ok || !tracks(this, trip) || !hasLocation(this)) { stopSelf(); return START_NOT_STICKY }
+        handler.removeCallbacks(checkMotion)
+        handler.post(checkMotion)
         if (!listening) runCatching {
             val lm = getSystemService(LocationManager::class.java)
             // Every 25 m or 5 s: enough to tell the stops apart, light on older phones.
@@ -140,6 +204,9 @@ class GetOffService : Service(), LocationListener {
     override fun onProviderDisabled(provider: String) {}
 
     override fun onDestroy() {
+        handler.removeCallbacks(checkMotion)
+        motion.stop(reset = true)
+        GetOffAlerts.estimate.value = null
         runCatching { getSystemService(LocationManager::class.java).removeUpdates(this) }
         listening = false
         // The live notification stays while the trip goes on (on foot); without a trip it goes.

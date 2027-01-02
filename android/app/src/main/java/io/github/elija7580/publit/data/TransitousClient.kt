@@ -42,23 +42,26 @@ class TransitousClient(
 ) {
     val json = Json { ignoreUnknownKeys = true; explicitNulls = false; coerceInputValues = true }
 
-    private class Entry(val order: Long, val body: String, val at: Long, value: Any) {
+    private class Entry(val url: String, val order: Long, val body: String, val at: Long, value: Any?, val nearby: NearbyQuery? = null) {
         // Reuse a board or map still held by a screen. Never pin decoded graphs in the cache.
         val model = java.lang.ref.WeakReference(value)
     }
+    /** The Nearby slot on disk: the answer with the request it belongs to. */
+    @Serializable
+    private data class SavedBoard(val url: String, val body: String, val at: Long, val nearby: NearbyQuery)
     private val requestOrder = AtomicLong()
-    private var nearbyOrder = 0L
     private val memory = ConcurrentHashMap<String, Entry>()
 
     /** Departures around a point; `modes` from ModeFilter.apiValue, null for all. */
     /** `overlay` false: without the extra live sources; the caller adds them with LiveOverlay.applyStopTimesInStages. */
     suspend fun departures(near: LatLon, radius: Int, count: Int, modes: String? = null, overlay: Boolean = true): StopTimesResponse {
         val q = mutableListOf("center" to near.apiValue, "withAlerts" to "true", "radius" to radius.toString(), "n" to count.toString())
+        q += "fetchStops" to "true"
         modes?.let { q += "mode" to it }
-        val reply = get("/api/v6/stoptimes", q, maxAgeSeconds = 20)
+        val reply = get("/api/v6/stoptimes", q, maxAgeSeconds = 20,
+            nearby = NearbyQuery(near.apiValue, radius, count, modes))
         return off {
             val res = reply.decode(StopTimesResponse.serializer())
-            if (res.stopTimes.isNotEmpty()) saveLastNearby(reply, near, modes)
             if (!overlay || res.isFromOfflineTimetable) res else res.copy(stopTimes = io.github.elija7580.publit.live.LiveOverlay.applyStopTimes(res.stopTimes))
         }
     }
@@ -67,6 +70,7 @@ class TransitousClient(
     suspend fun departures(stopId: String, count: Int, radius: Int? = null, modes: String? = null,
                            time: java.time.Instant? = null, window: Int? = null, maxAge: Long = 15, overlay: Boolean = true): StopTimesResponse {
         val q = mutableListOf("stopId" to stopId, "n" to count.toString(), "withAlerts" to "true")
+        if (time == null && window == null) q += "fetchStops" to "true"
         time?.let { q += "time" to it.toString() }
         window?.let { q += "window" to it.toString() }
         radius?.let { q += "radius" to it.toString() }
@@ -123,10 +127,11 @@ class TransitousClient(
     suspend fun plan(from: LatLon, to: LatLon, time: java.time.Instant?, arriveBy: Boolean, maxWalk: Int = 1800,
                      pageCursor: String? = null, options: RouteOptions = RouteOptions(), fromStop: String? = null,
                      vias: List<PlanVia> = emptyList(), area: AreaPlan.StreetLegs? = null,
-                     legAlternatives: Boolean = wantsLegAlternatives(time), overlay: Boolean = true): PlanResponse {
+                     legAlternatives: Boolean = wantsLegAlternatives(time), overlay: Boolean = true,
+                     toStop: String? = null): PlanResponse {
         var q = mutableListOf(
             // A stop ID starts at the stop itself (planning from a vehicle: the router can board it there again).
-            "fromPlace" to (fromStop ?: from.apiValue), "toPlace" to to.apiValue, "arriveBy" to arriveBy.toString(),
+            "fromPlace" to planPlace(from, fromStop), "toPlace" to planPlace(to, toStop), "arriveBy" to arriveBy.toString(),
             "useRoutedTransfers" to "true", "maxPreTransitTime" to maxWalk.toString(), "withFares" to "true",
             // At least two minutes for every change (TransferTime): no bus one timetable minute after the U-Bahn.
             "minTransferTime" to TransferTime.MINIMUM_MINUTES.toString(),
@@ -222,8 +227,16 @@ class TransitousClient(
         return off { reply.decode(RentalsResponse.serializer()) }
     }
 
+    /** A combined route has no server ID of its own. Refresh its planned parts (#437). */
+    suspend fun refresh(route: Itinerary): Itinerary = RouteBuilder.refresh(route) { refresh(it) }
+
     /** New live times for a planned route (refresh-itinerary). */
     suspend fun refresh(itineraryId: String): Itinerary {
+        // A departure followed from a board is a slice of /trip, not an itinerary ID on the server.
+        OnBoardPlan.parseRide(itineraryId)?.let { ref ->
+            val fresh = TripLive.withExtraSources(trip(ref.tripId))
+            return OnBoardPlan.refreshed(itineraryId, fresh) ?: throw IllegalStateException("ride no longer found")
+        }
         // A route planned from a vehicle (OnBoardPlan): the ride from the vehicle's trip, the rest from its planned route.
         OnBoardPlan.decodeId(itineraryId)?.let { ref ->
             val rest = ref.rest?.let { refreshPlanned(it) }
@@ -234,6 +247,7 @@ class TransitousClient(
     }
 
     private suspend fun refreshPlanned(itineraryId: String): Itinerary {
+        require(itineraryId.isNotBlank() && !itineraryId.startsWith("built|")) { "Missing source route" }
         val reply = get("/api/v6/refresh-itinerary", refreshQuery(itineraryId, SmartRouting.isEnabled), 0)
         val tidy = off { TransferTime.natural(LegShape.tidy(reply.decode(Itinerary.serializer())), SmartRouting.ownWalkSpeed()) }
         return if (OfflineAnswers.isOffline(itineraryId)) tidy else io.github.elija7580.publit.live.LiveOverlay.apply(tidy, budget = 3000)
@@ -252,29 +266,38 @@ class TransitousClient(
      */
     private suspend fun <T> off(block: suspend () -> T): T = withContext(Dispatchers.Default) { block() }
 
+    /** One slot per filter. A GPS refinement may reuse a fresh board only for the same query. */
     @Serializable
-    private data class LastNearby(val lat: Double, val lon: Double, val modes: String? = null, val at: Long, val body: String)
-
-    /** The last Nearby board (shown at once while GPS and network start). */
-    suspend fun lastNearby(maxAgeSeconds: Long, modes: String?): Pair<StopTimesResponse, LatLon>? = withContext(Dispatchers.IO) {
-        val f = cacheDir?.let { File(it, "last-nearby.json") }?.takeIf { it.exists() } ?: return@withContext null
-        runCatching {
-            val last = json.decodeFromString(LastNearby.serializer(), f.readText())
-            if (last.modes != modes || System.currentTimeMillis() - last.at > maxAgeSeconds * 1000) return@runCatching null
-            json.decodeFromString(StopTimesResponse.serializer(), last.body) to LatLon(last.lat, last.lon)
-        }.getOrNull()
+    internal data class NearbyQuery(val center: String, val radius: Int, val count: Int, val modes: String?) {
+        fun matches(saved: NearbyQuery?, offline: Boolean): Boolean {
+            if (saved == null || modes != saved.modes) return false
+            if (!offline && (radius != saved.radius || count != saved.count)) return false
+            val a = LatLon.fromApi(center) ?: return false
+            val b = LatLon.fromApi(saved.center) ?: return false
+            return a.distanceTo(b) < if (offline) 400.0 else 150.0
+        }
     }
 
-    @Synchronized private fun saveLastNearby(reply: Reply, center: LatLon, modes: String?) {
-        val dir = cacheDir ?: return
-        // A replay must keep its original age. A newer location may already have answered.
-        val order = reply.serverOrder ?: return
-        if (order <= nearbyOrder) return
-        runCatching {
-            val tmp = File(dir, "last-nearby.json.tmp")
-            tmp.writeText(json.encodeToString(LastNearby.serializer(), LastNearby(center.lat, center.lon, modes, System.currentTimeMillis(), reply.body)))
-            if (tmp.renameTo(File(dir, "last-nearby.json"))) nearbyOrder = order
-        }
+    private fun nearbyKey(modes: String?) = "$base/nearby|${modes.orEmpty()}"
+
+    /** The last Nearby board (shown at once while GPS and network start). Never re-date a fallback. */
+    suspend fun lastNearby(maxAgeSeconds: Long, modes: String?): Pair<StopTimesResponse, LatLon>? = withContext(Dispatchers.IO) {
+        val key = nearbyKey(modes)
+        val last = memory[key] ?: diskCopy(key, nearby = true) ?: return@withContext null
+        if (System.currentTimeMillis() - last.at !in 0L until maxAgeSeconds * 1000) return@withContext null
+        val center = last.nearby?.takeIf { it.modes == modes }?.center?.let { LatLon.fromApi(it) } ?: return@withContext null
+        // An empty board says nothing worth showing before the new one is there.
+        runCatching { json.decodeFromString(StopTimesResponse.serializer(), last.body) }.getOrNull()
+            ?.takeIf { it.stopTimes.isNotEmpty() }?.let { it to center }
+    }
+
+    private fun diskCopy(key: String, nearby: Boolean): Entry? {
+        val file = diskDir?.let { File(it, fileName(key)) }?.takeIf { it.isFile } ?: return null
+        return runCatching {
+            // Exact URLs keep the existing on-disk format. Shared Nearby slots also store the original request.
+            if (nearby) json.decodeFromString(SavedBoard.serializer(), file.readText()).let { Entry(it.url, 0, it.body, it.at, null, it.nearby) }
+            else Entry(key, 0, file.readText(), file.lastModified(), null)
+        }.getOrNull()
     }
 
     /** Set while screens show a disk copy because the network failed (OfflineNote). */
@@ -346,7 +369,8 @@ class TransitousClient(
         return "$base$path?$qs"
     }
 
-    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000): Reply {
+    private suspend fun get(path: String, query: List<Pair<String, String>>, maxAgeSeconds: Long, readTimeoutMs: Int = 20_000,
+                            nearby: NearbyQuery? = null): Reply {
         val url = requestUrl(path, query)
         val timetable = offline?.request(url)
         // Routes and vehicles from a downloaded timetable, and the pages after them: only the phone knows them.
@@ -354,7 +378,12 @@ class TransitousClient(
             return timetable?.let { fromTimetable(it, note = false) }
                 ?: throw ApiException(L10n.t("The offline timetable was updated or deleted. Search again."))
         }
-        if (maxAgeSeconds > 0) memory[url]?.let { if (System.currentTimeMillis() - it.at < maxAgeSeconds * 1000) return Reply(it.body, model = it.model.get()) }
+        // Nearby keeps one slot per filter; everything else is kept under its exact URL.
+        val cacheKey = if (nearby == null) url else nearbyKey(nearby.modes)
+        if (maxAgeSeconds > 0) memory[cacheKey]?.let {
+            if (System.currentTimeMillis() - it.at in 0L until maxAgeSeconds * 1000 &&
+                (it.url == url || nearby?.matches(it.nearby, offline = false) == true)) return Reply(it.body, model = it.model.get())
+        }
         val extra = PlanBudget.isExtra()
         // The shared download runs in the client's own scope, so one caller leaving does not cancel it for the others.
         // An extra never shares its download with the person's search: an extra may wait for allowance (up to 20 s).
@@ -364,7 +393,7 @@ class TransitousClient(
         val job = running.computeIfAbsent(key) {
             val order = requestOrder.incrementAndGet()
             scope.async(start = kotlinx.coroutines.CoroutineStart.LAZY) {
-                try { download(url, order, maxAgeSeconds, readTimeoutMs, extra, timetable) } finally { running.remove(key) }
+                try { download(url, order, maxAgeSeconds, readTimeoutMs, extra, timetable, cacheKey, nearby) } finally { running.remove(key) }
             }
         }
         job.start()
@@ -396,9 +425,17 @@ class TransitousClient(
     }
 
     private suspend fun download(url: String, order: Long, maxAgeSeconds: Long, readTimeoutMs: Int, extra: Boolean,
-                                 timetable: OfflineAnswers.Request?): Reply {
-        val disk = diskDir?.takeIf { maxAgeSeconds > 0 }?.let { File(it, fileName(url)) }
-        val copy = { if (maxAgeSeconds > 0) offlineCopy(memory[url], disk, maxAgeSeconds) else null }
+                                 timetable: OfflineAnswers.Request?, cacheKey: String, nearby: NearbyQuery?): Reply {
+        fun offlineCopy(): Reply? {
+            if (maxAgeSeconds <= 0) return null
+            val hit = memory[cacheKey] ?: diskCopy(cacheKey, nearby != null) ?: return null
+            if (!canServeOffline(maxAgeSeconds, System.currentTimeMillis() - hit.at)) return null
+            if (hit.url != url && nearby?.matches(hit.nearby, offline = true) != true) return null
+            return Reply(hit.body) {
+                offlineFrom.value = hit.at
+                offlineArea.value = null
+            }
+        }
         // Route searches and map vehicles: Transitous' allowance per IP (PlanBudget).
         val limited = PlanBudget.isLimited(url)
         val (status, body) = try {
@@ -409,14 +446,13 @@ class TransitousClient(
                 finally { if (limited) PlanBudget.shared.leave(answer) }
             }
         } catch (e: IOException) {
+            if (!isOffline(e)) throw e
             // No connection: a downloaded timetable or a recent copy, with a note on screen.
-            return withoutServer(timetable, copy) ?: throw e
+            return withoutServer(timetable, ::offlineCopy) ?: throw e
         }
         if (status !in 200..299) {
-            // Busy (429) or down (5xx) even after the retry: the last copy rather than an empty screen (as iOS).
-            if (status == 429 || status >= 500) {
-                (if (status == 429) copy() else withoutServer(timetable, copy))?.let { return it }
-            }
+            // Down (5xx) even after the retry: the last copy rather than an empty screen. Busy (429) says so in words (as iOS).
+            if (status >= 500) withoutServer(timetable, ::offlineCopy)?.let { return it }
             if (status == 429) throw ApiException(L10n.t("Transitous is busy right now. Try again in a moment."))
             val message = runCatching { json.decodeFromString(ServerError.serializer(), body).error }.getOrNull()
             // A date the server has no timetable for (it keeps about a year): in words, not the server's English (as iOS).
@@ -425,36 +461,25 @@ class TransitousClient(
             }
             throw ApiException(message ?: L10n.f("Server error (HTTP %lld).", status))
         }
-        return Reply(body, order) { value -> store(url, body, disk, order, value) }
+        return Reply(body, order) { value -> store(url, body, order, value, cacheKey, nearby, persist = maxAgeSeconds > 0) }
     }
 
-    @Synchronized private fun store(url: String, body: String, disk: File?, order: Long, value: Any) {
-        if ((memory[url]?.order ?: 0L) >= order) return
-        if (memory.size > 40) memory.clear()
+    /** A replay keeps its original age, and an answer asked for earlier never replaces a newer one (also a newer place in Nearby). */
+    @Synchronized private fun store(url: String, body: String, order: Long, value: Any, cacheKey: String, nearby: NearbyQuery?, persist: Boolean) {
+        if ((memory[cacheKey]?.order ?: 0L) >= order) return
+        if (memory.size > 40) memory.values.removeIf { it.nearby == null }
         val now = System.currentTimeMillis()
-        memory[url] = Entry(order, body, now, value)
+        memory[cacheKey] = Entry(url, order, body, now, value, nearby)
         patience.reached()
         offlineFrom.value = null
         offlineArea.value = null
         // Offline copy, at most every 2 min per request (live boards change every few seconds).
-        if (disk != null && now - (diskWritten[url] ?: 0) > 120_000) {
+        if (persist && diskDir != null && now - (diskWritten[cacheKey] ?: 0) > 120_000) {
             runCatching {
-                val tmp = File(disk.path + ".tmp")
-                tmp.writeText(body)
-                if (tmp.renameTo(disk)) diskWritten[url] = now
+                val tmp = File.createTempFile("response", ".tmp", diskDir)
+                tmp.writeText(if (nearby == null) body else json.encodeToString(SavedBoard.serializer(), SavedBoard(url, body, now, nearby)))
+                if (tmp.renameTo(File(diskDir, fileName(cacheKey)))) diskWritten[cacheKey] = now else tmp.delete()
             }
-        }
-    }
-
-    private fun offlineCopy(cached: Entry?, disk: File?, maxAgeSeconds: Long): Reply? {
-        val at = cached?.at ?: disk?.lastModified() ?: return null
-        // Match iOS: a day for live data, a week for static data like addresses.
-        val maxAgeMs = (if (maxAgeSeconds >= 3600) 7 else 1) * 24 * 3600_000L
-        if (System.currentTimeMillis() - at !in 0L..maxAgeMs) return null
-        val body = cached?.body ?: disk?.let { runCatching { it.readText() }.getOrNull() } ?: return null
-        return Reply(body) {
-            offlineFrom.value = at
-            offlineArea.value = null
         }
     }
 
@@ -480,6 +505,8 @@ class TransitousClient(
     @Serializable private data class ServerError(val error: String)
 
     companion object {
+        internal fun planPlace(point: LatLon, stopId: String?) = stopId?.takeIf { it.isNotBlank() } ?: point.apiValue
+
         /**
          * At most this many requests to Transitous at once from the whole app (Nearby, map, widgets, route search):
          * bursts of parallel requests were answered with HTTP 429 and Nearby stayed empty.
@@ -520,6 +547,7 @@ class TransitousClient(
             } catch (e: ApiException) {
                 throw e
             } catch (e: IOException) {
+                if (!isOffline(e)) throw e
                 // A dropped or refused connection: once more.
             }
             kotlinx.coroutines.delay(wait)
@@ -527,7 +555,12 @@ class TransitousClient(
         }
 
         /** The request never reached the server (no network, or it broke off), as opposed to the server saying no. */
-        fun isOffline(e: Throwable): Boolean = e is IOException && e !is ApiException
+        fun isOffline(e: Throwable): Boolean = e is IOException && e !is ApiException &&
+            e !is javax.net.ssl.SSLException && e !is java.net.ProtocolException &&
+            (e !is java.io.InterruptedIOException || e is java.net.SocketTimeoutException)
+
+        internal fun canServeOffline(maxAgeSeconds: Long, ageMillis: Long): Boolean =
+            maxAgeSeconds > 0 && ageMillis in 0L..((if (maxAgeSeconds >= 3600) 7L else 1L) * 86_400_000L)
 
         /** Words for the screen: the server's own message, otherwise [fallback] (never a bare "timeout" or class name). */
         fun message(e: Throwable, fallback: String): String = when (e) {

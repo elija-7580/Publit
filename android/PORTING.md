@@ -26,6 +26,60 @@ Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and 
 The iOS app (Swift, `Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
 The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the read-only iOS reference until porting is finished.
 
+## Paritätsprüfung vom 26.12.2026
+
+[Matrix und Reihenfolge](../docs/android-parity.md), Ausgangsvergleich 28fca84, zuletzt abgeglichen mit 98ba79f. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Die Zeilen 355–379 erklären die Änderungen am Guide und die verbleibenden Gerätetests. Die Nummern entsprechen FUNKTIONEN.md auf dem genannten Stand.
+- 341, 352 · Gemeinsame Auswahl der Live-Leiste ohne Vorlaufgrenze für aktive Fahrten. Leere IDs verwechseln keine Fußwege mehr. LiveBarTest mit den Swift-Fixtures.
+- 146 · Stationstafel filtert Nachbarhalte vor dem Live-Abgleich. TripStopDeparturesTest mit Marienplatz und Viktualienmarkt.
+- 278 · Durchgebundene Linien bleiben auch bei neuer Fahrt-ID eine Fahrt. ChangeChanceTest und RouteBuilderTest.
+- 386 · Unlesbare Codes zeigen einen Hinweis. TicketCodeImageTest übernimmt den EAN-Fall aus WatchCodeImageTests.
+- 185 · Keine Fahrzeugsprünge zwischen Endstationen. ShapelessLinesTest mit map_trips und den Swift-Grenzen.
+- 282 · Proaktives Umplanen reserviert Budget für manuelle Suchen. PlanBudgetTest mit lokaler Antwort.
+- 342, 344 · Beim Wechsel enden alte Erinnerungen und Standortführung. Entfernen einer anderen Fahrt behält die aktive Fahrt und gemeinsame Alarme.
+- 447 · Gespeicherte Fahrten räumen beim Entfernen Erinnerungen auf und beachten die Zeitleistenwahl. RouteListTest und SavedTripDeviceTest.
+- 532 · Neue Gleise und Ausfälle lösen nach angenommenem Refresh lokale Meldungen aus. TripChangesTest mit plan_walk_steps.
+- 545 · Widget prüft Alter und Berechtigung vor der Standortnutzung. WidgetPositionTest prüft beide Grenzen und Cache-Zeit.
+- 314 · Nach dem Ausstieg keine veraltete Linie oder Resthalte. LiveTripTextTest mit Schlussfußweg aus plan_roma.
+- 312, 374 · Zusammengesetzte Fahrten behalten die Quellabschnitte. RouteBuilderTest, SectionPlanTest und RunSwitchTest prüfen Wechsel und Aktualisierung.
+- 601 · Antworten behalten ihr ursprüngliches Alter, bei 429 gibt es eine Meldung. Nearby trennt Filter und Standorte. RequestDeadlineTest deckt die Grenzen ab.
+- 207 · PlanResetTest prüft das Zurücksetzen unvollständiger Routen.
+- 293 · RouteMap aktualisiert Störungen bei unverändertem Schlüssel. DisruptionMapTest prüft den Wechsel.
+- 412 · Ticketzugriff im Guide und über Fahrtlink. TripTicketsTest prüft die Auswahl inklusive undatierter Pässe.
+- 208 · RouteNoticeTest prüft Anschlusswarnungen und Tageswechsel in Wien und UTC.
+- 296 · DirectModeTest übernimmt die drei direkten Wege aus StreetComparisonTests und prüft die Übergabe an Karten-Apps.
+- 173 · #458 als laufende Meldung pro Abfahrt mit separatem Alarm und /trip-Aktualisierung. OnBoardPlanTest prüft die Grenzen.
+- 319, 565 · Zusammengesetzte Routen behalten ihre Abschnitte auch beim Teilen. RouteBuilderTest und RunSwitchTest prüfen Wiederherstellung und Fallback.
+- 360, 375 · RideEstimateTest prüft gezählte Halte und GPS-Alter. Ein geschätzter Hinweis lässt den Zeitalarm bestehen. Tunnel und gesperrtes Display sind Gerätetests.
+- 355 · TilePager löst die Sperre auch bei Abbruch. TripTilesTest prüft leere und kombinierte Etappen.
+- 367, 482 · Umstiegshilfe mit Schalter und Karte. ChangeGuideTest prüft drei aufgezeichnete Routen.
+- 372, 377, 378 · GuideSearchTest prüft Umstieg und Ersatzwege. Zusatzsuchen nutzen PlanBudget.extra, Wechsel zeigt den Zeitvergleich.
+- 565 · StabilityTest prüft parallel eintreffende Aktualisierungen sowie fehlende Schritte und Preise im Guide und in geteilten Routen.
+- 358 · LiveTripTextTest prüft Auffrischung, Energiesparmodus und die Grenze von 25 s.
+- 362–365, 379 · GuideDetailsTest prüft Einstiegsdistanz, Ausgang, Erinnerung und markierten Ausstieg. Der Guide öffnet Fahrt- und Fahrzeugdetails.
+- 379 · Fahrtaktionen bleiben aus geteilten Routen erreichbar. OnBoardPlanTest prüft das Beenden ohne Einfluss auf eine andere aktive Fahrt.
+- 370, 371 · GuideCueDelayTest und GuideCueSpeakerTest prüfen Abbiegen, Priorität und Abbruch der Ansage.
+- 361, 369 · TripTraceTest und StationExitsTest prüfen Linienfortschritt, GPS-Abstand und identischen Ausgang auf Karte und Weg.
+- 359 · GuideCameraTest prüft Folgen, Schwenken und Rückkehr. Zusätzliche Fußwege nutzen PlanBudget.extra. Die Übersichtstaste steht bei den Kartentasten, damit der Titel Platz behält.
+- 121, 150, 152–154, 482 · Gleisübersicht, Kartenauswahl und nächste Halte. PlatformGroupingTest verwendet die aufgezeichnete Prager Tafel und eine ältere Antwort ohne Halte.
+- 47, 282, 372 · Zielhaltestelle für Ersatzverbindungen, mit Koordinaten als Rückfall. GuideSearchTest prüft Wien, Salzburg und das Ende des Ladezustands bei erschöpftem Budget.
+- 202, 207 · Die Stationsauswahl behält das andere Ziel. PlanResetTest prüft erste Suche, Änderungen, Zurücksetzen und Tausch mit Zwischenhalten.
+- 153 · Der geteilte Text berücksichtigt den ausgewählten Steig. PlatformGroupingTest prüft alle drei Tafeln am Karlsplatz.
+- 359 · GuideCameraTest prüft die Rückkehr aus einer verschobenen Vorschau und den Fahrtfortschritt beim Wechsel in die Übersicht.
+- 191 · Basiswechsel ohne Standortänderung für Live-Karte und Stationen, MapAppearanceTest prüft helle und dunkle Kartenstile.
+- 47 · Haltestellen-IDs bleiben in Suche, Verlauf, Tagesübersicht und Folgeseiten erhalten. PlanStopIdsTest prüft Krems, Umkehrung, Zwischenhalte und Zufahrtsarten.
+- 147 · Beide Routenaktionen ab der Station sind erreichbar. PlanResetTest prüft die Start- und Zielwahl mit Stations-ID.
+- 220, 245, 565 · Planung ab gespeicherter Verbindung, Termin oder geteiltem Ort übernimmt keine alte Suche. PlanResetTest prüft vier Zeitgrenzen. Tickets setzen Zeit und Ort zusammen.
+- 204 · PlanResetTest prüft Vergangenheit, Zukunft und letzte Verbindung beim Aufrufen alter Suchen. Der Verlauf speichert Modus und Zeit optional.
+- 377 · Frühere Verbindungen (#486) stammen aus main. GuideSearch nutzt für sie die Ankunft am Umstieg oder den aktuellen Standort, berücksichtigt die Routenoptionen und das Budget. GuideSearchTest prüft auch den ausgefallenen Zug aus Build48Tests.
+
+### Prüfung der Entwürfe
+
+Reihenfolge [#492](https://github.com/elija-7580/Publit/pull/492), [#494](https://github.com/elija-7580/Publit/pull/494), [#496](https://github.com/elija-7580/Publit/pull/496). Die ersten 23 und 15 priorisierten Einträge sind in der Matrix oben aufgeschlüsselt. Bei alten zusammengesetzten Fahrten ohne Teil-IDs bleibt der ursprüngliche Zeitplan erhalten. Für die Standortbestimmung im Widget gelten weiter die vorhandenen Berechtigungen.
+
+Der [Gesamtlauf zu 9f55c91](https://github.com/elija-7580/Publit/actions/runs/51942760301/job/160596840380) hat alle 788 Release-Unit-Tests bestanden. Gradle 8.14.3 mit JDK 17, unsigniert, Wear-Kompilierung erfolgreich, 24 Sprachdateien aus dem gemeinsamen Katalog. Im [Release-Build zu #492](https://github.com/elija-7580/Publit/actions/runs/51942699177) bestanden beide Handy-APKs den Test auf Google-Dienste. Im [Gerätelauf vor dem Abgleich](https://github.com/elija-7580/Publit/actions/runs/51937138230) bestanden drei Instrumentierungstests, zehn Demo-Aufnahmen und 2.500 Zufallseingaben.
+
+[UI-Audit zu 02eda89](https://github.com/elija-7580/Publit/actions/runs/51938454516) mit 176 Aufnahmen. 18 Bilder in Hell und Dunkel gesichtet und mit sechs iPhone-Referenzen verglichen. Längere Ziele und die Zusammenfassung der Routenoptionen sind im kompakten Zustand gekürzt. Im Dunkeln sind Nebenstraßen kontrastarm. Die spätere Stationsnavigation, die Suchzeit, die erneute Zentrierung sowie der Abgleich mit #486 sind noch einmal visuell zu prüfen. Gerätefälle und Restaufwand stehen im [Prüfstand](../docs/android-parity.md#prüfstand).
+
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
 - Port behaviour 1:1 from Swift; keep English string keys exactly as in Swift (`L10n.t("Nearby")`, `L10n.f("%lld min", n)`).
@@ -358,7 +412,7 @@ Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind 
 - [x] Strings: IOS_COMMIT 9848d21, Android-eigene Texte in `tools/strings-android.json` (15 Sprachen), keine englischen Platzhalter mehr; CI läuft auch für PRs (PR #6)
 - [x] What's new Release 3, versionName 0.9.0
 
-## Weiterhin offen (ehrlich)
+## Weiterhin offen (ehrlich) – historischer Stand, siehe Paritätsprüfung oben
 1. Live-Fahrt mit der Karte im Mittelpunkt wie iOS `LiveTripView`: Android hat die Karte mit Bottom-Sheet und Etappenkarten, aber nicht StagePager/StageStrip, TripPanel, GuideStopRow und die iOS-Kamera, die beim Gehen dem Standort folgt (Android zeigt den ganzen Fußweg, folgt nur mit „Turn the map with you“).
 2. Ladezeiten: nicht untersucht (LiveOverlay-Budget pro Aufruf, MapLibre-Start auf älteren Geräten wie dem Mate 20 Lite). Neu hinzugekommen: Atlas-Download beim Start (im Hintergrund-Thread, ≤1×/20 h).
 3. Vollständiger Abgleich mit iOS: nur per Textsuche gegen `docs/FUNKTIONEN.md` (Stand #44) und die Build-Commits; kein Schirm-für-Schirm-Vergleich. Bekannt fehlend: Fußweg-Umweg über Karten-App, „Choose on map“ auch im Von-Feld von Go Now (Android-Go-Now hat kein Von-Feld).

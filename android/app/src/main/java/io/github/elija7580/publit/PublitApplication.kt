@@ -61,6 +61,10 @@ class PublitApplication : Application() {
         // Notices from Publit to everyone: the cached file now, a fresh one at most every three hours.
         io.github.elija7580.publit.data.PublitNoticeStore.init(this)
         Thread { runCatching { io.github.elija7580.publit.data.PublitNoticeStore.refreshIfNeeded() } }.start()
+        // A departure followed on the lock screen has its own lifecycle, independent of the live bar.
+        kotlinx.coroutines.MainScope().launch {
+            io.github.elija7580.publit.notify.DepartureNotifications.observe(this@PublitApplication)
+        }
         // The Publit account (optional); saved places, connections and trips go to it only when the person switched it on.
         io.github.elija7580.publit.data.AccountStore.init(this, favorites, trips)
         // Back in the app: what other phones saved meanwhile (only with sync on, at most once a minute).

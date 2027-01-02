@@ -13,6 +13,20 @@ class StationExitsTest {
     private val near = StationEntrance(1, "A", LatLon(48.0005, 11.0))
     private val through = StationEntrance(2, "C", LatLon(48.0, 11.002))
 
+    @Test fun mapAndSpokenDirectionsUseTheSameDoor() {
+        val t = java.time.Instant.EPOCH
+        val walk = io.github.elija7580.publit.data.Leg("WALK",
+            io.github.elija7580.publit.data.Place("A", lat = 48.0, lon = 11.0),
+            io.github.elija7580.publit.data.Place("B", lat = 48.001, lon = 11.0),
+            120, t, t.plusSeconds(120))
+        try {
+            StationExits.store(listOf(StationEntrance(3, "D", LatLon(48.0009, 11.0)), near), walk)
+            val route = io.github.elija7580.publit.data.WalkRoute(walk)
+            assertEquals(near, route.exitDoor)
+            assertEquals(near.label, route.maneuvers.first().exitRef)
+        } finally { StationExits.clear() }
+    }
+
     @Test fun entranceTheRoutePassesThroughWins() {
         assertEquals("C", StationExits.pick(listOf(near, through), path, LatLon(48.0005, 11.0), 55.0, setOf(2L))?.ref)
         assertEquals("A", StationExits.pick(listOf(near, through), path, LatLon(48.0005, 11.0), 55.0, emptySet())?.ref)

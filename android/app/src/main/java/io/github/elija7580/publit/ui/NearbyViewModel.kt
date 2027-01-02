@@ -268,7 +268,7 @@ class NearbyViewModel(
         val modes = _state.value.filter.apiValue
         val (res, center) = client.lastNearby(1800, modes) ?: return
         val here = _state.value.fix?.coordinate ?: center
-        if (here.distanceTo(center) > 400) return
+        if (here.distanceTo(center) >= 400 || _state.value.filter.apiValue != modes || _state.value.groups.isNotEmpty()) return
         lastStopTimes = res.stopTimes
         _state.update { it.copy(seen = ModeGroup.present(res.stopTimes.map { s -> s.mode }).toSet()) }
         regroup(here)

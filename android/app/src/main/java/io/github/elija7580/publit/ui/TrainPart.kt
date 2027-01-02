@@ -62,7 +62,8 @@ fun TrainPartGlyph(part: ExitAdvice.Part, modifier: Modifier = Modifier) {
 fun BoardingHint(legs: List<Leg>, rideIndex: Int) {
     val ink = LocalInk.current
     val version by ExitAdviceCorrections.version.collectAsState()
-    val advice = remember(legs, rideIndex, version) { ExitAdvice.forRide(rideIndex, legs) } ?: return
+    val exits by StationExits.version.collectAsState()
+    val advice = remember(legs, rideIndex, version, exits) { ExitAdvice.forRide(rideIndex, legs) } ?: return
     val part = advice.part ?: return
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }

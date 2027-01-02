@@ -47,12 +47,17 @@ object DataExport {
 object DirectionsApp {
     val choices = listOf("google" to "Google Maps", "osmand" to "OsmAnd", "citymapper" to "Citymapper")
     fun current(ctx: Context) = ctx.getSharedPreferences("publit", Context.MODE_PRIVATE).getString("directionsApp", "google") ?: "google"
-    fun open(ctx: Context, lat: Double, lon: Double, name: String) {
+    fun travelMode(mode: String) = when (mode) {
+        "CAR" -> "driving"
+        "BIKE" -> "bicycling"
+        else -> "walking"
+    }
+    fun open(ctx: Context, lat: Double, lon: Double, name: String, mode: String = "WALK") {
         val enc = android.net.Uri.encode(name)
         val url = when (current(ctx)) {
             "osmand" -> "osmand.navigation:q=$lat,$lon"
             "citymapper" -> "https://citymapper.com/directions?endcoord=$lat,$lon&endname=$enc"
-            else -> "https://www.google.com/maps/dir/?api=1&destination=$lat,$lon&travelmode=walking"
+            else -> "https://www.google.com/maps/dir/?api=1&destination=$lat,$lon&travelmode=${travelMode(mode)}"
         }
         val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { ctx.startActivity(i) }.onFailure {

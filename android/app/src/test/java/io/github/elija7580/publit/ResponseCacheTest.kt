@@ -77,7 +77,7 @@ class ResponseCacheTest {
 
     @Test fun offlineFallbackDoesNotDateTheLastNearbyBoardAsFresh() = runBlocking {
         client().departures(here, 500, 10, overlay = false)
-        val nearby = File(cache, "last-nearby.json")
+        val nearby = File(cache, "responses").listFiles()!!.single()
         val earlier = System.currentTimeMillis() - 3_600_000
         assertTrue(nearby.setLastModified(earlier))
         val modified = nearby.lastModified()
