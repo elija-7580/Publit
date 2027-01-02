@@ -649,6 +649,7 @@ So läuft es:
 - [x] Routenliste: Drei-Wagen-Symbol vor „1 change …“ für den ersten Umstieg mit Hinweis (`ExitAdvice.firstChange`, TalkBack liest „Board at the …“).
 - Texte: 4 neue in `tools/strings-android.json` (15 Sprachen), bis IOS_COMMIT Publit#275 enthält. Test `ExitAdviceCorrectionTest`. Nicht am Gerät getestet; die iOS-Live-Fahrt-Korrektur beim Warten fehlt hier noch (Android zeigt dort nur die Kurzzeile).
 - [x] Fahrtrichtung für vorne/hinten bis dorthin, wo der Zug am Halt vorbeikommt (`PathGeometry.firstPass`, wie iOS): NS-Formen laufen über den Bahnsteig hinaus und springen zum Halt zurück, das vertauschte vorne und hinten (Publit#289, Dez. 2026). Test `ExitAdvicePartTest`.
+- [x] Vorne/Mitte/hinten ab der Mitte des Bahnsteigs aus OpenStreetMap statt ab dem Haltepunkt (Publit#289, 02.01.2027, wie iOS): `PlatformOutline`, `PlatformWalk.outlines`, `StationPlatforms.wanted`/`version` (Cache `station-platforms-v2.json`), Züge ohne bekannten Bahnsteig bekommen keine Angabe. Tests `BoardingPlatformTest` (gleiche aufgezeichnete Stationen wie iOS, `boarding_platforms.json`), `ExitAdvicePartTest`.
 
 ## Dieselbe Verbindung nur einmal in der Liste (2026-12-01, iOS Build 115 `SmartRouting.withoutTwins`, Publit#280)
 - [x] `data/SmartRouting.kt` `withoutTwins` (Port aus `SmartRouting.swift`): Routen mit derselben Hauptfahrt (längste Fahrt: gleiche Linie, gleiche Abfahrt), die innerhalb von 60 s losgehen und ankommen, stehen nur einmal in der Liste; es bleibt die mit den wenigsten Umstiegen, dann die mit dem kürzeren Fußweg, dann die erste. `pruned` ruft es am Ende auf, es gilt also überall, wo Android schon ähnliche Routen aussortiert (Smart Routing an). Anlass auf iOS: Wien → Bozen über Nacht, derselbe Nachtzug zweimal mit 6 und 7 Umstiegen; der Router antwortet Android gleich.
@@ -798,6 +799,7 @@ Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, 
 
 - [x] `data/LiveMap.kt`: `staleNotice` (Live-Ebene zu alt), `sourceNote` (kein GPS, Betreiber); `StationMapScreen`: Hinweis oben, Fahrzeug-Karte sagt „Position estimated from live stop times.“ + Hinweis. Test `LiveSourceTest`.
 - [x] #434: `TrainBrand.networks` (Tabelle Betreiber · Gebiet · Verkehrsmittel · Linien · Farbe, iOS gleich), `RouteStyled.brandPoint`; Live-Karte färbt Wiener Tram/Stadtbus/Badner Bahn nach Gebiet. Test `TrainBrandTest`.
+- [x] #434, zweiter Teil (02.01.2027): `Network` mit Farbe je Linie (`LINZ_LINES`, `INNSBRUCK_LINES`, `KLAGENFURT_LINES`, Werte und Quellen wie iOS); Graz kommt aus dem Feed, Salzburg bleibt neutral. Test `TrainBrandTest`.
 
 ## Offline-Fahrpläne (21.12.2026, Thread „Offline-Routenplanung in Publit einbauen“, Publit PR #479)
 

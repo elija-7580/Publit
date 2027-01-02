@@ -374,7 +374,10 @@ struct ItineraryDetailView: View {
         .task(id: itinerary.id) {
             guard !isBikeOrCar else { return }
             if await StationExits.shared.load(itinerary) { exitsChanged += 1 }
+            // Platforms for "Board at the front"; after the exits, which may be what the hint aims at.
+            await StationPlatforms.shared.load(itinerary)
         }
+        .onReceive(NotificationCenter.default.publisher(for: StationPlatforms.changed)) { _ in exitsChanged += 1 }
         .onReceive(NotificationCenter.default.publisher(for: StationExits.preferenceChanged)) { _ in exitsChanged += 1 }
         // Road traffic on bus legs without live times (Settings → Smart routing, off by default).
         .task(id: itinerary.id) {

@@ -610,7 +610,8 @@ private fun RouteFacts(it: Itinerary) {
     val color = if (it.isCancelled) ink.danger else ink.muted
     val first = it.transitLegs.firstOrNull()
     // Where to board for the first change, as three cars (iOS: next to "1 change").
-    val changePart = remember(it) { io.github.elija7580.publit.data.ExitAdvice.firstChange(it.legs) }
+    val platforms by io.github.elija7580.publit.data.StationPlatforms.version.collectAsStateWithLifecycle()
+    val changePart = remember(it, platforms) { io.github.elija7580.publit.data.ExitAdvice.firstChange(it.legs) }
     // When the first ride itself leaves, after a walk worth saying (wish #34, iOS RideDeparture).
     val departure = remember(it) { io.github.elija7580.publit.data.RideDeparture.make(it) }
     val fare = LocalTicketPrompts.current.estimate(it)?.formattedAmount
@@ -696,10 +697,13 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
     // (iOS route screen, layout A), so they never sit between the overview and the steps.
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
     // Exit numbers of the stations the trip leaves on foot ("Take exit B2"); rows redraw when they arrive.
-    LaunchedEffect(it.routeKey) { io.github.elija7580.publit.data.StationExits.load(it) }
-    // Platforms where a change walk ends at the station's middle point (#427): the changes are judged again.
+    // Then the platforms: where a change walk ends at the station's middle point (#427), and for the boarding hints
+    // (#289), which may aim at an exit: the changes are judged again.
     var platformsLoaded by remember(it.routeKey) { mutableStateOf(0) }
-    LaunchedEffect(it.routeKey) { if (io.github.elija7580.publit.data.StationPlatforms.load(it)) platformsLoaded++ }
+    LaunchedEffect(it.routeKey) {
+        io.github.elija7580.publit.data.StationExits.load(it)
+        if (io.github.elija7580.publit.data.StationPlatforms.load(it)) platformsLoaded++
+    }
     LazyColumn(Modifier.weight(1f).statusBarsPadding(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -54,7 +54,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .offline: return ["Offline timetables", "Download timetables for offline use"]
         case .map: return ["Map at the top", "Nearby", "Map provider", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
                            "Open directions in"]
-        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos", "Show less in Nearby", "Hidden stops"]
+        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos", "Show less in Nearby", "Hidden stops", "Hidden lines"]
         case .search: return ["Place search", "Google API key"]
         case .tickets: return (Features.tickets ? ["My tickets", "Ticket apps per operator"] : [])
             + (Features.passes && !TabBar.showsTickets ? ["Tickets"] : [])

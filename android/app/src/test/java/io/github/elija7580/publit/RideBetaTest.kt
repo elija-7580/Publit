@@ -34,10 +34,12 @@ class RideBetaTest {
         assertFalse(RideBeta.Config(false, true, "stripe").enabled)
         val order = OrderInfo("O12345", UUID.randomUUID().toString(), 1000, "EUR")
         listOf("checkout.stripe.com", "checkout.stripe.com.invalid", "invalid@checkout.stripe.com").forEach { host ->
-            val answer = OrderAnswer(order, PaymentInfo("stripe", "https://$host/test"))
+            val answer = OrderAnswer(order, PaymentInfo("stripe", "https://$host/c/pay/cs_test_a1"))
             assertEquals(host == "checkout.stripe.com", RideBeta.checkout(answer, 1000) != null)
             assertNull(RideBeta.checkout(answer, 900))
         }
+        val live = OrderAnswer(order, PaymentInfo("stripe", "https://checkout.stripe.com/c/pay/cs_live_a1"))
+        assertNull(RideBeta.checkout(live, 1000))
         val payload = PublitAccount.json.encodeToString(RideBeta.Booking.serializer(), RideBeta.Booking(UUID.randomUUID().toString(), "de"))
         assertTrue(payload.contains("\"app\":true"))
     }

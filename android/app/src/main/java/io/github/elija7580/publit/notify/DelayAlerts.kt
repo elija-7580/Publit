@@ -88,7 +88,11 @@ object DelayAlerts {
         if (threshold(ctx) == 0 || !allowed(ctx)) return
         for (w in DelayWatch.due(windows(app), now)) {
             val trip = app.trips.trip(w.id) ?: continue
-            if (trip.refreshedAt?.let { it > now.minusSeconds(FRESH_SECONDS) } == true) continue
+            if (trip.refreshedAt?.let { it > now.minusSeconds(FRESH_SECONDS) } == true) {
+                // Loaded by someone who may not have told a delay (a followed departure): no new request needed.
+                follow(ctx, trip, now)
+                continue
+            }
             TripSession.refresh(ctx, app.client, app.trips, trip)
         }
     }

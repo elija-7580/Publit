@@ -486,15 +486,64 @@ enum TrainBrand {
         let operatorWords: [String]
         /// Where the network runs: lines without an operator name (the live map has none) count here only.
         let minLat: Double, minLon: Double, maxLat: Double, maxLon: Double
-        let mode: String
-        let hex: String
-        /// Lines with the operator named in the data.
-        let line: @Sendable (String) -> Bool
-        /// Lines without it, inside the area: stricter, so regional lines of other operators keep their colour.
-        let lineWithoutOperator: @Sendable (String) -> Bool
+        let modes: Set<String>
+        /// The colour of a line with the operator named in the data.
+        let hex: @Sendable (String) -> String?
+        /// The colour without it, inside the area: stricter, so regional lines of other operators keep their colour.
+        let hexWithoutOperator: @Sendable (String) -> String?
+
+        /// One colour for all lines of a mode.
+        init(operatorWords: [String], minLat: Double, minLon: Double, maxLat: Double, maxLon: Double, mode: String, hex: String,
+             line: @escaping @Sendable (String) -> Bool, lineWithoutOperator: @escaping @Sendable (String) -> Bool) {
+            self.operatorWords = operatorWords
+            (self.minLat, self.minLon, self.maxLat, self.maxLon) = (minLat, minLon, maxLat, maxLon)
+            modes = [mode]
+            self.hex = { line($0) ? hex : nil }
+            hexWithoutOperator = { lineWithoutOperator($0) ? hex : nil }
+        }
+
+        /// A colour per line; a line not in `colors` keeps the usual fallback.
+        init(operatorWords: [String], minLat: Double, minLon: Double, maxLat: Double, maxLon: Double, modes: Set<String>,
+             colors: [String: String]) {
+            self.operatorWords = operatorWords
+            (self.minLat, self.minLon, self.maxLat, self.maxLon) = (minLat, minLon, maxLat, maxLon)
+            self.modes = modes
+            hex = { colors[$0.uppercased().replacingOccurrences(of: " ", with: "")] }
+            hexWithoutOperator = hex
+        }
 
         func contains(_ p: LatLon) -> Bool { p.lat >= minLat && p.lat <= maxLat && p.lon >= minLon && p.lon <= maxLon }
     }
+
+    /// LINZ AG LINIEN, from their own "Verkehrslinienplan" valid from January 2027 (day and night map, vector PDF in
+    /// sRGB, linzag.at/media/dokumente/linien_1/infomaterial_1/linien-linienfahrplan.pdf and …-nacht.pdf, read
+    /// 02.01.2027): the fill of each line's badge.
+    static let linzLines: [String: String] = [
+        "1": "E52F75", "2": "CC80B0", "3": "A5027D", "4": "C1004C", "50": "008035", "N82": "C77DB5",
+        "N84": "C40453", "11": "EE7F00", "12": "008C43", "17": "EE7F00", "18": "0087C9", "19": "ED87B2",
+        "25": "C9920B", "26": "0087C9", "27": "AFC551", "33": "D09DA4", "33A": "D09DA4", "38": "EE7F00",
+        "41": "CD071E", "43": "5EC5ED", "45": "CD071E", "46": "5EC5ED", "N83": "0095DA", "70": "944B24",
+        "71": "944B24", "72": "944B24", "73": "944B24", "77": "944B24", "101": "E0B229", "102": "56AB27",
+        "103": "56AB27", "104": "E0B229", "105": "56AB27", "106": "56AB27", "107": "E0B229", "108": "E0B229",
+        "150": "E0B229", "191": "56AB27", "192": "E0B229", "194": "56AB27",
+    ]
+
+    /// Innsbrucker Verkehrsbetriebe and Stubaitalbahn, from the RGB values of IVB's own line overview, valid from
+    /// 13.12.2026 (ivb.at/fahrgast/linien/linienuebersicht, read 02.01.2027).
+    static let innsbruckLines: [String: String] = [
+        "1": "EDACAF", "2": "CA455F", "2A": "CA455F", "3": "D26F7A", "5": "8C4A5C", "6": "0B6D38",
+        "STB": "640016", "HBB": "EE88BA", "A": "0073A2", "C": "89CEEA", "D": "F8A500", "F": "8B13AB", "FX": "8B13AB",
+        "J": "B457B4", "K": "DBB3E5", "M": "DB8A48", "R": "EE6700", "T": "7FC700", "W": "00A759",
+        "N1": "004572", "N2": "004572", "N3": "004572", "N7": "004572", "N8": "004572",
+    ]
+
+    /// Klagenfurt Mobil (KMG), from the colours of the line signs on KMG's own timetable page
+    /// (klagenfurtmobil.at/fahrplaene/fahrplaene-linien-standplaetze, read 02.01.2027).
+    static let klagenfurtLines: [String: String] = [
+        "A": "1D724A", "B": "89C1CA", "C": "E6331C", "1": "A8A8A7", "2": "F18702", "3": "81412B",
+        "4": "96B522", "5": "8B559D", "6": "034486", "7": "BC6364", "8": "CFB01A", "9": "766F35",
+        "10": "016589", "20": "3491AC", "66": "5B4300",
+    ]
 
     /// Vienna's city buses are "13A", "59B"; the regional buses of other operators there are numbers ("200").
     private static func isViennaCityBus(_ line: String) -> Bool {
@@ -518,17 +567,23 @@ enum TrainBrand {
         // Badner Bahn (Wiener Lokalbahnen), Vienna Oper to Baden.
         Network(operatorWords: ["wiener lokalbahnen"], minLat: 47.98, minLon: 16.17, maxLat: 48.33, maxLon: 16.58, mode: "TRAM", hex: viennaBus,
                 line: { _ in true }, lineWithoutOperator: isBadnerBahn),
+        Network(operatorWords: ["linz linien"], minLat: 48.20, minLon: 14.17, maxLat: 48.37, maxLon: 14.40, modes: ["TRAM", "BUS"], colors: linzLines),
+        // With the Stubaitalbahn down to Fulpmes.
+        Network(operatorWords: ["ivb und stubaitalbahn"], minLat: 47.14, minLon: 11.30, maxLat: 47.30, maxLon: 11.47, modes: ["TRAM", "BUS", "FUNICULAR"], colors: innsbruckLines),
+        Network(operatorWords: ["klagenfurt mobil"], minLat: 46.56, minLon: 14.22, maxLat: 46.68, maxLon: 14.40, modes: ["BUS"], colors: klagenfurtLines),
+        // Graz: its feed has line colours again (2027 timetable). Salzburg: the official maps are CMYK print files
+        // without a colour profile, so they state no screen colour; no row until there is a source with values.
     ]
 
     /// A city network's colour: by its operator, or, where the data names none (the live map), by an
     /// Austrian line inside the network's area (#434).
-    static func viennaNetwork(mode: String, line: String, agency: String?, country: String? = nil, at point: LatLon? = nil) -> String? {
+    static func cityNetwork(mode: String, line: String, agency: String?, country: String? = nil, at point: LatLon? = nil) -> String? {
         let a = (agency ?? "").lowercased()
-        for n in networks where n.mode == mode {
+        for n in networks where n.modes.contains(mode) {
             if !a.isEmpty {
-                if n.operatorWords.contains(where: a.contains), n.line(line) { return n.hex }
-            } else if country == "at", let point, n.contains(point), n.lineWithoutOperator(line) {
-                return n.hex
+                if n.operatorWords.contains(where: a.contains), let hex = n.hex(line) { return hex }
+            } else if country == "at", let point, n.contains(point), let hex = n.hexWithoutOperator(line) {
+                return hex
             }
         }
         return nil
@@ -540,7 +595,7 @@ enum TrainBrand {
             guard country(routeId: routeId, tripId: tripId) == "at" else { return nil }
             return viennaUBahn[line.uppercased().replacingOccurrences(of: " ", with: "")]
         }
-        if let network = viennaNetwork(mode: mode, line: line, agency: agency,
+        if let network = cityNetwork(mode: mode, line: line, agency: agency,
                                        country: point == nil ? nil : country(routeId: routeId, tripId: tripId), at: point) { return network }
         guard VehicleKind.railModes.contains(mode) || mode == "RAIL" || mode == "SUBURBAN" || mode == "METRO" else { return nil }
         let country = country(routeId: routeId, tripId: tripId)

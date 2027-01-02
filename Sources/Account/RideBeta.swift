@@ -96,7 +96,9 @@ enum RideBeta {
               answer.order.id.range(of: "^[A-Z0-9]{4,20}$", options: .regularExpression) != nil,
               answer.payment.kind == "stripe", let url = answer.payment.url,
               url.scheme == "https", url.host == "checkout.stripe.com", url.user == nil,
-              url.password == nil, url.port == nil else { return nil }
+              url.password == nil, url.port == nil,
+              // Stripe names the mode in the session: never a page that takes real money.
+              url.path.contains("/cs_test_") else { return nil }
         return url
     }
 }

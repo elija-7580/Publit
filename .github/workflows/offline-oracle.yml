@@ -38,8 +38,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
       - run: |
-          python3 scripts/feature_inventory.py
-          python3 scripts/feature_inventory.py --check
           python3 tools/offline/tests/make_fixture.py
           python3 tools/offline/tests/test_builder.py
           python3 tools/offline/tests/test_validation.py

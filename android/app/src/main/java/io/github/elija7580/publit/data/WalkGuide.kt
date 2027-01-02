@@ -40,6 +40,29 @@ object PathGeometry {
     }
     /** Signed change of direction, −180…180 (negative = left). */
     fun turn(from: Double, to: Double): Double { var d = (to - from) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d }
+    /** Metres from `p` to `target` along `heading` (behind: negative). */
+    fun ahead(p: LatLon, heading: Double, target: LatLon) =
+        p.distanceTo(target) * kotlin.math.cos(Math.toRadians(turn(heading, bearing(p, target))))
+
+    /** The two points furthest apart. */
+    fun farthest(points: List<LatLon>): Pair<LatLon, LatLon>? {
+        var best: Pair<LatLon, LatLon>? = null
+        var d = 0.0
+        for (i in points.indices) for (k in i + 1 until points.size) {
+            val now = points[i].distanceTo(points[k])
+            if (now > d) { d = now; best = points[i] to points[k] }
+        }
+        return best
+    }
+
+    /** Metres from `p` to the straight line between two points. */
+    fun distanceToLine(p: LatLon, a: LatLon, b: LatLon): Double {
+        val length = a.distanceTo(b)
+        if (length <= 0) return p.distanceTo(a)
+        val t = ahead(a, bearing(a, b), p).coerceIn(0.0, length) / length
+        return p.distanceTo(LatLon(a.lat + (b.lat - a.lat) * t, a.lon + (b.lon - a.lon) * t))
+    }
+
     fun length(path: List<LatLon>) = path.zipWithNext().sumOf { (a, b) -> a.distanceTo(b) }
 
     fun point(at: Double, on: List<LatLon>): LatLon? {

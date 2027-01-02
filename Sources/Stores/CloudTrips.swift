@@ -69,8 +69,9 @@ struct CloudTripChanges {
 }
 
 enum CloudTrips {
-    /// Deletions only matter until the trip would be over; most trips are planned days ahead, not half a year.
-    static let tombstoneLife: TimeInterval = 30 * 24 * 3600
+    /// Deletions matter until the trip would be over, also for a trip planned months ahead and a device that was
+    /// off for as long: forgotten earlier, that device would bring the trip back.
+    static let tombstoneLife: TimeInterval = 365 * 24 * 3600
 
     struct Result {
         /// All of this device's trips after the sync, past ones included.

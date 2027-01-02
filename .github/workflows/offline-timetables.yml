@@ -83,6 +83,7 @@ jobs:
         with: { name: oracle-runners }
       - name: Compare this file with its source timetables (warning only)
         continue-on-error: true
+        timeout-minutes: 20
         env:
           AREA: ${{ matrix.area }}
         run: |

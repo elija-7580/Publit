@@ -37,10 +37,12 @@ final class RideBetaTests: XCTestCase {
         XCTAssertFalse(RideBeta.Config(scheduled: true, paymentsTest: false, payments: "stripe").enabled)
         let order = OrderAnswer.Order(id: "O12345", secret: UUID().uuidString, amount: 1000, currency: "EUR")
         for host in ["checkout.stripe.com", "checkout.stripe.com.invalid", "invalid@checkout.stripe.com"] {
-            let answer = OrderAnswer(order: order, payment: .init(kind: "stripe", url: URL(string: "https://\(host)/test")))
+            let answer = OrderAnswer(order: order, payment: .init(kind: "stripe", url: URL(string: "https://\(host)/c/pay/cs_test_a1")))
             XCTAssertEqual(RideBeta.checkout(answer, amount: 1000) != nil, host == "checkout.stripe.com")
             XCTAssertNil(RideBeta.checkout(answer, amount: 900))
         }
+        let live = OrderAnswer(order: order, payment: .init(kind: "stripe", url: URL(string: "https://checkout.stripe.com/c/pay/cs_live_a1")))
+        XCTAssertNil(RideBeta.checkout(live, amount: 1000))
         let data = try AccountClient.makeEncoder().encode(RideBeta.Booking(offerId: UUID().uuidString, locale: "de"))
         let fields = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(Set(fields.keys), ["offerId", "locale", "app"])

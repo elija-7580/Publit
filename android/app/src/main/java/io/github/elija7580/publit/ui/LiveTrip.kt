@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
@@ -232,7 +233,11 @@ fun LiveTripScreen(client: TransitousClient, store: TripStore, trip: SavedTrip, 
     // Layout A (iOS #170): the stage card and, under it, the next change, always in view; the stage strip is gone,
     // the timeline in the sheet shows every stage and change.
     // Exit numbers for the change rows ("Exit B2") arrive from OpenStreetMap a moment later.
-    val changeExits by produceState(false, it.id) { value = StationExits.load(it) }
+    // Then the platforms, for the part of the train (#289).
+    val changeExits by produceState(false, it.id) {
+        value = StationExits.load(it)
+        io.github.elija7580.publit.data.StationPlatforms.load(it)
+    }
     // How current the times are, always in view over the tiles (a tap loads them again; iOS Publit#258).
     val freshness = if (it.transitLegs.isEmpty()) null
         else LiveGlance.freshness(trip.refreshedAt, trip.savedAt, failedAt, LiveGlance.hasLiveTimes(it), now)
@@ -1174,6 +1179,7 @@ internal fun DiagramRow(time: String?, delay: Int = 0, top: Rail, bottom: Rail, 
 internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, shown: Int?, destination: String,
                             rideProgress: TripProgress?, exitsLoaded: Boolean, onShow: (Int) -> Unit) {
     val ink = LocalInk.current
+    val platforms by io.github.elija7580.publit.data.StationPlatforms.version.collectAsStateWithLifecycle()
     var unfolded by remember { mutableStateOf(setOf<Int>()) }
     var folded by remember { mutableStateOf(setOf<Int>()) }
     val liveStep = steps.getOrNull(live)
@@ -1191,7 +1197,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                 val doneAfter = (ride ?: 0) < live
                 val stops = leg.allStops
                 val open = if (ridingThis) i !in folded else i in unfolded
-                key(exitsLoaded) {
+                key(exitsLoaded, platforms) {
                     LiveChange.of(it, i)?.let { c ->
                         DiagramRow(null, top = Rail.DOTS, bottom = Rail.DOTS, node = RailNode.NONE, color = color, done = doneBefore, selected = wait == shown) {
                             LiveChangeRow(c, false) { wait?.let(onShow) }
@@ -1228,7 +1234,7 @@ internal fun TripLineDiagram(it: Itinerary, steps: List<GuideStep>, live: Int, s
                     if (i == it.legs.lastIndex) Rail.NONE else Rail.DOTS, RailNode.STATION, color, doneAfter, selected = ride == shown, onClick = { ride?.let(onShow) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         StationLine(CityPrefix.short(leg.to.name, city), leg.to.track, leg.mode)
-                        key(exitsLoaded) { ExitAdvice.forRide(i, it.legs)?.short?.let { t -> Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) } }
+                        key(exitsLoaded, platforms) { ExitAdvice.forRide(i, it.legs)?.short?.let { t -> Text(t, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) } }
                     }
                 }
             } else {

@@ -67,7 +67,9 @@ object RideBeta {
         return url.takeIf {
             answer.order.amount == amount && answer.order.currency == "EUR" && answer.order.id.matches(Regex("[A-Z0-9]{4,20}")) &&
                 answer.payment.kind == "stripe" && uri.scheme == "https" && uri.host == "checkout.stripe.com" &&
-                uri.userInfo == null && uri.port == -1
+                uri.userInfo == null && uri.port == -1 &&
+                // Stripe names the mode in the session: never a page that takes real money.
+                uri.path.orEmpty().contains("/cs_test_")
         }
     }
 }

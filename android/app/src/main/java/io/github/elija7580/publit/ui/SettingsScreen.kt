@@ -550,7 +550,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
     TRAVEL("Travel preferences", Icons.AutoMirrored.Filled.DirectionsWalk, listOf("Smart routing", "Calendar", "Suggest appointments as destinations", "Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Live notification: stops instead of time", "Wear OS watch", "Show trips on my watch", "Show connection timelines", "How to read connections")),
     /** Opens `OfflineTimetablesScreen`, a screen of its own. */
     OFFLINE("Offline timetables", Icons.Filled.Download, listOf("Offline timetables", "Download timetables for offline use")),
-    MAP("Map", Icons.Filled.Map, listOf("Map at the top", "Nearby", "Stations", "Platform map", "Departures by platform", "Change guide", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
+    MAP("Map", Icons.Filled.Map, listOf("Map at the top", "Nearby", "Stations", "Platform map", "Departures by platform", "Change guide", "Both directions together", "Show less in Nearby", "Hidden stops", "Hidden lines", "Open directions in")),
     NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines", "Delays on your trips")),
     DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),
     DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),
