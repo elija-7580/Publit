@@ -143,14 +143,19 @@ struct PublitApp: App {
                     AutoRideDetector.shared.attach(trips: trips)
                     // Signed in: tickets again; with sync switched on, saved places and routes to the account.
                     account.attach(favorites: favorites, trips: trips)
-                    // Opt-in "Sync with iCloud" (#59): saved places, settings and tickets in the person's own iCloud.
-                    ICloudSync.shared.attach(favorites: favorites, passes: passes)
+                    // Opt-in "Sync with iCloud" (#59): saved places, settings, tickets and upcoming trips (#498) in the
+                    // person's own iCloud.
+                    ICloudSync.shared.attach(favorites: favorites, passes: passes, trips: trips) { [trips] changes in
+                        Task { await TripSession.follow(cloud: changes, in: trips) }
+                    }
                 }
                 .onChange(of: favorites.items) { account.syncSoon(); ICloudSync.shared.syncSoon() }
                 .onChange(of: favorites.connections) { account.syncSoon(); ICloudSync.shared.syncSoon() }
                 .onChange(of: favorites.lines) { ICloudSync.shared.syncSoon() }
                 .onChange(of: passes.passes) { ICloudSync.shared.syncSoon() }
                 .onChange(of: trips.trips.map(\.id)) { account.syncSoon() }
+                // By content, not by live times: a refresh is no reason to write to iCloud.
+                .onChange(of: ICloudSync.shared.isActive ? CloudTrips.watched(trips.trips) : []) { ICloudSync.shared.syncSoon() }
                 .onChange(of: favorites.stops.count) { PublitShortcuts.updateAppShortcutParameters() }
                 .onChange(of: favorites.items.count) { PublitShortcuts.updateAppShortcutParameters() }
                 // Calendar events at "Work", "Zuhause" or a saved place's name route to that place.
