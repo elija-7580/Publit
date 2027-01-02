@@ -315,7 +315,11 @@ final class ICloudTripSyncTests: XCTestCase {
 
     func testWhenNotAllFitTheNearestGoFirstAndNothingIsLost() throws {
         var cloud: Data?
+        #if canImport(Darwin)
         let budget = 12_000
+        #else
+        let budget = 60_000 // without zlib (CloudTrips.swift) a trip takes several times the space
+        #endif
         // Saved in reverse, so the newest entries are not the nearest.
         let many = try (0..<30).reversed().map { trip("t\($0)", try route(later: Double($0) * 86_400)) }
         var pad = Device(trips: many)
