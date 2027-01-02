@@ -2,6 +2,34 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 190) – 2027-01-02
+
+### Deutsch
+
+- Publit meldet sich, wenn eine Fahrt deiner gespeicherten oder gestarteten Verbindung verspätet ist. Ab 3, 5, 10 oder 15 Minuten oder gar nicht, unter Einstellungen → Mitteilungen.
+- Blende die Karte über der Liste mit einem Tipp aus. „Karte zeigen“ oder Einstellungen → Karte holt sie zurück.
+- Plane mehrere Zwischenhalte in einer Suche. Den nächsten fügst du jetzt leichter hinzu.
+- Plane Wege mit Fahrrad und Öffis, auch die Strecke ab der letzten Haltestelle.
+- Orte zeigen mehr Angaben aus OpenStreetMap, und du kannst Öffnungszeiten korrigieren.
+- Mit einer Zeitkarte kannst du die Hinweise auf Einzeltickets während einer Fahrt ausblenden.
+- Heruntergeladene Fahrpläne finden Verbindungen über Mitternacht und bei der Zeitumstellung zuverlässiger.
+- iPhone und iPad: „Mit iCloud synchronisieren“ umfasst jetzt auch bevorstehende Fahrten.
+- iPhone und iPad: Probier „Ink & Dot 2.0“ aus, ein ruhigeres Design für die Live-Fahrt, unter Einstellungen → Reiseeinstellungen → Experimente.
+- Android: Viele Details entsprechen jetzt der iPhone-App, darunter die Gleisübersicht, die Umstiegshilfe und Mitteilungen bei Gleiswechseln.
+
+### English
+
+- Publit tells you when a ride on a saved or started trip is late. Choose from 3, 5, 10 or 15 minutes, or turn it off, in Settings → Notifications.
+- Hide the map above the list with one tap. “Show map” or Settings → Map brings it back.
+- Plan several stops in one search. The next stop is now easier to add.
+- Plan trips by bike and public transport, including the ride from the last stop.
+- Places show more details from OpenStreetMap, and you can correct opening hours.
+- If you have a pass, you can hide the prompts for single tickets on a trip.
+- Downloaded timetables find connections across midnight and clock changes more reliably.
+- iPhone and iPad: “Sync with iCloud” now includes your upcoming trips.
+- iPhone and iPad: try “Ink & Dot 2.0”, a calmer design for the live trip, in Settings → Travel preferences → Experiments.
+- Android: many details now match the iPhone app, among them the platform overview, the change guide and notifications about new platforms.
+
 ## Publit 1.3 (build 189) – 2026-12-31
 
 ### Deutsch
