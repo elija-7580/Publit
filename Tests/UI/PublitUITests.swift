@@ -1179,6 +1179,46 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 10), "scrolled up, the expand key did not open the station map")
     }
 
+    /// F57 The map at the top can be hidden and brought back (#510): the list gets its room, the choice is
+    /// remembered, and the full station map still opens.
+    func testF57HideAndShowMapAtTop() {
+        // The choice is saved for real: leave the map on for the tests after this one, also after a failure.
+        addTeardownBlock { @MainActor in
+            let left = XCUIApplication().buttons["mapHeroShow"]
+            if left.exists { left.tap() }
+        }
+        var app = launch()
+        let whereTo = app.buttons["whereToNow"]
+        let hide = app.buttons["mapHeroHide"]
+        XCTAssertTrue(whereTo.waitForExistence(timeout: 15))
+        XCTAssertTrue(hide.waitForExistence(timeout: 10), "no key to hide the map")
+        XCTAssertEqual(hide.label, "Hide map")
+        sleep(2)
+        let withMap = whereTo.frame.minY
+        hide.tap()
+        let show = app.buttons["mapHeroShow"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5), "no key to bring the map back")
+        XCTAssertEqual(show.label, "Show map")
+        XCTAssertTrue(app.buttons["mapHeroExpand"].waitForNonExistence(timeout: 5), "the map is still there")
+        sleep(1)
+        snap("map-hidden")
+        XCTAssertLessThan(whereTo.frame.minY, withMap - 150, "the list did not get the room of the map")
+        XCTAssertGreaterThanOrEqual(show.frame.minY, app.navigationBars["Nearby"].frame.maxY - 1, "the key lies under the bar")
+        // The full station map does not depend on it.
+        app.buttons["stationMapKey"].tap()
+        XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 10), "the station map did not open")
+        app.navigationBars["Stations"].buttons["Done"].tap()
+        // Remembered after a restart.
+        app.terminate()
+        app = launch()
+        XCTAssertTrue(app.buttons["mapHeroShow"].waitForExistence(timeout: 15), "the choice was forgotten")
+        XCTAssertFalse(app.buttons["mapHeroExpand"].exists, "the map came back by itself")
+        app.buttons["mapHeroShow"].tap()
+        XCTAssertTrue(app.buttons["mapHeroExpand"].waitForExistence(timeout: 10), "the map did not come back")
+        XCTAssertTrue(app.buttons["mapHeroShow"].waitForNonExistence(timeout: 5))
+        snap("map-shown-again")
+    }
+
     /// F05 Nearby "Where to now?": routes from the current location, leaving now.
     func testF05GoNowFromNearby() {
         let app = launch()

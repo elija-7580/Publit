@@ -22,6 +22,7 @@ struct NearbyView: View {
     /// The station map grows out of the map at the top (iOS 18).
     @Namespace private var mapZoom
     @AppStorage(NearbyMap.defaultsKey) private var showNearbyMap = true
+    @AppStorage(MapAtTop.defaultsKey) private var mapAtTop = MapAtTop.defaultValue
     /// The iPad layout has its own big map behind the panel: there the board stays a plain list.
     @Environment(WideMapState.self) private var wideMap: WideMapState?
     @State private var groups: [StopGroup] = []
@@ -70,6 +71,8 @@ struct NearbyView: View {
     /// (`MapHero`). A tap on it or the expand key opens the station map. Before, the board was a
     /// panel to drag over the map; dragging it opened the search by mistake and moved the map along.
     private var mapLayout: Bool { showNearbyMap && wideMap == nil && !location.isDenied }
+    /// The map is really there, not hidden with its key (#510).
+    private var mapShown: Bool { MapAtTop.slot(hasMap: mapLayout, shown: mapAtTop) == .map }
 
     var body: some View {
         let hasFix = location.hasFix
@@ -94,7 +97,7 @@ struct NearbyView: View {
                 Button { showMap = true } label: { Label("Station map", systemImage: "map") }
                     .accessibilityIdentifier("stationMapKey")
                     // With the map on top the tour points at the key on the map instead, as on Android.
-                    .tourTarget(mapLayout ? nil : .stationMap)
+                    .tourTarget(mapShown ? nil : .stationMap)
             }
         }
         // The search opens as a page of its own, not as a window over the board.
@@ -119,7 +122,7 @@ struct NearbyView: View {
             TripView(stopTime: t.stopTime, stationId: t.stationId, stationName: t.stationName, stationCoordinate: t.coordinate)
         }
         .sheet(isPresented: $showsAboard) { AboardView() }
-        .fullScreenCover(isPresented: $showMap) { StationMapView().modifier(MapZoomDestination(zoom: mapLayout ? mapZoom : nil)) }
+        .fullScreenCover(isPresented: $showMap) { StationMapView().modifier(MapZoomDestination(zoom: mapShown ? mapZoom : nil)) }
         // "Route here/from here" on a map stop switches to Plan: the map closes so Plan is visible.
         .onChange(of: app.tab) { if app.tab != .nearby { showMap = false } }
         .refreshable {
@@ -408,7 +411,7 @@ struct NearbyView: View {
     private var refreshEnabled: Bool { isVisible && scenePhase == .active && app.tab == .nearby && !showMap && !app.showGoNow }
 
     /// The compass while the map is on screen: your position shows the way you face, as in the live trip.
-    private var wantsHeading: Bool { refreshEnabled && mapLayout }
+    private var wantsHeading: Bool { refreshEnabled && mapShown }
 
     @ViewBuilder
     private var activeTripSection: some View {

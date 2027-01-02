@@ -41,6 +41,7 @@ struct SettingsView: View {
     @AppStorage(StationViews.changeGuideKey) private var changeGuide = true
     @AppStorage(StopPhotos.enabledKey) private var stationPhotos = true
     @AppStorage(NearbyMap.defaultsKey) private var nearbyMap = true
+    @AppStorage(MapAtTop.defaultsKey) private var mapAtTop = MapAtTop.defaultValue
     @State private var exportURL: URL?
     @State private var summary: HangLog.Summary?
     @State private var reportURL: URL?
@@ -410,8 +411,16 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var mapSections: some View {
+        // #510: the same choice as the hide key on the map itself.
+        Section {
+            Toggle(L10n.t("Map at the top"), systemImage: "rectangle.topthird.inset.filled", isOn: $mapAtTop)
+                .accessibilityIdentifier("settingMapAtTop")
+        } footer: {
+            Text(L10n.t("The map above the list on Nearby, stops, routes, trips and lines. While it is hidden, it is not loaded and the list has the room. “Show map” brings it back."))
+        }
         Section {
             Toggle(L10n.t("Map"), systemImage: "map", isOn: $nearbyMap)
+                .disabled(!mapAtTop)
                 .accessibilityIdentifier("settingNearbyMap")
         } header: {
             Text(L10n.t("Nearby"))

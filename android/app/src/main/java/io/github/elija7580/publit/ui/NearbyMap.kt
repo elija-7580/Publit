@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -82,12 +83,12 @@ fun WhereToRow(onClick: () -> Unit, onAboard: (() -> Unit)? = null) {
  * like the live trip. It starts half way up; "Where to now?" heads the sheet, so the search is there at
  * every height. Up, a strip of the map stays visible. Settings and the station map (with its search) stay
  * as keys at the top. The map frames you and the nearest stations once, then it is free to move.
- * Pulling the board down past half and letting go opens the station map.
+ * Pulling the board down past half and letting go opens the station map. [onHide] is the key that hides the map (#510).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NearbyMapLayout(state: NearbyState, onOpenMap: () -> Unit, onSettings: () -> Unit, onOpenStop: (StopGroup) -> Unit,
-                    header: @Composable () -> Unit, board: LazyListScope.() -> Unit) {
+                    onHide: () -> Unit, header: @Composable () -> Unit, board: LazyListScope.() -> Unit) {
     val ink = LocalInk.current
     val here = state.fix?.coordinate
     val shown = state.groups.take(8)
@@ -156,6 +157,8 @@ fun NearbyMapLayout(state: NearbyState, onOpenMap: () -> Unit, onSettings: () ->
                 Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     MapKey(Icons.Filled.Settings, L10n.t("Settings"), onClick = onSettings)
                     Spacer(Modifier.weight(1f))
+                    MapKey(Icons.Filled.VisibilityOff, L10n.t("Hide map"), onClick = onHide)
+                    Spacer(Modifier.width(8.dp))
                     MapKey(Icons.Filled.MyLocation, L10n.t("My location")) { recenter++ }
                     Spacer(Modifier.width(8.dp))
                     MapKey(Icons.Filled.Map, L10n.t("Station map"), TourTarget.STATION_MAP, onOpenMap)
