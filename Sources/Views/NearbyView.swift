@@ -716,6 +716,7 @@ struct StopDeparturesView: View {
     @Environment(AppState.self) private var app
     @Environment(\.scenePhase) private var scenePhase
     @State private var isVisible = false
+    @Environment(\.accessibilityReduceMotion) private var reduceBoardMotion
     @State private var departures: [StopTime] = []
     @State private var alerts: [Alert] = []
     @State private var errorMessage: String?
@@ -999,7 +1000,11 @@ struct StopDeparturesView: View {
                 // only platforms of this station (same name or parent) count, so two nearby stops are not fused.
                 let own = exact ? res.stopTimes : Self.sameStation(res.stopTimes, stopId: stopId, name: name)
                 let all = (own + mine).sorted { $0.departureTime < $1.departureTime }
-                departures = StopTime.upcoming(all)
+                let next = StopTime.upcoming(all)
+                // Only move existing rows on a live re-sort, never animate a fresh board into view.
+                let reorder = !reduceBoardMotion && mode == .departures && !departures.isEmpty &&
+                    departures.map(\.id) != next.map(\.id) && !Set(departures.map(\.id)).isDisjoint(with: next.map(\.id))
+                withAnimation(reorder ? .snappy(duration: 0.24) : nil) { departures = next }
                 if !filter.isActive { available = ModeGroup.present(in: all.map(\.mode)) }
                 alerts = Alert.relevant((res.place?.alertsList ?? []) + res.stopTimes.flatMap { $0.place.alertsList })
                 errorMessage = nil

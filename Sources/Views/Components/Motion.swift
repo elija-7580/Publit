@@ -16,12 +16,15 @@ struct ConfirmPulse: ViewModifier {
     func body(content: Content) -> some View {
         content
             .contentTransition(.symbolEffect(.replace))
-            .scaleEffect(swell ? 1.18 : 1)
-            .onChange(of: isOn) { _, on in
-                guard on, !reduceMotion else { return }
-                withAnimation(.snappy(duration: 0.12)) { swell = true } completion: {
-                    withAnimation(.snappy(duration: 0.22)) { swell = false }
-                }
+            .scaleEffect(isOn && swell && !reduceMotion ? 1.18 : 1)
+            .animation(reduceMotion ? nil : .snappy(duration: swell ? 0.12 : 0.22), value: swell)
+            .onChange(of: isOn) { _, on in swell = on && !reduceMotion }
+            .onChange(of: reduceMotion) { _, reduced in if reduced { swell = false } }
+            // SwiftUI cancels the previous pulse if the rider taps again.
+            .task(id: swell) {
+                guard swell else { return }
+                do { try await Task.sleep(for: .milliseconds(120)) } catch { return }
+                swell = false
             }
             .sensoryFeedback(.success, trigger: isOn) { _, on in on }
     }
@@ -39,7 +42,7 @@ struct PressFeel: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scaleEffect(pressed && !reduceMotion ? scale : 1)
-            .animation(.spring(response: 0.22, dampingFraction: 0.62), value: pressed)
+            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.62), value: pressed)
     }
 }
 

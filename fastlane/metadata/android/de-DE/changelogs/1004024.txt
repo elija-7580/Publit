@@ -1,0 +1,1 @@
+Publit zeigt Abfahrten in der Nähe früher an. Wenn du denselben Ort erneut suchst, erscheinen Treffer oft schon beim Tippen. Auch das Blättern durch Offline-Verbindungen geht schneller. Gespeicherte Haltestellen und Orte kannst du per Ziehen sortieren und nach dem Löschen wiederherstellen.

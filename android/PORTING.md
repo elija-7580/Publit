@@ -2,6 +2,12 @@
 
 > Since 06.12.2026 the Android app lives in the Publit repository (`android/`, formerly `android-native/` in Publit-Android on branch `native-android`). The iOS sources are next to it in `../Sources/`, the string catalog is `../Sources/Shared/Localizable.xcstrings` (no `upstream/IOS_COMMIT` any more: entries below that mention it are history). Old issue and PR numbers without a repository name refer to Publit-Android.
 
+## 31 December 2026 · Google Play closed tests
+
+Phone build 1.3.24 (1004024) includes the saved list and route transitions from #504
+and the startup, search, map and offline changes from #505. Wear OS uses its own test
+track and build number. The shared update notes include builds 188 and 189.
+
 ## Motion · 29.12.2026
 
 - `BevelSegmented` moves one key, including RTL. `RouteTransition` opens and closes Plan and Go now details with a short scale and directional slide. Live detail updates keep the same screen.

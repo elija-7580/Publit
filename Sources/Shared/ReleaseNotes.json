@@ -1,6 +1,142 @@
 {
  "entries": [
   {
+   "build": 189,
+   "version": "1.3",
+   "date": "2026-12-31",
+   "notes": {
+    "en": [
+     "Nearby starts loading departures as soon as your location is available. The logo fades as soon as the board is ready.",
+     "When you repeat a place search, recent matches can appear while you type. You can pick a result before the other sources finish.",
+     "Looking through earlier and later journeys in a downloaded timetable is faster. Walking distances are recalculated from your current location.",
+     "You can undo the removal of a saved stop or place. When departure times change, the rows move into their new order."
+    ],
+    "de": [
+     "Sobald dein Standort feststeht, lädt Publit die Abfahrten in der Nähe. Das Logo verschwindet, sobald die Tafel bereit ist.",
+     "Wenn du denselben Ort erneut suchst, erscheinen Treffer oft schon beim Tippen. Du kannst einen Treffer auswählen, während weitere Anbieter noch suchen.",
+     "In heruntergeladenen Fahrplänen kannst du schneller durch frühere und spätere Verbindungen blättern. Die Fußwege werden von deinem aktuellen Standort aus neu berechnet.",
+     "Du kannst das Löschen eines gespeicherten Halts oder Orts rückgängig machen. Ändern sich die Abfahrtszeiten, wechseln die Zeilen sichtbar ihre Position."
+    ]
+   },
+   "items": [
+    {
+     "symbol": "magnifyingglass",
+     "title": {
+      "en": "Faster place search",
+      "de": "Schnellere Ortssuche",
+      "cs": "Rychlejší hledání míst",
+      "el": "Ταχύτερη αναζήτηση τοποθεσιών",
+      "es": "Búsqueda de lugares más rápida",
+      "fr": "Recherche de lieux plus rapide",
+      "hu": "Gyorsabb helykeresés",
+      "it": "Ricerca dei luoghi più veloce",
+      "nl": "Sneller plaatsen zoeken",
+      "pl": "Szybsze wyszukiwanie miejsc",
+      "pt-PT": "Pesquisa de locais mais rápida",
+      "ro": "Căutare mai rapidă a locurilor",
+      "sv": "Snabbare platssökning",
+      "tr": "Daha hızlı yer arama",
+      "uk": "Швидший пошук місць",
+      "hr": "Brže pretraživanje mjesta",
+      "sl": "Hitrejše iskanje krajev",
+      "bg": "По-бързо търсене на места",
+      "zh-Hans": "地点搜索更快",
+      "zh-Hant": "地點搜尋更快",
+      "ja": "場所の検索がより速く",
+      "ko": "더 빠른 장소 검색",
+      "ar": "بحث أسرع عن الأماكن",
+      "th": "ค้นหาสถานที่ได้เร็วขึ้น"
+     },
+     "text": {
+      "en": "Search for the same place again and recent matches can appear as soon as you type.",
+      "de": "Wenn du denselben Ort erneut suchst, siehst du die letzten Treffer oft schon beim Tippen.",
+      "cs": "Když hledáš stejné místo znovu, poslední výsledky se často objeví už při psaní.",
+      "el": "Όταν αναζητάς ξανά το ίδιο μέρος, τα πρόσφατα αποτελέσματα συχνά εμφανίζονται ενώ πληκτρολογείς.",
+      "es": "Si vuelves a buscar el mismo lugar, los resultados recientes pueden aparecer en cuanto empieces a escribir.",
+      "fr": "Si tu recherches à nouveau le même lieu, les résultats récents peuvent s’afficher dès la saisie.",
+      "hu": "Ha újra ugyanazt a helyet keresed, a korábbi találatok gyakran már gépelés közben megjelennek.",
+      "it": "Se cerchi di nuovo lo stesso luogo, i risultati recenti possono apparire già mentre digiti.",
+      "nl": "Als je dezelfde plek opnieuw zoekt, zie je eerdere resultaten vaak al tijdens het typen.",
+      "pl": "Gdy ponownie szukasz tego samego miejsca, ostatnie wyniki często pojawiają się już podczas pisania.",
+      "pt-PT": "Se voltares a procurar o mesmo local, os resultados recentes podem aparecer logo enquanto escreves.",
+      "ro": "Când cauți din nou același loc, rezultatele recente pot apărea chiar în timp ce scrii.",
+      "sv": "När du söker efter samma plats igen kan tidigare träffar visas redan medan du skriver.",
+      "tr": "Aynı yeri tekrar aradığında son sonuçlar daha sen yazarken görünebilir.",
+      "uk": "Коли ти знову шукаєш те саме місце, попередні результати часто з’являються вже під час введення.",
+      "hr": "Kada ponovno tražiš isto mjesto, prethodni se rezultati često prikažu već dok pišeš.",
+      "sl": "Ko znova iščeš isti kraj, se prejšnji rezultati pogosto prikažejo že med tipkanjem.",
+      "bg": "Когато отново търсиш същото място, последните резултати често се появяват още докато пишеш.",
+      "zh-Hans": "再次搜索同一地点时，输入过程中就可能显示最近的搜索结果。",
+      "zh-Hant": "再次搜尋同一地點時，輸入過程中就可能顯示最近的搜尋結果。",
+      "ja": "同じ場所をもう一度検索すると、入力中に前回の検索結果が表示されることがあります。",
+      "ko": "같은 장소를 다시 검색하면 입력하는 동안 이전 검색 결과가 표시될 수 있어요.",
+      "ar": "عند البحث عن المكان نفسه مرة أخرى، قد تظهر النتائج الأخيرة أثناء الكتابة.",
+      "th": "เมื่อค้นหาสถานที่เดิมอีกครั้ง ผลการค้นหาล่าสุดอาจปรากฏตั้งแต่ตอนที่กำลังพิมพ์"
+     }
+    }
+   ]
+  },
+  {
+   "build": 188,
+   "items": [
+    {
+     "symbol": "arrow.uturn.backward",
+     "title": {
+      "en": "Undo a removal",
+      "de": "Löschen rückgängig machen",
+      "cs": "Vrácení smazané položky",
+      "el": "Αναίρεση διαγραφής",
+      "es": "Deshacer una eliminación",
+      "fr": "Annuler une suppression",
+      "hu": "Törlés visszavonása",
+      "it": "Annulla l’eliminazione",
+      "nl": "Verwijderen ongedaan maken",
+      "pl": "Cofnij usunięcie",
+      "pt-PT": "Desfazer a remoção",
+      "ro": "Anulează ștergerea",
+      "sv": "Ångra borttagning",
+      "tr": "Silmeyi geri al",
+      "uk": "Скасування видалення",
+      "hr": "Poništi brisanje",
+      "sl": "Razveljavi brisanje",
+      "bg": "Отмяна на изтриване",
+      "zh-Hans": "撤销移除",
+      "zh-Hant": "復原移除操作",
+      "ja": "削除を取り消す",
+      "ko": "삭제 실행 취소",
+      "ar": "التراجع عن الحذف",
+      "th": "เลิกทำการลบ"
+     },
+     "text": {
+      "en": "If you remove a saved stop or place by mistake, tap Undo to put it back.",
+      "de": "Wenn du einen gespeicherten Halt oder Ort versehentlich löschst, kannst du ihn mit „Rückgängig“ zurückholen.",
+      "cs": "Pokud omylem smažete uloženou zastávku nebo místo, klepnutím na Zpět je obnovíte.",
+      "el": "Αν αφαιρέσεις κατά λάθος μια αποθηκευμένη στάση ή τοποθεσία, πάτησε «Αναίρεση» για να την επαναφέρεις.",
+      "es": "Si eliminas por error una parada o un lugar guardado, toca Deshacer para recuperarlo.",
+      "fr": "Si tu supprimes par erreur un arrêt ou un lieu enregistré, touche Annuler pour le rétablir.",
+      "hu": "Ha véletlenül törölsz egy mentett megállót vagy helyet, a Visszavonás gombbal visszaállíthatod.",
+      "it": "Se elimini per sbaglio una fermata o un luogo salvato, tocca Annulla per ripristinarlo.",
+      "nl": "Heb je per ongeluk een opgeslagen halte of plek verwijderd, tik dan op ‘Herstel’.",
+      "pl": "Jeśli przez pomyłkę usuniesz zapisany przystanek lub miejsce, stuknij „Cofnij”, aby je przywrócić.",
+      "pt-PT": "Se removeres por engano uma paragem ou um local guardado, toca em Desfazer para o recuperar.",
+      "ro": "Dacă ștergi din greșeală o stație sau un loc salvat, atinge Anulați pentru a-l recupera.",
+      "sv": "Om du råkar ta bort en sparad hållplats eller plats kan du trycka på Ångra för att få tillbaka den.",
+      "tr": "Kaydettiğin bir durağı veya yeri yanlışlıkla silersen Geri Al’a dokunarak geri getirebilirsin.",
+      "uk": "Якщо випадково видалиш збережену зупинку або місце, натисни «Скасувати», щоб відновити їх.",
+      "hr": "Ako slučajno izbrišeš spremljeno stajalište ili mjesto, dodirni Poništi za vraćanje.",
+      "sl": "Če pomotoma izbrišeš shranjeno postajališče ali kraj, tapni Razveljavi za obnovitev.",
+      "bg": "Ако изтриеш по погрешка запазена спирка или място, можеш веднага да отмениш изтриването.",
+      "zh-Hans": "如果误删了已保存的车站或地点，轻点“撤销”即可恢复。",
+      "zh-Hant": "如果不小心移除了已儲存的車站或地點，點一下「還原」即可恢復。",
+      "ja": "保存した停留所や場所を誤って削除しても、「取り消す」をタップすれば元に戻せます。",
+      "ko": "저장한 정류장이나 장소를 실수로 삭제했다면 실행 취소를 탭해 복원할 수 있어요.",
+      "ar": "إذا حذفت محطة أو مكانًا محفوظًا بالخطأ، فاضغط على «تراجع» لاستعادته.",
+      "th": "หากเผลอลบป้ายหรือสถานที่ที่บันทึกไว้ ให้แตะเลิกทำเพื่อนำกลับมา"
+     }
+    }
+   ]
+  },
+  {
    "build": 187,
    "version": "1.3",
    "date": "2026-12-27",

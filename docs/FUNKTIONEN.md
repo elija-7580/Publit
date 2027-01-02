@@ -1,6 +1,6 @@
 # Publit iOS – Funktionen und Screens (vollständige Übersicht)
 
-> Stand: Version 1.3 (Build 187, 29.12.2026). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
+> Stand: Version 1.3 (Build 189, 31.12.2026). Diese Datei beschreibt **jede Funktion und jeden Screen** der iOS-App, der Apple-Watch-App, der Widgets/Live Activity, der Share-Extension und der Siri-Kurzbefehle.
 > **Pflege:** Jede Änderung an `Sources/`, `Watch/`, `Widgets/` oder `Share/` muss diese Datei im selben Commit/PR mitändern (siehe Abschnitt „Aktualisierung“ ganz unten). Die maschinell erzeugte Liste aller Views steht in [`FUNKTIONEN-INVENTAR.md`](FUNKTIONEN-INVENTAR.md) und wird von der CI automatisch aktualisiert.
 
 ## Inhalt
@@ -447,6 +447,8 @@ Screenshot-/Link-Tickets („My tickets“, „Add ticket“, Typ, „Expires“
 
 ## 15. Tab „Gespeichert“ (Saved) – `FavoritesView`
 
+- Nach dem Löschen von Haltestellen oder Orten bietet eine Leiste am unteren Rand acht Sekunden lang „Rückgängig“ an, mit VoiceOver 30 Sekunden. Sie stellt die zuletzt entfernten Einträge an ihren bisherigen Positionen wieder her und lässt inzwischen gespeicherte Favoriten bestehen. Für Zuhause, Arbeit, Kurzbefehle, Linien und Fahrten gilt diese Aktion nicht.
+
 - **Home and Work**: festlegen („Set Home/Work“), „Change“, „Remove“ (Wischen nach links oder langes Drücken, Wunsch #53); Ein-Tipp-Route; Wischen nach rechts oder langes Drücken: „Last connection“ (letzte Verbindung heute von hier, §8). Zuhause und Arbeit sind eigene Plätze: Liefert die Suche für beide dieselbe ID (z. B. Adressen in verschiedenen Ländern), ersetzt das Setzen des einen nicht mehr den anderen.
 - **Eigene Kurzbefehle** (#22, `SavedPlace.shortcut`/`symbol`, `FavoritesStore.shortcuts`): in „Home and Work“ unter Zuhause/Arbeit, „Add shortcut“ (Ortssuche) oder bei einem gespeicherten Ort langes Drücken → „Make a shortcut“; Symbol über langes Drücken → „Icon“ (16 Symbole), Reihenfolge per Ziehen, „Remove shortcut“ lässt den Ort gespeichert. Erscheinen auch in Nearby, der Ortssuche, auf der Watch („Shortcuts“), im Kurzbefehle-Widget und als Siri-Aktion „Route to a place“.
 - **Connections** (#28, `SavedConnection`, `FavoritesStore.connections`, Schlüssel `publit.connections.v1`): in Plan speichert der Stern oben rechts („Save connection“, nur wenn Von und Nach Orte sind, nicht „Current location“) die Verbindung. Zeile: Start → Ziel, rechts die erste Linie und Abfahrt der nächsten Verbindung (live grün); Tipp plant sie in Plan ab jetzt, Wischen nach rechts/langes Drücken „Way back“; löschen, ziehen.
@@ -639,6 +641,8 @@ Im aufgeklappten iPhone Duo quer misst das Panel 347 pt. Die Navigation hat rech
 ## 25. Gemeinsame UI-Bausteine (`Views/Components`)
 
 Welcher Baustein für welche Aufgabe gilt (iOS und Android), steht in `docs/design/README.md` → „One building block per job“.
+
+**Auswahl und Live-Daten:** In `BevelSegmented` wandert die Markierung zur gewählten Option, auch wenn man die Richtung sofort wechselt. Auf der Abfahrtstafel bewegen sich bei einer Aktualisierung die Zeilen mit ihrer Fahrt. Mit „Bewegung reduzieren“ wechseln beide direkt. Erneutes Antippen beendet den Bestätigungsimpuls einer Favoritentaste.
 
 **Bewegung (`Motion.swift`, Dez. 2026, Design-Regeln in `docs/design/README.md` §5):** `confirmPulse(_:)` – Speichern-/Favoriten-Tasten (Fahrt speichern in der Aktionsleiste, Haltestelle speichern, Linie speichern auf Linie und Fahrt, Verbindung speichern im Planer) wechseln ihr Symbol mit weicher Überblendung, schwellen beim Einschalten einmal kurz an und geben einen leichten Erfolgs-Haptik-Stoß; beim Ausschalten und beim Öffnen des Screens nicht. Mit „Bewegung reduzieren“ nur Symbolwechsel und Haptik. `expandSource(id:in:)` + `expands(from:in:)` – die Routendetails wachsen aus der angetippten Routenzeile der Ergebnisliste heraus und schrumpfen beim Zurück wieder hinein (iOS 18+, Zoom-Übergang; iOS 17 normaler Übergang; aus anderen Stellen geöffnet, z. B. Vergleich, ebenfalls normal). Android: `ConfirmIcon` für dieselben Tasten.
 
