@@ -217,7 +217,8 @@ fun StationHeader(group: StopGroup, nearest: Boolean, title: String? = null) {
 
 @Composable
 fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Boolean, onMap: Boolean = false,
-              soonestFirst: Boolean? = null, onSoonest: () -> Unit = {}, onToggle: (ModeGroup) -> Unit) {
+              soonestFirst: Boolean? = null, onSoonest: () -> Unit = {},
+              withinMinutes: Int? = null, onWithin: (Int) -> Unit = {}, onToggle: (ModeGroup) -> Unit) {
     androidx.compose.foundation.lazy.LazyRow(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = if (onMap) 6.dp else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -237,6 +238,12 @@ fun ModeChips(available: List<ModeGroup>, selected: Set<ModeGroup>, active: Bool
                     icon = Icons.Filled.Schedule,
                     modifier = Modifier.testTag("nearbySoonestChip")) { onSoonest() }
             }
+        }
+        // Nearby: only stops with a departure by then; a tap on the chosen one switches it off.
+        if (withinMinutes != null) items(io.github.elija7580.publit.data.NearbyPrefs.WITHIN_CHOICES.size) { i ->
+            val minutes = io.github.elija7580.publit.data.NearbyPrefs.WITHIN_CHOICES[i]
+            InkChip(L10n.f("Next %lld min", minutes), selected = withinMinutes == minutes, onMap = onMap,
+                modifier = Modifier.testTag("nearbyWithinChip-$minutes")) { onWithin(minutes) }
         }
     }
 }

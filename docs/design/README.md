@@ -124,7 +124,7 @@ gets a new shared piece here first, then the screens use it. Android names in br
 | Line badge | `LineBadge` | `LineBadge` (`compact` in route steps) |
 | Round symbol plate in a widget (also tinted / clear Home Screen) | `WidgetIconPlate` | — |
 | Primary / secondary button | `.buttonStyle(.ink)` / `.soft` | `InkButton` / `SoftButton` (with a text, or with own content for a spinner or two texts; never Material's `Button` or `OutlinedButton` in a screen) |
-| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `InkChip` (fill capsule, ink when chosen, white on maps); `ModeChips` for modes, `TextChips` for a row of text choices (platforms) |
+| Chip, chosen chip | `.buttonStyle(.chip)` / `.chip(selected:)` | `InkChip` (fill capsule, ink when chosen, white on maps); `ModeChips` for modes (iOS `ModeFilterBar`; on Nearby also "Next departure first" and "Next 30/60 min"), `TextChips` for a row of text choices (platforms) |
 | Rows that move within a card | `List` with identified `ForEach` | `MovingRows` and `FavoriteRows` for drag handles |
 | Opening a route | `expandSource` / `expands` | `RouteTransition` in Plan and Go now |
 | Segment (2–4 choices) | `BevelSegmented` | `BevelSegmented` (never Material's segmented buttons) |

@@ -2,6 +2,11 @@
 
 > Since 06.12.2026 the Android app lives in the Publit repository (`android/`, formerly `android-native/` in Publit-Android on branch `native-android`). The iOS sources are next to it in `../Sources/`, the string catalog is `../Sources/Shared/Localizable.xcstrings` (no `upstream/IOS_COMMIT` any more: entries below that mention it are history). Old issue and PR numbers without a repository name refer to Publit-Android.
 
+## Nearby: only stops with a departure soon · 02.01.2027
+
+Chips "Next 30 min" and "Next 60 min" after "Next departure first" (`NearbyPrefs.within`, as on iOS), for the board
+and the map over it. WishBoardTest mirrors the Swift cases. Device check with TalkBack pending.
+
 ## 31 December 2026 · Google Play closed tests
 
 Phone build 1.3.24 (1004024) includes the saved list and route transitions from #504

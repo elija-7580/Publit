@@ -38,6 +38,7 @@ struct NearbyView: View {
     @AppStorage(NearbyPrefs.foldedKey) private var storedFolded = ""
     /// #430: stops ordered by their next departure instead of by distance.
     @AppStorage(NearbyPrefs.soonestKey) private var soonestFirst = false
+    @AppStorage(NearbyPrefs.withinKey) private var withinMinutes = 0
     @State private var lessOpen = false
     private var hiddenStops: [NearbyPrefs.HiddenStop] { NearbyPrefs.hidden(storedHidden) }
     private var lessKinds: Set<ModeGroup> { NearbyPrefs.less(storedLess) }
@@ -166,10 +167,18 @@ struct NearbyView: View {
 
     private static let whereToRow = "whereToRow"
 
+    /// The stations of the list and the map, only those with a departure soon when that is chosen.
+    private var soonGroups: [StopGroup] { NearbyPrefs.within(groups, minutes: withinMinutes, now: Date()) }
+
     /// The stations on the board: the main ones, and those of kinds shown less (folded).
     private var shownStops: (main: [StopGroup], folded: [StopGroup]) {
-        let visible = NearbyPrefs.visible(groups, hidden: hiddenStops)
+        let visible = NearbyPrefs.visible(soonGroups, hidden: hiddenStops)
         return NearbyPrefs.split(soonestFirst ? NearbyPrefs.bySoonest(visible, now: Date()) : visible, less: lessKinds)
+    }
+
+    /// The time filter alone leaves the board empty: there are stops, and not all of them are hidden.
+    private var nothingSoon: Bool {
+        NearbyPrefs.visible(soonGroups, hidden: hiddenStops).isEmpty && !NearbyPrefs.visible(groups, hidden: hiddenStops).isEmpty
     }
 
     /// The closest stop on the board, which gets the logo's dot also when the order is by departure.
@@ -214,8 +223,8 @@ struct NearbyView: View {
             if !location.isDenied, let notice = CoverageGuide.notice(at: location.coordinate) {
                 CoverageBanner(notices: [notice]).coverageRow()
             }
-            if !location.isDenied, availableGroups.count > 1 || filter.isActive || soonestFirst || groups.count > 1 {
-                ModeFilterBar(available: availableGroups, filter: filterBinding, soonestFirst: $soonestFirst).chipRow()
+            if !location.isDenied, availableGroups.count > 1 || filter.isActive || soonestFirst || withinMinutes > 0 || groups.count > 1 {
+                ModeFilterBar(available: availableGroups, filter: filterBinding, soonestFirst: $soonestFirst, withinMinutes: $withinMinutes).chipRow()
             }
             if location.isDenied {
                 EmptyState(title: L10n.t("Location is off"), systemImage: "location.slash",
@@ -242,6 +251,11 @@ struct NearbyView: View {
                                message: L10n.t("No departures within 5 km. The station map shows stops further away.")) {
                         Button("Station map") { showMap = true }.buttonStyle(.soft)
                     }
+                }
+            } else if nothingSoon {
+                EmptyState(title: L10n.f("No departures in the next %lld min", withinMinutes), systemImage: "clock") {
+                    Button("Show all stops") { withinMinutes = 0 }.buttonStyle(.soft)
+                        .accessibilityIdentifier("nearbyWithinOff")
                 }
             }
             if !groups.isEmpty, let farDistance {
@@ -297,7 +311,7 @@ struct NearbyView: View {
         .readableWidth()
         // Pulled far down, the board gives way to the station map (#17).
         .inkList(hero: hero, pullToExpand: true, zoom: mapZoom, tourTarget: .stationMap, onExpand: { showMap = true }) { insets in
-            NearbyMap(here: location.coordinate, groups: groups, onOpenStation: { openedStop = StopTarget($0) }, preview: true,
+            NearbyMap(here: location.coordinate, groups: soonGroups, onOpenStation: { openedStop = StopTarget($0) }, preview: true,
                       heading: location.heading)
                 .safeAreaPadding(insets)
         }

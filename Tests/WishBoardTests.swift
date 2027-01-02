@@ -208,6 +208,55 @@ final class WishBoardTests: XCTestCase {
         XCTAssertEqual(ordered.map(\.id), ["d", "b", "c", "a"])
     }
 
+    // MARK: Nearby: only stops with a departure soon
+
+    /// A stop with one bus each: minutes from now by the timetable, the delay, and whether it is cancelled.
+    private func stop(_ id: String, _ buses: (at: Int, delay: Int, cancelled: Bool)...) throws -> StopGroup {
+        let times = try buses.enumerated().map { i, bus -> StopTime in
+            let json = """
+            {"place":{"name":"\(id)","stopId":"\(id)","lat":48,"lon":16,"departure":"\(DateParsing.format(time(bus.at + bus.delay)))",
+             "scheduledDeparture":"\(DateParsing.format(time(bus.at)))"},"mode":"BUS","realTime":\(bus.delay != 0),"headsign":"X",
+             "tripId":"\(id)\(i)","routeShortName":"\(i)","agencyName":"A","source":"s","cancelled":\(bus.cancelled),"tripCancelled":false}
+            """
+            return try TransitousClient.makeDecoder().decode(StopTime.self, from: Data(json.utf8))
+        }
+        return StopGroup(id: id, name: id, coordinate: LatLon(lat: 48, lon: 16), stopIds: [id], departures: times, distance: nil)
+    }
+
+    func testOnlyStopsWithADepartureWithinTheChosenTimeStay() throws {
+        let stops = [try stop("a", (5, 0, false)), try stop("b", (30, 0, false)), try stop("c", (31, 0, false)), try stop("d", (61, 0, false))]
+        XCTAssertEqual(NearbyPrefs.within(stops, minutes: 30, now: time(0)).map(\.id), ["a", "b"])
+        XCTAssertEqual(NearbyPrefs.within(stops, minutes: 60, now: time(0)).map(\.id), ["a", "b", "c"])
+        // Off, and a stored value that is no choice: today's board.
+        XCTAssertEqual(NearbyPrefs.within(stops, minutes: 0, now: time(0)).count, 4)
+        XCTAssertEqual(NearbyPrefs.within(stops, minutes: 7, now: time(0)).count, 4)
+    }
+
+    func testLiveTimeCountsAndCancelledDeparturesDoNot() throws {
+        let late = try stop("late", (25, 10, false))       // 25 by the timetable, leaves in 35
+        let early = try stop("early", (33, -5, false))     // 33 by the timetable, leaves in 28
+        let cancelled = try stop("cancelled", (10, 0, true), (45, 0, false))
+        let replaced = try stop("replaced", (10, 0, true), (20, 0, false))
+        let all = [late, early, cancelled, replaced]
+        XCTAssertEqual(NearbyPrefs.within(all, minutes: 30, now: time(0)).map(\.id), ["early", "replaced"])
+        XCTAssertEqual(NearbyPrefs.within(all, minutes: 60, now: time(0)).count, 4)
+    }
+
+    /// Nothing known is not "nothing leaves": no departures loaded, or an old board whose departures have all left.
+    func testStopsWithoutKnownDeparturesStay() throws {
+        let unknown = try stop("unknown"), old = try stop("old", (-20, 0, false)), later = try stop("later", (-20, 0, false), (90, 0, false))
+        XCTAssertEqual(NearbyPrefs.within([unknown, old, later], minutes: 30, now: time(0)).map(\.id), ["unknown", "old"])
+    }
+
+    func testAHiddenLineDoesNotKeepAStopOnTheBoard() throws {
+        let both = try stop("a", (5, 0, false), (50, 0, false))   // lines "0" and "1"
+        let lines = NearbyPrefs.hiddenLines(NearbyPrefs.addingLine(both.departures[0], to: ""))
+        var shown = both
+        shown.departures = NearbyPrefs.visible(both.departures, lines: lines)
+        XCTAssertTrue(NearbyPrefs.within([shown], minutes: 30, now: time(0)).isEmpty)
+        XCTAssertEqual(NearbyPrefs.within([shown], minutes: 60, now: time(0)).count, 1)
+    }
+
     func testBusStopsFoldBelowButMixedStopsStay() throws {
         let bus = try group("a", "Hauptplatz", lat: 48.0, modes: ["BUS", "BUS"])
         let rail = try group("b", "Stadtbahn", lat: 48.01, modes: ["TRAM"])

@@ -15,6 +15,9 @@ enum NearbyPrefs {
     static let foldedKey = "nearbyFoldedStops"
     /// Stops ordered by their next departure instead of by distance (#430).
     static let soonestKey = "nearbySoonestFirst"
+    /// Only stops with a departure within so many minutes (one of `withinChoices`); 0 is off.
+    static let withinKey = "nearbyWithinMinutes"
+    static let withinChoices = [30, 60]
     /// A hidden line stays hidden this far from where it was hidden: the "1" of another city is another line.
     static let lineReach: Double = 30_000
 
@@ -167,6 +170,20 @@ enum NearbyPrefs {
     static func kinds(at group: StopGroup) -> [ModeGroup] {
         let present = Set(group.departures.map { ModeGroup.of($0.mode) })
         return ModeGroup.allCases.filter(present.contains)
+    }
+
+    // MARK: Only stops with a departure soon
+
+    /// The stops where something leaves within `minutes`, by live time where known; cancelled departures do not count.
+    /// Any value that is no choice means off. A stop with no known departure ahead (none loaded, or an old board
+    /// whose departures have all left) stays: nothing known is not "nothing leaves".
+    static func within(_ groups: [StopGroup], minutes: Int, now: Date) -> [StopGroup] {
+        guard withinChoices.contains(minutes) else { return groups }
+        let limit = now.addingTimeInterval(Double(minutes) * 60)
+        return groups.filter { group in
+            let ahead = StopTime.upcoming(group.departures, now: now)
+            return ahead.isEmpty || ahead.contains { !$0.isCancelled && $0.departureTime <= limit }
+        }
     }
 
     // MARK: Next departure first (#430)

@@ -17,6 +17,9 @@ object NearbyPrefs {
     const val LESS_KEY = "nearbyLessModes"
     /** Stops ordered by their next departure instead of by distance (#430). */
     const val SOONEST_KEY = "nearbySoonestFirst"
+    /** Only stops with a departure within so many minutes (one of [WITHIN_CHOICES]); 0 is off. */
+    const val WITHIN_KEY = "nearbyWithinMinutes"
+    val WITHIN_CHOICES = listOf(30, 60)
 
     /** A stop taken out of Nearby, with enough to list it in Settings and to find it again. */
     @Serializable
@@ -134,6 +137,20 @@ object NearbyPrefs {
     fun kinds(g: StopGroup): List<ModeGroup> {
         val present = g.departures.map { ModeGroup.of(it.mode) }.toSet()
         return ModeGroup.entries.filter { it in present }
+    }
+
+    /**
+     * The stops where something leaves within [minutes], by live time where known; cancelled departures do not count.
+     * Any value that is no choice means off. A stop with no known departure ahead (none loaded, or an old board
+     * whose departures have all left) stays: nothing known is not "nothing leaves".
+     */
+    fun within(groups: List<StopGroup>, minutes: Int, now: java.time.Instant): List<StopGroup> {
+        if (minutes !in WITHIN_CHOICES) return groups
+        val limit = now.plusSeconds(minutes * 60L)
+        return groups.filter { g ->
+            val ahead = StopTime.upcoming(g.departures, now)
+            ahead.isEmpty() || ahead.any { !it.isCancelled && !it.departureTime.isAfter(limit) }
+        }
     }
 
     /** The first departure of the stop you can still walk to: no earlier than the walk from here takes (iOS `NearbyPrefs.nextCatchable`). */

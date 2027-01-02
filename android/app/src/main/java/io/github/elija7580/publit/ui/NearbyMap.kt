@@ -91,12 +91,14 @@ fun NearbyMapLayout(state: NearbyState, onOpenMap: () -> Unit, onSettings: () ->
                     onHide: () -> Unit, header: @Composable () -> Unit, board: LazyListScope.() -> Unit) {
     val ink = LocalInk.current
     val here = state.fix?.coordinate
-    val shown = state.groups.take(8)
+    // The same stations as on the board, without those the time filter leaves out.
+    val groups = state.soonGroups
+    val shown = groups.take(8)
     // Framed once on you and the stations; the location key frames it again.
     var recenter by remember { mutableIntStateOf(0) }
     var handled by remember { mutableIntStateOf(0) }
     var framed by remember { mutableStateOf<MapCamera?>(null) }
-    LaunchedEffect(here != null, state.groups.firstOrNull()?.id, recenter) {
+    LaunchedEffect(here != null, groups.firstOrNull()?.id, recenter) {
         if (here == null || (framed != null && recenter == handled)) return@LaunchedEffect
         handled = recenter
         val far = shown.take(6).maxOfOrNull { here.distanceTo(it.coordinate) } ?: 0.0
@@ -104,7 +106,7 @@ fun NearbyMapLayout(state: NearbyState, onOpenMap: () -> Unit, onSettings: () ->
         framed = MapCamera.Around(here, max(500.0, far * 2.5) + recenter % 2 * 0.01)
     }
     val dots = shown.map { g ->
-        val nearest = g.id == state.groups.first().id
+        val nearest = g.id == groups.first().id
         MapContent.Dot(g.coordinate, ink.ink, if (nearest) Signature else Color.White, 9f, if (nearest) 3.5f else 2f, id = g.id, label = g.name)
     } + listOfNotNull(here?.let { MapContent.Dot(it, Color(0xFF378ADD), Color.White, 7f, 2.5f) })
 
@@ -153,7 +155,7 @@ fun NearbyMapLayout(state: NearbyState, onOpenMap: () -> Unit, onSettings: () ->
                     // Full size under the sheet: framed above where the sheet rests, never resized while it is dragged.
                     modifier = Modifier.fillMaxSize(), bottomInset = half,
                     description = L10n.t("Map"),
-                    onTap = { id -> state.groups.firstOrNull { it.id == id }?.let(onOpenStop) })
+                    onTap = { id -> groups.firstOrNull { it.id == id }?.let(onOpenStop) })
                 Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     MapKey(Icons.Filled.Settings, L10n.t("Settings"), onClick = onSettings)
                     Spacer(Modifier.weight(1f))

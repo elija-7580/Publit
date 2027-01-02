@@ -10,6 +10,8 @@ struct ModeFilterBar: View {
     var iconsOnly = false
     /// Nearby (#430): a last chip "Next departure first", ordering the stops by when something leaves.
     var soonestFirst: Binding<Bool>? = nil
+    /// Nearby: after it "Next 30 min" and "Next 60 min", only stops with a departure by then; 0 is off.
+    var withinMinutes: Binding<Int>? = nil
 
     var body: some View {
         if iconsOnly { iconRow } else { scrollingRow }
@@ -66,6 +68,15 @@ struct ModeFilterBar: View {
                         soonestFirst.wrappedValue.toggle()
                     }
                     .accessibilityIdentifier("nearbySoonestChip")
+                }
+                if let withinMinutes {
+                    ForEach(NearbyPrefs.withinChoices, id: \.self) { minutes in
+                        let on = withinMinutes.wrappedValue == minutes
+                        chip(title: L10n.f("Next %lld min", minutes), symbol: nil, selected: on) {
+                            withinMinutes.wrappedValue = on ? 0 : minutes
+                        }
+                        .accessibilityIdentifier("nearbyWithinChip-\(minutes)")
+                    }
                 }
             }
             .padding(.horizontal, 16)

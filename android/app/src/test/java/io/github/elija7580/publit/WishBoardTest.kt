@@ -147,6 +147,45 @@ class WishBoardTest {
         assertEquals(listOf("d", "b", "c", "a"), NearbyPrefs.bySoonest(listOf(far, here, close, closer), time(0)).map { it.id })
     }
 
+    /** A stop with buses: minutes from now by the timetable, the delay, and whether it is cancelled. */
+    private data class Bus(val at: Int, val delay: Int = 0, val cancelled: Boolean = false)
+
+    private fun stop(id: String, vararg buses: Bus): StopGroup = StopGroup(id, id, LatLon(48.0, 16.0), listOf(id), buses.mapIndexed { i, b ->
+        StopTime(place = Place(name = id, stopId = id, lat = 48.0, lon = 16.0, departure = time(b.at + b.delay), scheduledDeparture = time(b.at)),
+            mode = "BUS", realTime = b.delay != 0, headsign = "X", routeShortName = "$i", tripId = "$id$i", cancelled = b.cancelled)
+    }, null)
+
+    private fun within(minutes: Int, vararg stops: StopGroup) = NearbyPrefs.within(stops.toList(), minutes, time(0)).map { it.id }
+
+    @Test fun onlyStopsWithADepartureWithinTheChosenTimeStay() {
+        val stops = arrayOf(stop("a", Bus(5)), stop("b", Bus(30)), stop("c", Bus(31)), stop("d", Bus(61)))
+        assertEquals(listOf("a", "b"), within(30, *stops))
+        assertEquals(listOf("a", "b", "c"), within(60, *stops))
+        // Off, and a stored value that is no choice: today's board.
+        assertEquals(4, within(0, *stops).size)
+        assertEquals(4, within(7, *stops).size)
+    }
+
+    @Test fun liveTimeCountsAndCancelledDeparturesDoNot() {
+        val stops = arrayOf(stop("late", Bus(25, delay = 10)), stop("early", Bus(33, delay = -5)),
+            stop("cancelled", Bus(10, cancelled = true), Bus(45)), stop("replaced", Bus(10, cancelled = true), Bus(20)))
+        assertEquals(listOf("early", "replaced"), within(30, *stops))
+        assertEquals(4, within(60, *stops).size)
+    }
+
+    /** Nothing known is not "nothing leaves": no departures loaded, or an old board whose departures have all left. */
+    @Test fun stopsWithoutKnownDeparturesStay() {
+        assertEquals(listOf("unknown", "old"), within(30, stop("unknown"), stop("old", Bus(-20)), stop("later", Bus(-20), Bus(90))))
+    }
+
+    @Test fun aHiddenLineDoesNotKeepAStopOnTheBoard() {
+        val both = stop("a", Bus(5), Bus(50)) // lines "0" and "1"
+        val lines = NearbyPrefs.hiddenLines(NearbyPrefs.addingLine(both.departures[0], null))
+        val shown = both.copy(departures = NearbyPrefs.visibleTimes(both.departures, lines))
+        assertEquals(emptyList<String>(), within(30, shown))
+        assertEquals(listOf("a"), within(60, shown))
+    }
+
     /** Tester feedback 12.12.2026: a citizens' bus fills the board at home. */
     @Test fun hiddenLineLeavesNearbyOnlyAroundWhereItWasHidden() {
         val stop = group("a", "Hauptplatz", 48.0, listOf("BUS", "BUS", "REGIONAL_RAIL")) // lines "0", "1" (bus), "2" (train)
