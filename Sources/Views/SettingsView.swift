@@ -28,6 +28,7 @@ struct SettingsView: View {
     @AppStorage(StartTab.defaultsKey) private var startTab = StartTab.nearby.rawValue
     @AppStorage(StartTab.stopKey) private var startStop = ""
     @AppStorage(TabBar.ticketsKey) private var ticketsTab = true
+    @AppStorage(TicketPrompts.key) private var showTicketPrompts = true
     @AppStorage(NearbyPrefs.hiddenKey) private var nearbyHidden = ""
     @AppStorage(NearbyPrefs.lessKey) private var nearbyLess = ""
     @AppStorage(NearbyPrefs.hiddenLinesKey) private var nearbyHiddenLines = ""
@@ -352,6 +353,15 @@ struct SettingsView: View {
                 Text(L10n.t("Without the tab, your tickets are in Settings → Tickets."))
             }
         }
+        Section {
+            Toggle(L10n.t("Single ticket"), systemImage: "ticket", isOn: $showTicketPrompts)
+                .accessibilityIdentifier("ticketPromptsToggle")
+        } header: {
+            Text(L10n.t("Suggestions"))
+        } footer: {
+            Text(verbatim: L10n.f("%@ · %@", L10n.t("Fare information"),
+                                  L10n.f("%@ · %@", L10n.t("Buy tickets"), L10n.t("Add ticket for this trip"))))
+        }
     }
 
     @ViewBuilder
@@ -574,8 +584,7 @@ struct SettingsView: View {
                     .accessibilityIdentifier("watchTicketsToggle")
                     .onChange(of: watchTickets) { WatchSyncHub.shared.settingsChanged() }
             } header: {
-                // Without the tickets feature the page itself is called "Apple Watch".
-                if Features.tickets { Text(L10n.t("Apple Watch")) }
+                if Features.tickets || !ticketsTab { Text(L10n.t("Apple Watch")) }
             }
         }
     }

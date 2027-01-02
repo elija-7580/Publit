@@ -563,6 +563,7 @@ fun BuyTicketSheet(offers: List<TicketOffer>, itinerary: Itinerary, onOpenTicket
 /** The ticket cards of a connection: Publit's own tickets first, then the operators' links. */
 @Composable
 fun ConnectionTickets(it: Itinerary) {
+    if (!LocalTicketPrompts.current.enabled) return
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         PublitTicketBuyCard(it)
         TicketLinksCard(it)

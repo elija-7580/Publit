@@ -219,25 +219,10 @@ final class StationPlans: @unchecked Sendable {
             + ");out center tags;"
     }
 
-    private struct Response: Decodable {
-        struct Center: Decodable { let lat: Double; let lon: Double }
-        struct Element: Decodable {
-            let type: String
-            let id: Int64
-            let lat: Double?
-            let lon: Double?
-            let center: Center?
-            let tags: [String: String]?
-        }
-        let elements: [Element]
-        /// Overpass answers timeouts and overload with 200, `elements: []` and a remark: that is a failure, not "nothing".
-        let remark: String?
-    }
-
     static func parse(_ data: Data) throws -> [StationPlanItem] {
         var out: [StationPlanItem] = []
         var seen: Set<String> = []
-        let response = try JSONDecoder().decode(Response.self, from: data)
+        let response = try JSONDecoder().decode(Overpass.Response.self, from: data)
         if let remark = response.remark, remark.lowercased().contains("error") { throw URLError(.badServerResponse) }
         for e in response.elements {
             guard let lat = e.lat ?? e.center?.lat, let lon = e.lon ?? e.center?.lon else { continue }
@@ -277,19 +262,43 @@ final class StationPlans: @unchecked Sendable {
     }
 
     private func request(around p: LatLon) async throws -> [StationPlanItem] {
+        try await Overpass.fetch(Self.query(around: p), session: session, parse: Self.parse)
+    }
+}
+
+/// Station plans and explicitly requested map categories use the same bounded Overpass fallback.
+enum Overpass {
+    struct Response: Decodable {
+        struct Center: Decodable { let lat: Double; let lon: Double }
+        struct Element: Decodable {
+            let type: String
+            let id: Int64
+            let lat: Double?
+            let lon: Double?
+            let center: Center?
+            let tags: [String: String]?
+        }
+        let elements: [Element]
+        /// Overpass answers timeouts and overload with 200, `elements: []` and a remark: that is a failure, not "nothing".
+        let remark: String?
+    }
+
+    static func fetch<Result>(_ query: String, session: URLSession = .shared,
+                              parse: (Data) throws -> Result) async throws -> Result {
         var last: Error = URLError(.badServerResponse)
         for url in StationExits.endpoints {
             do {
-                var req = URLRequest(url: url)
+                try Task.checkCancellation()
+                var req = URLRequest(url: url, timeoutInterval: 25)
                 req.httpMethod = "POST"
                 req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
                 req.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
                 var allowed = CharacterSet.alphanumerics
                 allowed.insert(charactersIn: "-._~")
-                req.httpBody = Data(("data=" + (Self.query(around: p).addingPercentEncoding(withAllowedCharacters: allowed) ?? "")).utf8)
+                req.httpBody = Data(("data=" + (query.addingPercentEncoding(withAllowedCharacters: allowed) ?? "")).utf8)
                 let (data, response) = try await session.data(for: req)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-                return try Self.parse(data)
+                return try parse(data)
             } catch {
                 // Cancelled (the view went away): stop, don't try the next server.
                 if Task.isCancelled || error is CancellationError { throw error }

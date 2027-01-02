@@ -309,6 +309,77 @@ final class SectionPlanTests: XCTestCase {
         XCTAssertFalse(model.leavesNow)
     }
 
+    /// Wish #502. Follow the actual next-stop choices from Plan into the section editor.
+    @MainActor
+    func testNextStopPreservesTheWholeJourneyAndEachStay() async throws {
+        func via(_ n: Int) -> PlanVia {
+            let p = Self.coordinate(n)
+            return PlanVia(place: SavedPlace(id: "p\(n)", name: "S\(n)", subtitle: nil, lat: p.lat, lon: p.lon,
+                                             stopId: "s\(n)"), stopId: "s\(n)")
+        }
+        let plan = PlanModel()
+        plan.from = place(0)
+        plan.to = place(3)
+        XCTAssertFalse(plan.nextStopEntry.inSections)
+        XCTAssertEqual(plan.nextStopEntry.title, "Add stop")
+        plan.addVia(via(1))
+        plan.setViaStay(15, at: 0)
+        XCTAssertFalse(plan.nextStopEntry.inSections)
+        XCTAssertEqual(plan.nextStopEntry.title, "Stop in between 2")
+        plan.addVia(via(2))
+        plan.setViaStay(30, at: 1)
+        XCTAssertTrue(plan.nextStopEntry.inSections)
+        XCTAssertEqual(plan.nextStopEntry.title, "Add stop")
+
+        func request() -> [String: String] {
+            let stops = PlanStops(from: plan.from.stopId, to: plan.to?.stopId, vias: plan.vias.map(\.stop))
+            let items = TransitousClient.planQuery(from: Self.coordinate(0), to: Self.coordinate(3),
+                                                    time: time(0), arriveBy: false, stops: stops)
+            return Dictionary(uniqueKeysWithValues: items.map { ($0.name, $0.value ?? "") })
+        }
+        let query = request()
+        XCTAssertEqual(query["via"], "s1,s2")
+        XCTAssertEqual(query["viaMinimumStay"], "15,30")
+
+        let sections = SectionPlanModel.fromPlan(from: plan.from, vias: plan.vias, to: plan.to,
+                                                  date: time(0), search: Self.timetable)
+        await sections.plan(current: nil, now: time(0))
+        let route = try XCTUnwrap(sections.route)
+        XCTAssertEqual(route.legs.map(\.from.name), ["S0", "S1", "S2"])
+        XCTAssertEqual(route.legs.last?.to.name, "S3")
+        XCTAssertEqual(route.legs.map(\.startTime), [time(0), time(20), time(60)])
+        for via in plan.vias {
+            let window = try XCTUnwrap(via.window(in: route))
+            let arrival = try XCTUnwrap(window.arrival)
+            let departure = try XCTUnwrap(window.departure)
+            XCTAssertGreaterThanOrEqual(departure.timeIntervalSince(arrival), Double(via.stayMinutes * 60))
+        }
+
+        // A third stop goes before the destination. Editing and removing it must rebuild the full route.
+        sections.addStop()
+        sections.setPlace(place(4), at: 3)
+        await sections.plan(current: nil, now: time(0))
+        XCTAssertEqual(sections.route?.legs.map(\.to.name), ["S1", "S2", "S4", "S3"])
+        sections.setPlace(place(5), at: 3)
+        XCTAssertNil(sections.route)
+        await sections.plan(current: nil, now: time(0))
+        XCTAssertEqual(sections.route?.legs.map(\.to.name), ["S1", "S2", "S5", "S3"])
+        sections.removeStop(at: 3)
+        await sections.plan(current: nil, now: time(0))
+        XCTAssertEqual(sections.route?.legs.map(\.to.name), ["S1", "S2", "S3"])
+        XCTAssertEqual(sections.route?.endTime, route.endTime)
+
+        plan.moveVia(at: 1, by: -1)
+        plan.replaceVia(at: 1, with: via(4))
+        XCTAssertEqual(request()["via"], "s2,s4")
+        XCTAssertEqual(request()["viaMinimumStay"], "30,15")
+        plan.removeVia(at: 0)
+        XCTAssertEqual(request()["via"], "s4")
+        XCTAssertEqual(request()["viaMinimumStay"], "15")
+        XCTAssertFalse(plan.nextStopEntry.inSections)
+        XCTAssertEqual(plan.nextStopEntry.title, "Stop in between 2")
+    }
+
     // MARK: Stops in between in the Plan form (MOTIS via, at most two)
 
     func testStopsInBetweenGoToTheServerInOrderWithTheirStays() {

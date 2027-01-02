@@ -8,6 +8,14 @@ Phone build 1.3.24 (1004024) includes the saved list and route transitions from 
 and the startup, search, map and offline changes from #505. Wear OS uses its own test
 track and build number. The shared update notes include builds 188 and 189.
 
+## Community wishes · 31.12.2026
+
+- #501. Category pins keep the OSM element type and ID. Place details show the original opening_hours value when present, linked attribution and an editor link for that exact element.
+- #502. After two stops, Add stop continues in Plan in sections with the existing stops and stays. Cancelling the picker leaves the previous route intact.
+
+
+With both Bike & Ride and Bike on board selected, Plan offers walking and personal cycling on both sides of transit (#500). Sharing stays saved but is omitted for that trip. Turn carriage off to leave the bike at the station.
+
 ## Motion · 29.12.2026
 
 - `BevelSegmented` moves one key, including RTL. `RouteTransition` opens and closes Plan and Go now details with a short scale and directional slide. Live detail updates keep the same screen.
@@ -190,6 +198,7 @@ Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind 
 - Test `GuideCueSpeakerTest`. Kein neuer Text, keine neue Berechtigung, `versionName` unverändert. Nicht am Gerät und nicht mit TalkBack getestet.
 
 ## Wünsche von der Wunschliste (2026-12-02, iOS Build 132, Publit#303)
+- [x] #81 (#503) Einzelfahrten: Einstellungen → General → Suggestions → „Single ticket“ (Standard an, `showTicketPrompts`). Aus blendet die Preise in Plan und Abschnittsplaner, die Angebote im Routendetail und das Hinzufügen in gespeicherten und laufenden Fahrten aus. „Show ticket“ und die vorhandenen Pässe bleiben erreichbar. Der Tab, Importe und Routenfilter bleiben unabhängig davon. Tests in `OwnTicketsTest`.
 - [x] #44 Tab-Leiste: Einstellungen → General → „Tab bar“ → „Tickets tab“ (`TAB_TICKETS_KEY` = `tabBarTickets`, an). Aus: der Tab fehlt, „Tickets“ öffnet sich dann unter der Gruppe (Link), in der Suche der Einstellungen.
 - [x] #40 Zugfarben: `ModeStyle.RailTier`/`railTier`/`fallbackHex` (Port), `RouteStyled.lineColors` nimmt sie für Züge ohne Betreiberfarbe: Hochgeschwindigkeit 9E1B32, Intercity 1D3F8F, Nacht 33308C, Regional 17707F (NS Sprinter ≠ Intercity); kein Zug mehr im Orange einer Verspätung (D0571B).
 - [x] #43 Aussteigen-Alarm an jeder Haltestelle: `ui/TripScreen.kt` Menü einer Haltestelle nach dem Einstieg „Remind me to get off here“ (`Leg.endingAt` in `data/GetOffWatch.kt`, `TripNotifications.scheduleGetOff`/`cancelGetOff`), Hinweis-Karte, TalkBack-Ansage, neu geplant bei neuer Live-Ankunft.

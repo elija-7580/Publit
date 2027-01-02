@@ -106,7 +106,6 @@ import androidx.compose.ui.unit.sp
 import io.github.elija7580.publit.core.Fmt
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
-import io.github.elija7580.publit.data.Fares
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.PlanVia
 import io.github.elija7580.publit.data.RouteOptions
@@ -126,6 +125,9 @@ import java.time.ZoneOffset
 
 /** The street mode's symbol for a way to travel ("TRAM" for public transport). */
 private fun SectionMode.icon() = modeIcon(streetMode ?: "TRAM")
+
+/** Insert only on selection so Back keeps the complete journey and its draft intact. */
+private data class SectionPlaceTarget(val index: Int, val insert: Boolean = false)
 
 /** A time being picked: the start, the time to leave a place, or "Be there by" at a place. */
 private sealed interface TimeTarget {
@@ -164,7 +166,7 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
         mutableStateOf(SectionPlanModel.fromPlan(from, vias, to, date = if (arriveBy) now else time ?: now,
             arriveBy = if (arriveBy) time else null, now = now, search = search))
     }
-    var picking by remember { mutableStateOf<Int?>(null) }
+    var picking by remember { mutableStateOf<SectionPlaceTarget?>(null) }
     var choosing by remember { mutableStateOf<Int?>(null) }
     var pickingTime by remember { mutableStateOf<TimeTarget?>(null) }
     /** The place in between whose stay, times and "Be there by" are being set ([StopSheet]). */
@@ -188,10 +190,14 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
     val latest by rememberUpdatedState(model)
     DisposableEffect(Unit) { onDispose { if (latest.isWorthKeeping) drafts.save(latest.draft()) } }
 
-    picking?.let { index ->
+    picking?.let { target ->
         PlaceSearch(vm, allowHere = true, onBack = { picking = null }, saved = saved, chooseOnMap = true) { e ->
-            model.setPlace(e, index)
             picking = null
+            if (target.insert) {
+                if (!model.canAddStop) return@PlaceSearch
+                model.insertStop(target.index)
+            }
+            model.setPlace(e, target.index)
         }
         return
     }
@@ -203,6 +209,9 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
     }
     BackHandler(onBack = onBack)
     val route = model.route
+    // Keep the next stop within reach after the handoff, above the three route cards.
+    val addAtTop = model.stops.size - 2 >= PlanVia.MAX
+    val onAddStop = { picking = SectionPlaceTarget(model.stops.lastIndex, insert = true) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -220,7 +229,12 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
                 DraftsCard(draftList, onOpen = { d -> model = SectionPlanModel.restore(d, search = search) }, onDelete = { d -> drafts.remove(d.id) })
             }
             // The whole journey first: what the sections add up to, or what is still missing.
-            item("journey") { SectionBox { JourneyCard(model) } }
+            item("journey") {
+                SectionBox {
+                    if (model.canAddStop && addAtTop) AddSectionStop(Modifier, onAddStop)
+                    JourneyCard(model)
+                }
+            }
             item("depart") {
                 SectionBox {
                     Text(L10n.t("Depart"), color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -244,7 +258,7 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
                             val last = i == stops.size - 1
                             if (i == 0) model.newDay(0)?.let { day -> Box(Modifier.padding(start = 30.dp)) { SectionDayHeader(day) } }
                             JourneyRailRow(if (i == 0) RailMark.START else if (last) RailMark.END else RailMark.VIA) {
-                                StopRow(model, i, onPick = { picking = i }, onEdit = { editing = i })
+                                StopRow(model, i, onPick = { picking = SectionPlaceTarget(i) }, onEdit = { editing = i })
                             }
                             if (last) Box(Modifier.padding(start = 30.dp)) { StopDetails(model, i, onTime = { pickingTime = it }) }
                             else JourneyRailRow(RailMark.LINE) { StopDetails(model, i, onTime = { pickingTime = it }) }
@@ -252,18 +266,12 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
                                 if (i > 0) model.newDay(i)?.let { day -> JourneyRailRow(RailMark.LINE) { SectionDayHeader(day) } }
                                 JourneyRailRow(RailMark.LINE) {
                                     SectionCard(model, i, reduceMotion, onChoose = { choosing = i }, onRetry = { retry++ },
-                                        onInsert = { model.insertStop(i + 1); picking = i + 1 })
+                                        onInsert = { picking = SectionPlaceTarget(i + 1, insert = true) })
                                 }
                             }
                         }
-                        if (model.canAddStop) {
-                            Surface(onClick = { model.addStop(); picking = model.stops.size - 2 }, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
-                                modifier = Modifier.padding(start = 30.dp, top = 6.dp, bottom = 8.dp).heightIn(min = 34.dp)) {
-                                Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
-                                    Text(" " + L10n.t("Add a stop in between"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                }
-                            }
+                        if (model.canAddStop && !addAtTop) {
+                            AddSectionStop(Modifier.padding(start = 30.dp, top = 6.dp, bottom = 8.dp), onAddStop)
                         }
                     }
                 }
@@ -318,6 +326,18 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
                 }
                 is TimeTarget.ArriveBy -> model.setArriveBy(if (!withDay && picked.isBefore(model.date)) picked.plusSeconds(86_400) else picked, target.index)
             }
+        }
+    }
+}
+
+@Composable
+private fun AddSectionStop(modifier: Modifier, onClick: () -> Unit) {
+    val ink = LocalInk.current
+    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+        modifier = modifier.heightIn(min = 48.dp)) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
+            Text(" " + L10n.t("Add a stop in between"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -395,7 +415,7 @@ private fun JourneyCard(model: SectionPlanModel) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Fmt.time(summary.start, route.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(summary.end, route.legs.lastOrNull()?.to?.tz),
                     fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1, modifier = Modifier.weight(1f))
-                summary.price?.let { p ->
+                if (LocalTicketPrompts.current.enabled) summary.price?.let { p ->
                     Text("≈ " + p.formattedAmount, color = ink.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                         modifier = Modifier.padding(end = 8.dp).semantics { contentDescription = L10n.f("Fare estimate: %@", p.formattedAmount) })
                 }
@@ -819,7 +839,7 @@ private fun SectionSummary(r: Itinerary, mode: SectionMode, canChoose: Boolean =
             Text(Fmt.time(r.startTime, r.legs.firstOrNull()?.from?.tz) + " – " + Fmt.time(r.endTime, r.legs.lastOrNull()?.to?.tz),
                 fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
             if (pinned) Icon(Icons.Filled.PushPin, L10n.t("Connection kept"), Modifier.padding(end = 6.dp).size(14.dp), tint = ink.ink)
-            Fares.estimate(r)?.let { f -> Text("≈ " + f.formattedAmount + "  ", color = ink.muted, fontSize = 13.sp, maxLines = 1) }
+            LocalTicketPrompts.current.estimate(r)?.let { f -> Text("≈ " + f.formattedAmount + "  ", color = ink.muted, fontSize = 13.sp, maxLines = 1) }
             Text(Fmt.duration(r.duration), color = ink.muted, fontSize = 13.sp, maxLines = 1)
             if (canChoose) Icon(Icons.Filled.ExpandMore, null, Modifier.padding(start = 4.dp).size(16.dp), tint = ink.muted)
         }

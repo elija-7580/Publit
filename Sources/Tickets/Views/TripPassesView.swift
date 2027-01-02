@@ -101,6 +101,7 @@ struct QuickTicketToolbar: ViewModifier {
     var enabled = true
     @Environment(PassStore.self) private var store
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @AppStorage(TicketPrompts.key) private var showTicketPrompts = true
     @AppStorage(Self.defaultKey) private var defaultId = ""
     @State private var code: TicketPass?
     @State private var detail: TicketPass?
@@ -117,7 +118,7 @@ struct QuickTicketToolbar: ViewModifier {
         let chosen = Self.choice(list, preferred: defaultId)
         content
             .toolbar {
-                if enabled {
+                if enabled, TicketPrompts.showTripTickets(enabled: showTicketPrompts, hasTickets: chosen != nil) {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             if !list.isEmpty {

@@ -238,6 +238,7 @@ struct TripActionBar: View {
 /// Everything about tickets for a route in one place at the end of the route screen: how tickets work in
 /// each network along the way, operator fares, the user's tickets and where to buy.
 struct TripTicketSections: View {
+    @AppStorage(TicketPrompts.key) private var showTicketPrompts = true
     let itinerary: Itinerary
     let fromName: String
     let toName: String
@@ -251,6 +252,27 @@ struct TripTicketSections: View {
     private var saved: SavedTrip? { trips.saved(itinerary) }
 
     var body: some View {
+        if showTicketPrompts { offers }
+        if Features.tickets {
+            TicketSection(itinerary: itinerary, tripId: saved?.id, onAddTicket: {
+                trips.ensureSaved(itinerary, from: fromName, to: toName)
+                onAddTicket()
+            })
+        }
+        // Looking at a route shows no tickets; a saved or started trip does.
+        if showTicketPrompts, Features.passes, !itinerary.isDirect, saved != nil {
+            TripPassSection(tripId: saved?.id, at: itinerary.startTime,
+                            ensureTrip: { trips.ensureSaved(itinerary, from: fromName, to: toName).id })
+        }
+        if showTicketPrompts {
+            TicketShopSection(itinerary: itinerary, tripId: { trips.ensureSaved(itinerary, from: fromName, to: toName).id })
+        }
+    }
+
+    // Keep offers together so hiding them also avoids the coverage request.
+    // Saved passes remain available via ShowPassToolbar and QuickTicketToolbar.
+    @ViewBuilder
+    private var offers: some View {
         let regions = TransitRegion.along(itinerary)
         let regionLinks = Set(regions.compactMap(\.link))
         // The network rows already link their ticket page; the operator links add the rest (#90).
@@ -277,18 +299,6 @@ struct TripTicketSections: View {
         // Tickets Publit sells itself (tickets.publit.eu): only shown when there is one for this route.
         PublitTicketBuySection(itinerary: itinerary)
         FareSection(itinerary: itinerary)
-        if Features.tickets {
-            TicketSection(itinerary: itinerary, tripId: saved?.id, onAddTicket: {
-                trips.ensureSaved(itinerary, from: fromName, to: toName)
-                onAddTicket()
-            })
-        }
-        // Looking at a route shows no tickets; a saved or started trip does.
-        if Features.passes, !itinerary.isDirect, saved != nil {
-            TripPassSection(tripId: saved?.id, at: itinerary.startTime,
-                            ensureTrip: { trips.ensureSaved(itinerary, from: fromName, to: toName).id })
-        }
-        TicketShopSection(itinerary: itinerary, tripId: { trips.ensureSaved(itinerary, from: fromName, to: toName).id })
     }
 }
 
@@ -329,6 +339,7 @@ struct EndTripButtonStyle: ButtonStyle {
 
 /// The user's own tickets for a trip (older ticket feature); where to buy is in `TripTicketSections`.
 struct TicketSection: View {
+    @AppStorage(TicketPrompts.key) private var showTicketPrompts = true
     let itinerary: Itinerary
     let tripId: String?
     let onAddTicket: () -> Void
@@ -337,13 +348,15 @@ struct TicketSection: View {
 
     var body: some View {
         let mine = tickets.tickets(forTrip: tripId)
-        if !itinerary.isDirect {
+        if !itinerary.isDirect, TicketPrompts.showTripTickets(enabled: showTicketPrompts, hasTickets: !mine.isEmpty) {
             Section {
                 ForEach(mine.prefix(2)) { ticket in
                     TicketCardButton(ticket: ticket)
                 }
-                Button(action: onAddTicket) {
-                    Label("Add ticket for this trip", systemImage: "plus.rectangle.on.rectangle")
+                if showTicketPrompts {
+                    Button(action: onAddTicket) {
+                        Label("Add ticket for this trip", systemImage: "plus.rectangle.on.rectangle")
+                    }
                 }
             } header: {
                 Text("My tickets")
@@ -376,15 +389,16 @@ struct UnknownTicketShopRow: View {
 /// "Tickets for this ride" in an opened ride of the route timeline: the operator's or network's shop,
 /// or a web search when Publit knows none.
 struct RideTicketButton: View {
+    @AppStorage(TicketPrompts.key) private var showTicketPrompts = true
     let leg: Leg
     @Environment(TicketStore.self) private var tickets
 
     var body: some View {
-        if let link = TicketLinks.link(for: leg, userLinked: tickets.linkedApps) {
+        if showTicketPrompts, let link = TicketLinks.link(for: leg, userLinked: tickets.linkedApps) {
             TicketLinkButton(link: link) { label(L10n.t("Tickets for this ride")) }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("rideTicketLink")
-        } else if let url = TicketShopDirectory.searchURL(forOperator: TicketLinks.operatorName(leg)) {
+        } else if showTicketPrompts, let url = TicketShopDirectory.searchURL(forOperator: TicketLinks.operatorName(leg)) {
             Link(destination: url) { label(L10n.f("Search the web for %@ tickets", TicketLinks.operatorName(leg))) }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("rideTicketSearch")

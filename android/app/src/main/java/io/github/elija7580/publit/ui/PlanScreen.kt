@@ -463,33 +463,43 @@ private fun ViaStopRow(state: PlanState, vm: PlanViewModel, index: Int, via: io.
     }
 }
 
-/** Under the card's places (iOS PlanView.addStopRow): "Add stop" while the server takes more, and "Plan in sections"
- *  ("Plan each part separately" once there are stops), which takes the places as they are. */
+/** Keep the plus visible at the direct limit and name the editor where the next stop goes. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AddStopRow(state: PlanState, vm: PlanViewModel, onAdd: () -> Unit, onSections: () -> Unit) {
     val ink = LocalInk.current
     val resolving by vm.resolvingVia.collectAsStateWithLifecycle()
     val missing by vm.viaMissing.collectAsStateWithLifecycle()
+    val entry = io.github.elija7580.publit.data.PlanVia.nextStopEntry(state.vias)
     Column(Modifier.fillMaxWidth().padding(start = 30.dp, end = 12.dp, bottom = 10.dp, top = 2.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (state.vias.size < io.github.elija7580.publit.data.PlanVia.MAX) {
-                Surface(onClick = onAdd, enabled = !resolving, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
-                    modifier = Modifier.heightIn(min = 34.dp)) {
-                    Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (resolving) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
-                        else Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
-                        Text(" " + L10n.t("Add stop"), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        if (entry.inSections) {
+            Surface(onClick = onSections, enabled = !resolving, shape = RoundedCornerShape(14.dp), color = ink.fill, contentColor = ink.ink,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planInSections")) {
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Filled.Add, null, Modifier.size(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(entry.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text(L10n.t("Plan in sections"), fontSize = 13.sp, color = ink.muted)
                     }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp))
                 }
             }
-            // Both keys from the left (Dec 2026, as iOS): with two stops the other one stood alone on the right.
-            // The same soft capsule as "Add stop" (UI audit Dec 2026: one was a key, the other bare text).
-            Surface(onClick = onSections, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
-                modifier = Modifier.heightIn(min = 34.dp)) {
-                Text(if (state.vias.isEmpty()) L10n.t("Plan in sections") else L10n.t("Plan each part separately"),
-                    fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Surface(onClick = onAdd, enabled = !resolving, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("viaAdd")) {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (resolving) CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        else Icon(Icons.Filled.Add, if (state.vias.isEmpty()) null else L10n.t("Add stop"), Modifier.size(16.dp))
+                        Text(" " + entry.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Surface(onClick = onSections, enabled = !resolving, shape = RoundedCornerShape(50), color = ink.fill, contentColor = ink.ink,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("planInSections")) {
+                    Text(if (state.vias.isEmpty()) L10n.t("Plan in sections") else L10n.t("Plan each part separately"),
+                        fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                }
             }
         }
         missing?.let { Text(it, color = ink.muted, fontSize = 13.sp) }
@@ -593,7 +603,7 @@ private fun RouteFacts(it: Itinerary) {
     val changePart = remember(it) { io.github.elija7580.publit.data.ExitAdvice.firstChange(it.legs) }
     // When the first ride itself leaves, after a walk worth saying (wish #34, iOS RideDeparture).
     val departure = remember(it) { io.github.elija7580.publit.data.RideDeparture.make(it) }
-    val fare = io.github.elija7580.publit.data.Fares.estimate(it)?.formattedAmount
+    val fare = LocalTicketPrompts.current.estimate(it)?.formattedAmount
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).semantics(mergeDescendants = true) {
             departure?.let { d -> contentDescription = listOfNotNull(first?.let { f -> routeFactsStop(f) }, d.spoken).joinToString(", ") }
@@ -664,6 +674,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
                     onShifted: ((Itinerary) -> Unit)? = null,
                     lineDestination: String? = null) {
     val ink = LocalInk.current
+    val ticketPrompts = LocalTicketPrompts.current
     // A broken or unlikely change before the trip has started: an earlier way to the same connection (iOS build 109).
     var earlier by remember(it.routeKey) { mutableStateOf<io.github.elija7580.publit.data.CatchEarlier.Rescue?>(null) }
     val liveTimes = it.legs.joinToString("|") { l -> "${l.startTime.epochSecond}-${l.endTime.epochSecond}" }
@@ -788,7 +799,7 @@ fun ItineraryDetail(it: Itinerary, onBack: () -> Unit, title: String? = null, to
             }
         }
         item("tickets") { tickets() }
-        val products = io.github.elija7580.publit.data.Fares.products(it)
+        val products = ticketPrompts.products(it)
         if (products.isNotEmpty()) item("fares") { FareCard(it, products) }
     }
     bar()
@@ -1004,7 +1015,8 @@ fun RouteOptionsScreen(initial: io.github.elija7580.publit.data.RouteOptions, on
                 OptionTileGrid(2, listOf(
                     OptionTileSpec(Icons.AutoMirrored.Filled.Accessible, L10n.t("Step-free"), o.wheelchair, tag = "routeStepFree") { o = o.copy(wheelchair = !o.wheelchair) },
                     OptionTileSpec(Icons.AutoMirrored.Filled.DirectionsBike, L10n.t("Bike on board"), o.bikeAlong, tag = "routeBikeAlong") { o = o.copy(bikeAlong = !o.bikeAlong) },
-                    OptionTileSpec(Icons.Filled.ElectricScooter, L10n.t("Shared bikes and e-scooters"), o.sharing, tag = "routeSharing") { o = o.copy(sharing = !o.sharing) },
+                    OptionTileSpec(Icons.Filled.ElectricScooter, L10n.t("Shared bikes and e-scooters"), o.usesSharing,
+                        locked = o.carriesOwnBike, tag = "routeSharing") { o = o.copy(sharing = !o.sharing) },
                     OptionTileSpec(Icons.Filled.DirectionsCar, L10n.t("Compare with walking, cycling and driving"), o.compareStreetModes, tag = "compareStreet") {
                         o = o.copy(compareStreetModes = !o.compareStreetModes)
                     },
@@ -1100,7 +1112,7 @@ fun SwitchRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: Stri
         Icon(icon, null, Modifier.size(20.dp), tint = ink.ink)
         Spacer(Modifier.width(14.dp))
         Text(title, Modifier.weight(1f))
-        InkSwitch(on, onChange, enabled = enabled)
+        InkSwitch(on, onChange, enabled = enabled, modifier = Modifier.semantics { contentDescription = title })
     }
 }
 

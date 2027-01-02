@@ -38,6 +38,15 @@ data class FareTransfer(val rule: String? = null, val transferProducts: List<Far
 
 data class FareEstimate(val amount: Double, val currency: String) { val formattedAmount get() = Fares.format(amount, currency) }
 
+/** Presentation only. Hiding an offer never implies a pass is valid on the route. */
+internal data class TicketPrompts(val enabled: Boolean = true) {
+    companion object { const val KEY = "showTicketPrompts" }
+
+    fun showTripTickets(hasTickets: Boolean) = enabled || hasTickets
+    fun estimate(it: Itinerary) = if (enabled) Fares.estimate(it) else null
+    fun products(it: Itinerary) = if (enabled) Fares.products(it) else emptyList()
+}
+
 object Fares {
     val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
     fun format(amount: Double, currency: String): String = runCatching {

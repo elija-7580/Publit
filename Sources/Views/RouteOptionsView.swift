@@ -79,7 +79,8 @@ struct RouteOptionsView: View {
                             .accessibilityIdentifier("routeStepFree")
                         OptionTile(symbol: "bicycle", title: L10n.t("Bike on board"), isOn: draft.bikeAlong) { draft.bikeAlong.toggle() }
                             .accessibilityIdentifier("routeBikeAlong")
-                        OptionTile(symbol: "scooter", title: L10n.t("Shared bikes and e-scooters"), isOn: draft.sharing) { draft.sharing.toggle() }
+                        OptionTile(symbol: "scooter", title: L10n.t("Shared bikes and e-scooters"), isOn: draft.usesSharing,
+                                   locked: draft.carriesOwnBike) { draft.sharing.toggle() }
                             .accessibilityIdentifier("routeSharing")
                         OptionTile(symbol: "car.side", title: L10n.t("Compare with walking, cycling and driving"),
                                    isOn: draft.compareStreetModes) { draft.compareStreetModes.toggle() }

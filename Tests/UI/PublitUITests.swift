@@ -896,6 +896,17 @@ final class PublitUITests: XCTestCase {
         app.terminate()
     }
 
+    func testHiddenTicketPromptsKeepTheLivePassReachable() {
+        let app = launch(["PUBLIT_UI_SAMPLE": "live-undated-ticket"],
+                         defaults: ["tabBarTickets": "NO", "showTicketPrompts": "NO"])
+        let ticket = app.buttons["quickTicket"]
+        XCTAssertTrue(ticket.waitForExistence(timeout: 15))
+        ticket.tap()
+        XCTAssertTrue(app.navigationBars["DEMO KlimaTicket — no dates"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["importFile"].exists)
+        app.terminate()
+    }
+
     /// Live-trip ticket access must not treat an undated saved pass as an empty wallet.
     func testLiveTripOpensSavedUndatedTicketInsteadOfImport() {
         let app = sample("live-undated-ticket")
@@ -1328,6 +1339,73 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(openSheet(plan.buttons["routeOptions"], sheet: plan.navigationBars["Route options"]), "route options did not open again")
         plan.buttons["Reset"].tap()
         plan.buttons["routeOptionsDone"].tap()
+    }
+
+    func testF55BikeAndRideWithBikeOnBoard() {
+        let app = launch(["PUBLIT_TAB": "plan"])
+        nudge(app)
+        let options = app.buttons["routeOptions"]
+        let sheet = app.navigationBars["Route options"]
+        XCTAssertTrue(openSheet(options, sheet: sheet))
+        let reset = app.buttons["Reset"]
+        if reset.isEnabled { reset.tap() }
+        let bike = app.buttons["firstMile-bike"]
+        XCTAssertTrue(reveal(bike, in: app))
+        bike.tap()
+        let carriage = app.buttons["routeBikeAlong"]
+        XCTAssertTrue(reveal(carriage, in: app))
+        carriage.tap()
+        app.buttons["routeOptionsDone"].tap()
+        let both = NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Bike & Ride", "Bike on board")
+        let updated = XCTNSPredicateExpectation(predicate: both, object: options)
+        XCTAssertEqual(XCTWaiter.wait(for: [updated], timeout: 10), .completed)
+        snap("plan-bike-on-board")
+        XCTAssertTrue(openSheet(options, sheet: sheet))
+        reset.tap()
+        app.buttons["routeOptionsDone"].tap()
+    }
+
+    func testF56ThirdStopOpensSectionsAndAllowsCancellation() {
+        let app = launch(["PUBLIT_DEMO": "via-handoff", "PUBLIT_TAB": "plan"])
+        nudge(app)
+        let handoff = app.buttons["planInSections"]
+        XCTAssertTrue(reveal(handoff, in: app))
+        XCTAssertTrue(handoff.label.contains("Add stop"))
+        snap("plan-two-stops")
+        handoff.tap()
+        let add = app.buttons["addSectionStop"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        snap("plan-third-stop")
+        add.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        // As in F04, the active search can own the close control outside the navigation bar.
+        let close = app.buttons["Close"].firstMatch
+        let cancel = app.buttons["Cancel"].firstMatch
+        if close.exists && close.isHittable { close.tap() } else { cancel.tap() }
+        // The section planner behind the sheet can already be in the accessibility tree.
+        // Closing the active search may first reveal the picker's own toolbar.
+        let returned = NSPredicate { _, _ in !field.exists && add.exists && add.isHittable }
+        func backInPlanner(_ seconds: TimeInterval) -> Bool {
+            let wait = XCTNSPredicateExpectation(predicate: returned, object: nil)
+            return XCTWaiter.wait(for: [wait], timeout: seconds) == .completed
+        }
+        if !backInPlanner(4) && field.exists {
+            if cancel.exists && cancel.isHittable {
+                cancel.tap()
+            } else if close.exists && close.isHittable {
+                close.tap()
+            } else {
+                // A sheet can also be dismissed by dragging its top edge down.
+                let bar = app.navigationBars.firstMatch
+                bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+                    .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)))
+            }
+        }
+        XCTAssertTrue(backInPlanner(10), "Picker still open or section planner inaccessible")
+        XCTAssertFalse(app.buttons.matching(identifier: "sectionStop")
+            .matching(NSPredicate(format: "label CONTAINS %@", "Where do you stop?")).firstMatch.exists)
+        snap("plan-third-stop-cancelled")
     }
 
     /// F14 Lines tab: lines around you, a line's route with vehicles and a stop timetable;

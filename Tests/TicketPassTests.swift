@@ -479,6 +479,33 @@ final class PassStoreTests: XCTestCase {
         XCTAssertEqual(store.passes(forTrip: nil, at: now).map(\.title), ["Wallet single", "Undated"])
     }
 
+    func testTicketPromptsLeaveTheOriginalAndUnknownValidityIntact() async throws {
+        XCTAssertNotEqual(TicketPrompts.key, TabBar.ticketsKey)
+        XCTAssertTrue(CloudSettings.keys.contains(TicketPrompts.key))
+        #if canImport(Compression)
+        for query in ["Single ticket", "Fare information", "Buy tickets"] {
+            XCTAssertTrue(SettingsCategory.search(query) { $0 }.contains { $0.category == .general })
+        }
+        #endif
+        let dir = directory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = PassStore(directory: dir)
+        let data = Data("%PDF-1.4 DEMO".utf8)
+        let pass = try await store.add(TicketPass(title: "Demo", category: .subscription), document: data, kind: .pdf)
+        JSONPersistence.flush()
+        let at = Date(timeIntervalSince1970: 1_800_000_000)
+        for enabled in [true, false, true] {
+            let reopened = PassStore(directory: dir)
+            let list = reopened.passes(forTrip: "trip", at: at)
+            XCTAssertTrue(TicketPrompts.showTripTickets(enabled: enabled, hasTickets: !list.isEmpty))
+            XCTAssertEqual(TicketPrompts.showTripTickets(enabled: enabled, hasTickets: false), enabled)
+            XCTAssertEqual(list.map(\.id), [pass.id])
+            let saved = try XCTUnwrap(list.first)
+            XCTAssertEqual(saved.validity(at: at), .unknown)
+            XCTAssertEqual(try Data(contentsOf: XCTUnwrap(reopened.documentURL(saved))), data)
+        }
+    }
+
     func testUndatedWalletTicketsRemainAvailableDuringLiveTrip() async {
         let store = PassStore(directory: directory())
         let now = Date(timeIntervalSince1970: 1_800_000_000)
