@@ -26,7 +26,9 @@ final class MapAtTopTests: XCTestCase {
         XCTAssertTrue(CloudSettings.keys.contains(MapAtTop.defaultsKey))
     }
 
+    #if canImport(SwiftUI)
     func testSettingsSearchFindsIt() {
         XCTAssertTrue(SettingsCategory.search("map at the top") { $0 }.contains { $0.category == .map })
     }
+    #endif
 }
