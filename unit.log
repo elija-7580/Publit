@@ -1,0 +1,400 @@
+Test Case '-[PublitTests.TripLearningTests testAlertThresholdCancellationAndThroughRun]' started.
+Test Case '-[PublitTests.TripLearningTests testAlertThresholdCancellationAndThroughRun]' passed (0.002 seconds).
+Test Case '-[PublitTests.TripLearningTests testAlternativesLinkRoundTrip]' started.
+Test Case '-[PublitTests.TripLearningTests testAlternativesLinkRoundTrip]' passed (0.007 seconds).
+Test Case '-[PublitTests.TripLearningTests testFewTripsMoveItLittleManyMore]' started.
+Test Case '-[PublitTests.TripLearningTests testFewTripsMoveItLittleManyMore]' passed (0.006 seconds).
+Test Case '-[PublitTests.TripLearningTests testInvert]' started.
+Test Case '-[PublitTests.TripLearningTests testInvert]' passed (0.002 seconds).
+Test Case '-[PublitTests.TripLearningTests testNoAlertForATightChangeThatIsOnTime]' started.
+Test Case '-[PublitTests.TripLearningTests testNoAlertForATightChangeThatIsOnTime]' passed (0.003 seconds).
+Test Case '-[PublitTests.TripLearningTests testNoDoubleAlertsUnlessClearlyWorse]' started.
+Test Case '-[PublitTests.TripLearningTests testNoDoubleAlertsUnlessClearlyWorse]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLearningTests testOnFootSlowerThanPlanned]' started.
+Test Case '-[PublitTests.TripLearningTests testOnFootSlowerThanPlanned]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLearningTests testOwnSuccessRateForChangesMadeOften]' started.
+Test Case '-[PublitTests.TripLearningTests testOwnSuccessRateForChangesMadeOften]' passed (0.054 seconds).
+Test Case '-[PublitTests.TripLearningTests testRecorderMeasuresTheWalkAndSeesTheConnectionCaught]' started.
+Test Case '-[PublitTests.TripLearningTests testRecorderMeasuresTheWalkAndSeesTheConnectionCaught]' passed (0.003 seconds).
+Test Case '-[PublitTests.TripLearningTests testRecorderSeesAMissedConnectionAndIgnoresBadFixes]' started.
+Test Case '-[PublitTests.TripLearningTests testRecorderSeesAMissedConnectionAndIgnoresBadFixes]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLearningTests testStairsAndLiftsCarryOverToChangesNeverMade]' started.
+Test Case '-[PublitTests.TripLearningTests testStairsAndLiftsCarryOverToChangesNeverMade]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLearningTests testStartsFromTheGeneralModel]' started.
+Test Case '-[PublitTests.TripLearningTests testStartsFromTheGeneralModel]' passed (0.000 seconds).
+Test Suite 'TripLearningTests' passed at 2027-01-02 14:53:41.150.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.081 (0.087) seconds
+Test Suite 'TripLiveTests' started at 2027-01-02 14:53:41.169.
+Test Case '-[PublitTests.TripLiveTests testEarlierStopEstimateDoesNotEraseLaterStopCorrection]' started.
+Test Case '-[PublitTests.TripLiveTests testEarlierStopEstimateDoesNotEraseLaterStopCorrection]' passed (0.003 seconds).
+Test Case '-[PublitTests.TripLiveTests testEarlyDepartureDoesNotPullLaterStopsForward]' started.
+Test Case '-[PublitTests.TripLiveTests testEarlyDepartureDoesNotPullLaterStopsForward]' passed (0.003 seconds).
+Test Case '-[PublitTests.TripLiveTests testExtraSourcesAcceptCancellationAndPlatformWithoutLiveTime]' started.
+Test Case '-[PublitTests.TripLiveTests testExtraSourcesAcceptCancellationAndPlatformWithoutLiveTime]' passed (0.004 seconds).
+Test Case '-[PublitTests.TripLiveTests testExtraSourcesExpireRememberedDelaysAtTheLookupTime]' started.
+Test Case '-[PublitTests.TripLiveTests testExtraSourcesExpireRememberedDelaysAtTheLookupTime]' passed (0.020 seconds).
+Test Case '-[PublitTests.TripLiveTests testKnownDepartureMovesTheRestOfTheTrip]' started.
+Test Case '-[PublitTests.TripLiveTests testKnownDepartureMovesTheRestOfTheTrip]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLiveTests testLateLookupCannotReplaceNewerTripOrMapDelay]' started.
+Test Case '-[PublitTests.TripLiveTests testLateLookupCannotReplaceNewerTripOrMapDelay]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLiveTests testLoopStopMatchedByTime]' started.
+Test Case '-[PublitTests.TripLiveTests testLoopStopMatchedByTime]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLiveTests testMapShiftFromKnownDelay]' started.
+Test Case '-[PublitTests.TripLiveTests testMapShiftFromKnownDelay]' passed (0.029 seconds).
+Test Case '-[PublitTests.TripLiveTests testMemoryCarriesBoardFixToTrip]' started.
+Test Case '-[PublitTests.TripLiveTests testMemoryCarriesBoardFixToTrip]' passed (0.003 seconds).
+Test Case '-[PublitTests.TripLiveTests testOpeningBoardDeparturePreservesBothPlatformsAndProtectsLiveTracks]' started.
+Test Case '-[PublitTests.TripLiveTests testOpeningBoardDeparturePreservesBothPlatformsAndProtectsLiveTracks]' passed (0.002 seconds).
+Test Case '-[PublitTests.TripLiveTests testOwnLiveTimesWin]' started.
+Test Case '-[PublitTests.TripLiveTests testOwnLiveTimesWin]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLiveTests testPlatformOnlyFromBoard]' started.
+Test Case '-[PublitTests.TripLiveTests testPlatformOnlyFromBoard]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLiveTests testSecondBoardStageKeepsEarlyFixesAndAddsLateOnes]' started.
+Test Case '-[PublitTests.TripLiveTests testSecondBoardStageKeepsEarlyFixesAndAddsLateOnes]' passed (0.007 seconds).
+Test Case '-[PublitTests.TripLiveTests testTimetableOnlyTripStaysScheduled]' started.
+Test Case '-[PublitTests.TripLiveTests testTimetableOnlyTripStaysScheduled]' passed (0.045 seconds).
+Test Case '-[PublitTests.TripLiveTests testTripIsLiveWhenAnyStopIs]' started.
+Test Case '-[PublitTests.TripLiveTests testTripIsLiveWhenAnyStopIs]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripLiveTests testWholeTripCancellationSurvivesOpeningTheDeparture]' started.
+Test Case '-[PublitTests.TripLiveTests testWholeTripCancellationSurvivesOpeningTheDeparture]' passed (0.001 seconds).
+Test Suite 'TripLiveTests' passed at 2027-01-02 14:53:41.298.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.121 (0.130) seconds
+Test Suite 'TripOrderTests' started at 2027-01-02 14:53:41.298.
+Test Case '-[PublitTests.TripOrderTests testArriveBySearchListsByArrival]' started.
+Test Case '-[PublitTests.TripOrderTests testArriveBySearchListsByArrival]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripOrderTests testDayOffsetAndNoteAcrossMidnight]' started.
+Test Case '-[PublitTests.TripOrderTests testDayOffsetAndNoteAcrossMidnight]' passed (0.003 seconds).
+Test Case '-[PublitTests.TripOrderTests testDepartureSearchListsByDepartureThenArrival]' started.
+Test Case '-[PublitTests.TripOrderTests testDepartureSearchListsByDepartureThenArrival]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripOrderTests testTiesKeepServerOrder]' started.
+Test Case '-[PublitTests.TripOrderTests testTiesKeepServerOrder]' passed (0.001 seconds).
+Test Suite 'TripOrderTests' passed at 2027-01-02 14:53:41.308.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.005 (0.009) seconds
+Test Suite 'TripPhaseTests' started at 2027-01-02 14:53:41.308.
+Test Case '-[PublitTests.TripPhaseTests testDepartureTone]' started.
+Test Case '-[PublitTests.TripPhaseTests testDepartureTone]' passed (0.003 seconds).
+Test Case '-[PublitTests.TripPhaseTests testMissedIsBrokenAndRiskyIsOrange]' started.
+Test Case '-[PublitTests.TripPhaseTests testMissedIsBrokenAndRiskyIsOrange]' passed (0.004 seconds).
+Test Case '-[PublitTests.TripPhaseTests testSafeChangeIsGreenOnlyOnLiveTimes]' started.
+Test Case '-[PublitTests.TripPhaseTests testSafeChangeIsGreenOnlyOnLiveTimes]' passed (0.003 seconds).
+Test Case '-[PublitTests.TripPhaseTests testTightChangeIsAtRisk]' started.
+Test Case '-[PublitTests.TripPhaseTests testTightChangeIsAtRisk]' passed (0.002 seconds).
+Test Suite 'TripPhaseTests' passed at 2027-01-02 14:53:41.322.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.012 (0.014) seconds
+Test Suite 'TripProgressTests' started at 2027-01-02 14:53:41.322.
+Test Case '-[PublitTests.TripProgressTests testBeforeDuringAndAfter]' started.
+Test Case '-[PublitTests.TripProgressTests testBeforeDuringAndAfter]' passed (0.004 seconds).
+Test Case '-[PublitTests.TripProgressTests testEmptyTrip]' started.
+Test Case '-[PublitTests.TripProgressTests testEmptyTrip]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripProgressTests testPositionFollowsTheShape]' started.
+Test Case '-[PublitTests.TripProgressTests testPositionFollowsTheShape]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripProgressTests testPositionLiesBetweenNeighbouringStops]' started.
+Test Case '-[PublitTests.TripProgressTests testPositionLiesBetweenNeighbouringStops]' passed (0.004 seconds).
+Test Suite 'TripProgressTests' passed at 2027-01-02 14:53:41.358.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.010 (0.036) seconds
+Test Suite 'TripStatusTests' started at 2027-01-02 14:53:41.429.
+Test Case '-[PublitTests.TripStatusTests testCalendarNotesLinkBackToTheApp]' started.
+Test Case '-[PublitTests.TripStatusTests testCalendarNotesLinkBackToTheApp]' passed (0.004 seconds).
+Test Case '-[PublitTests.TripStatusTests testPhasesAlongTheTrip]' started.
+Test Case '-[PublitTests.TripStatusTests testPhasesAlongTheTrip]' passed (0.003 seconds).
+Test Suite 'TripStatusTests' passed at 2027-01-02 14:53:41.438.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'TripStoreTests' started at 2027-01-02 14:53:41.438.
+Test Case '-[PublitTests.TripStoreTests testSaveDedupeUpcomingPastAndPersist]' started.
+Test Case '-[PublitTests.TripStoreTests testSaveDedupeUpcomingPastAndPersist]' passed (0.039 seconds).
+Test Suite 'TripStoreTests' passed at 2027-01-02 14:53:41.477.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.039 (0.039) seconds
+Test Suite 'TripTilesTests' started at 2027-01-02 14:53:41.477.
+Test Case '-[PublitTests.TripTilesTests testChangeWithoutWalkAndStartAtTheStop]' started.
+Test Case '-[PublitTests.TripTilesTests testChangeWithoutWalkAndStartAtTheStop]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripTilesTests testRideChangeRide]' started.
+Test Case '-[PublitTests.TripTilesTests testRideChangeRide]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripTilesTests testWalkOnly]' started.
+Test Case '-[PublitTests.TripTilesTests testWalkOnly]' passed (0.000 seconds).
+Test Suite 'TripTilesTests' passed at 2027-01-02 14:53:41.480.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'TripTraceTests' started at 2027-01-02 14:53:41.481.
+Test Case '-[PublitTests.TripTraceTests testAFixFarFromTheLineSaysNothing]' started.
+Test Case '-[PublitTests.TripTraceTests testAFixFarFromTheLineSaysNothing]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripTraceTests testArrivedMeansEverythingIsBehindYou]' started.
+Test Case '-[PublitTests.TripTraceTests testArrivedMeansEverythingIsBehindYou]' passed (0.013 seconds).
+Test Case '-[PublitTests.TripTraceTests testLegsBeforeTheLiveOneAreBehindYou]' started.
+Test Case '-[PublitTests.TripTraceTests testLegsBeforeTheLiveOneAreBehindYou]' passed (0.001 seconds).
+Test Case '-[PublitTests.TripTraceTests testSplitsTheLiveLegWhereYouAre]' started.
+Test Case '-[PublitTests.TripTraceTests testSplitsTheLiveLegWhereYouAre]' passed (0.002 seconds).
+Test Case '-[PublitTests.TripTraceTests testWaitingMeansTheRideHasNotStarted]' started.
+Test Case '-[PublitTests.TripTraceTests testWaitingMeansTheRideHasNotStarted]' passed (0.001 seconds).
+Test Suite 'TripTraceTests' passed at 2027-01-02 14:53:41.500.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.017 (0.019) seconds
+Test Suite 'WalkTripMatchTests' started at 2027-01-02 14:53:41.500.
+Test Case '-[PublitTests.WalkTripMatchTests testANewWalkIsNotAnOldSavedWalk]' started.
+Test Case '-[PublitTests.WalkTripMatchTests testANewWalkIsNotAnOldSavedWalk]' passed (0.014 seconds).
+Test Suite 'WalkTripMatchTests' passed at 2027-01-02 14:53:41.514.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.014 (0.015) seconds
+Test Suite 'WalletPassImportTests' started at 2027-01-02 14:53:41.515.
+Test Case '-[PublitTests.WalletPassImportTests testBinaryCodesKeepTheirBytes]' started.
+Test Case '-[PublitTests.WalletPassImportTests testBinaryCodesKeepTheirBytes]' passed (0.010 seconds).
+Test Case '-[PublitTests.WalletPassImportTests testBoardingPassBecomesATicketWithItsCode]' started.
+Test Case '-[PublitTests.WalletPassImportTests testBoardingPassBecomesATicketWithItsCode]' passed (0.011 seconds).
+Test Case '-[PublitTests.WalletPassImportTests testColours]' started.
+Test Case '-[PublitTests.WalletPassImportTests testColours]' passed (0.001 seconds).
+Test Case '-[PublitTests.WalletPassImportTests testLongNumbersKeepEveryDigit]' started.
+Test Case '-[PublitTests.WalletPassImportTests testLongNumbersKeepEveryDigit]' passed (0.023 seconds).
+Test Case '-[PublitTests.WalletPassImportTests testPkpassFileIsReadFromItsArchive]' started.
+Test Case '-[PublitTests.WalletPassImportTests testPkpassFileIsReadFromItsArchive]' passed (0.010 seconds).
+Test Case '-[PublitTests.WalletPassImportTests testRecognisedTextFillsWhatThePDFHasOnlyAsPictures]' started.
+Test Case '-[PublitTests.WalletPassImportTests testRecognisedTextFillsWhatThePDFHasOnlyAsPictures]' passed (0.002 seconds).
+Test Suite 'WalletPassImportTests' passed at 2027-01-02 14:53:41.573.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.056 (0.059) seconds
+Test Suite 'WalletPassTests' started at 2027-01-02 14:53:41.574.
+Test Case '-[PublitTests.WalletPassTests testConfigRequiresHTTPSAndPassTypeIdentifier]' started.
+Test Case '-[PublitTests.WalletPassTests testConfigRequiresHTTPSAndPassTypeIdentifier]' passed (0.011 seconds).
+Test Case '-[PublitTests.WalletPassTests testPassJSONAndManifest]' started.
+Test Case '-[PublitTests.WalletPassTests testPassJSONAndManifest]' passed (0.020 seconds).
+Test Case '-[PublitTests.WalletPassTests testPassWithoutRouteUsesGenericStyle]' started.
+Test Case '-[PublitTests.WalletPassTests testPassWithoutRouteUsesGenericStyle]' passed (0.002 seconds).
+Test Case '-[PublitTests.WalletPassTests testSHA1AndCRC32]' started.
+Test Case '-[PublitTests.WalletPassTests testSHA1AndCRC32]' passed (0.001 seconds).
+Test Case '-[PublitTests.WalletPassTests testZipHasLocalHeadersAndCentralDirectory]' started.
+Test Case '-[PublitTests.WalletPassTests testZipHasLocalHeadersAndCentralDirectory]' passed (0.001 seconds).
+Test Suite 'WalletPassTests' passed at 2027-01-02 14:53:41.610.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.034 (0.037) seconds
+Test Suite 'WalletPassUpdatesTests' started at 2027-01-02 14:53:41.614.
+Test Case '-[PublitTests.WalletPassUpdatesTests testAnswers]' started.
+Test Case '-[PublitTests.WalletPassUpdatesTests testAnswers]' passed (0.001 seconds).
+Test Case '-[PublitTests.WalletPassUpdatesTests testImportKeepsTheUpdateAddress]' started.
+Test Case '-[PublitTests.WalletPassUpdatesTests testImportKeepsTheUpdateAddress]' passed (0.011 seconds).
+Test Case '-[PublitTests.WalletPassUpdatesTests testNewerPassReplacesCodeAndValidityButKeepsTheUsersChoices]' started.
+Test Case '-[PublitTests.WalletPassUpdatesTests testNewerPassReplacesCodeAndValidityButKeepsTheUsersChoices]' passed (0.013 seconds).
+Test Case '-[PublitTests.WalletPassUpdatesTests testOlderSavedPassesWithoutTheFieldStillDecode]' started.
+Test Case '-[PublitTests.WalletPassUpdatesTests testOlderSavedPassesWithoutTheFieldStillDecode]' passed (0.008 seconds).
+Test Case '-[PublitTests.WalletPassUpdatesTests testRequestFollowsThePassKitWebService]' started.
+Test Case '-[PublitTests.WalletPassUpdatesTests testRequestFollowsThePassKitWebService]' passed (0.001 seconds).
+Test Case '-[PublitTests.WalletPassUpdatesTests testStoreAppliesUpdateAndRecordsChecksWithoutEditing]' started.
+Test Case '-[PublitTests.WalletPassUpdatesTests testStoreAppliesUpdateAndRecordsChecksWithoutEditing]' passed (0.012 seconds).
+Test Case '-[PublitTests.WalletPassUpdatesTests testThrottle]' started.
+Test Case '-[PublitTests.WalletPassUpdatesTests testThrottle]' passed (0.001 seconds).
+Test Case '-[PublitTests.WalletPassUpdatesTests testWatchDoesNotGetTheToken]' started.
+Test Case '-[PublitTests.WalletPassUpdatesTests testWatchDoesNotGetTheToken]' passed (0.001 seconds).
+Test Suite 'WalletPassUpdatesTests' passed at 2027-01-02 14:53:41.669.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.048 (0.055) seconds
+Test Suite 'WatchActivityCardTests' started at 2027-01-02 14:53:41.669.
+Test Case '-[PublitTests.WatchActivityCardTests testLabelAndCountdownShareALine]' started.
+Test Case '-[PublitTests.WatchActivityCardTests testLabelAndCountdownShareALine]' passed (0.003 seconds).
+Test Case '-[PublitTests.WatchActivityCardTests testTheCardIsThreeLinesThatNeverWrap]' started.
+Test Case '-[PublitTests.WatchActivityCardTests testTheCardIsThreeLinesThatNeverWrap]' passed (0.002 seconds).
+Test Suite 'WatchActivityCardTests' passed at 2027-01-02 14:53:41.674.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'WatchCodeImageTests' started at 2027-01-02 14:53:41.675.
+Test Case '-[PublitTests.WatchCodeImageTests testACodeThatCannotBeDrawnAgainHasNoPictureWithoutTheOriginal]' started.
+Test Case '-[PublitTests.WatchCodeImageTests testACodeThatCannotBeDrawnAgainHasNoPictureWithoutTheOriginal]' passed (0.004 seconds).
+Test Case '-[PublitTests.WatchCodeImageTests testQRCodeComesOnAWhitePlateAsWideAsTheWatchAsksAndCanBeRead]' started.
+2027-01-02 14:53:41.882054+0000 Publit[27015:76787] The filter 'CIPortraitEffectSpillCorrection' is not implemented in the bundle at /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.IlGCH2/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreImage/PortraitFilters.cifilter.
+Test Case '-[PublitTests.WatchCodeImageTests testQRCodeComesOnAWhitePlateAsWideAsTheWatchAsksAndCanBeRead]' passed (0.479 seconds).
+Test Case '-[PublitTests.WatchCodeImageTests testTheWidthStaysInTheRangeTheWatchCanShow]' started.
+Test Case '-[PublitTests.WatchCodeImageTests testTheWidthStaysInTheRangeTheWatchCanShow]' passed (0.027 seconds).
+Test Suite 'WatchCodeImageTests' passed at 2027-01-02 14:53:42.206.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.510 (0.531) seconds
+Test Suite 'WatchComplicationTests' started at 2027-01-02 14:53:42.206.
+Test Case '-[PublitTests.WatchComplicationTests testBoardingIndexByStopIdThenName]' started.
+Test Case '-[PublitTests.WatchComplicationTests testBoardingIndexByStopIdThenName]' passed (0.002 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testBoardingIndexOnALoopTakesTheCallAtThatTime]' started.
+Test Case '-[PublitTests.WatchComplicationTests testBoardingIndexOnALoopTakesTheCallAtThatTime]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testBrokenDepartureLinksAreIgnored]' started.
+Test Case '-[PublitTests.WatchComplicationTests testBrokenDepartureLinksAreIgnored]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testCancelledTripCannotTakeOverTheComplication]' started.
+Test Case '-[PublitTests.WatchComplicationTests testCancelledTripCannotTakeOverTheComplication]' passed (0.003 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testCompactBoardsNeverCountDownToACancelledDeparture]' started.
+Test Case '-[PublitTests.WatchComplicationTests testCompactBoardsNeverCountDownToACancelledDeparture]' passed (0.003 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testDepartureLinkPreservesSlashesAndLiteralPercentEscapes]' started.
+Test Case '-[PublitTests.WatchComplicationTests testDepartureLinkPreservesSlashesAndLiteralPercentEscapes]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testDepartureLinkRoundTrips]' started.
+Test Case '-[PublitTests.WatchComplicationTests testDepartureLinkRoundTrips]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testDepartureLinkWithoutStopOrTime]' started.
+Test Case '-[PublitTests.WatchComplicationTests testDepartureLinkWithoutStopOrTime]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testEqualCountsKeepTheBoardOrder]' started.
+Test Case '-[PublitTests.WatchComplicationTests testEqualCountsKeepTheBoardOrder]' passed (0.007 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testFilterByDirectionNamesItAnywhere]' started.
+Test Case '-[PublitTests.WatchComplicationTests testFilterByDirectionNamesItAnywhere]' passed (0.002 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testFilterByLineIgnoresCaseAndSpaces]' started.
+Test Case '-[PublitTests.WatchComplicationTests testFilterByLineIgnoresCaseAndSpaces]' passed (0.002 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testNearestComplicationFiltersBeforeItsTenRowLimit]' started.
+Test Case '-[PublitTests.WatchComplicationTests testNearestComplicationFiltersBeforeItsTenRowLimit]' passed (0.007 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testNextRideCountsDownUntilItLeaves]' started.
+Test Case '-[PublitTests.WatchComplicationTests testNextRideCountsDownUntilItLeaves]' passed (0.002 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testSnapshotGivesStopsLinesAndTrips]' started.
+Test Case '-[PublitTests.WatchComplicationTests testSnapshotGivesStopsLinesAndTrips]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testStoreWritesOnlyWhatChanged]' started.
+Test Case '-[PublitTests.WatchComplicationTests testStoreWritesOnlyWhatChanged]' passed (0.013 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testTheLinesThatRunMostComeFirst]' started.
+Test Case '-[PublitTests.WatchComplicationTests testTheLinesThatRunMostComeFirst]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testTripUnderWayRule]' started.
+Test Case '-[PublitTests.WatchComplicationTests testTripUnderWayRule]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testWatchReplacesExpiredGroupsBeforeLimitingStops]' started.
+Test Case '-[PublitTests.WatchComplicationTests testWatchReplacesExpiredGroupsBeforeLimitingStops]' passed (0.003 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testWidgetGraceEndsBeforeLimitingAndSchedulesEveryExpiry]' started.
+Test Case '-[PublitTests.WatchComplicationTests testWidgetGraceEndsBeforeLimitingAndSchedulesEveryExpiry]' passed (0.012 seconds).
+Test Case '-[PublitTests.WatchComplicationTests testWidgetStopAndSavedTripLinksDecodeOpaqueIDsOnce]' started.
+Test Case '-[PublitTests.WatchComplicationTests testWidgetStopAndSavedTripLinksDecodeOpaqueIDsOnce]' passed (0.002 seconds).
+Test Suite 'WatchComplicationTests' passed at 2027-01-02 14:53:42.292.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.067 (0.086) seconds
+Test Suite 'WatchHomeStopsTests' started at 2027-01-02 14:53:42.292.
+Test Case '-[PublitTests.WatchHomeStopsTests testAStopSetAsHomeOrWorkIsNotListedTwice]' started.
+Test Case '-[PublitTests.WatchHomeStopsTests testAStopSetAsHomeOrWorkIsNotListedTwice]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchHomeStopsTests testNoStopsNoRows]' started.
+Test Case '-[PublitTests.WatchHomeStopsTests testNoStopsNoRows]' passed (0.000 seconds).
+Test Case '-[PublitTests.WatchHomeStopsTests testOnlyStopsInTheSavedOrder]' started.
+Test Case '-[PublitTests.WatchHomeStopsTests testOnlyStopsInTheSavedOrder]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchHomeStopsTests testTheFirstScreenStaysShort]' started.
+Test Case '-[PublitTests.WatchHomeStopsTests testTheFirstScreenStaysShort]' passed (0.001 seconds).
+Test Suite 'WatchHomeStopsTests' passed at 2027-01-02 14:53:42.318.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.026) seconds
+Test Suite 'WatchSyncTests' started at 2027-01-02 14:53:42.319.
+Test Case '-[PublitTests.WatchSyncTests testATripHasAnOverviewAndOnePagePerLegWorthIt]' started.
+Test Case '-[PublitTests.WatchSyncTests testATripHasAnOverviewAndOnePagePerLegWorthIt]' passed (0.008 seconds).
+Test Case '-[PublitTests.WatchSyncTests testCodeFileNamesAreSafeAndChangeWithTheTicketAndTheScreen]' started.
+Test Case '-[PublitTests.WatchSyncTests testCodeFileNamesAreSafeAndChangeWithTheTicketAndTheScreen]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchSyncTests testConfirmedRequestsLeaveTheListAndOldSnapshotsAreIgnored]' started.
+Test Case '-[PublitTests.WatchSyncTests testConfirmedRequestsLeaveTheListAndOldSnapshotsAreIgnored]' passed (0.016 seconds).
+Test Case '-[PublitTests.WatchSyncTests testCurrentTripFollowsTheLiveBarRule]' started.
+Test Case '-[PublitTests.WatchSyncTests testCurrentTripFollowsTheLiveBarRule]' passed (0.019 seconds).
+Test Case '-[PublitTests.WatchSyncTests testLateRefreshDoesNotReplaceAReroutedTripOnTheWatch]' started.
+Test Case '-[PublitTests.WatchSyncTests testLateRefreshDoesNotReplaceAReroutedTripOnTheWatch]' passed (0.025 seconds).
+Test Case '-[PublitTests.WatchSyncTests testLateRefreshDoesNotReplaceNewerTimesForTheSameRoute]' started.
+Test Case '-[PublitTests.WatchSyncTests testLateRefreshDoesNotReplaceNewerTimesForTheSameRoute]' passed (0.007 seconds).
+Test Case '-[PublitTests.WatchSyncTests testLegAlertsAreCutToTwoHeadlines]' started.
+Test Case '-[PublitTests.WatchSyncTests testLegAlertsAreCutToTwoHeadlines]' passed (0.004 seconds).
+Test Case '-[PublitTests.WatchSyncTests testMapBoxShowsTheLegAndNeverLessThanFourHundredMeters]' started.
+Test Case '-[PublitTests.WatchSyncTests testMapBoxShowsTheLegAndNeverLessThanFourHundredMeters]' passed (0.002 seconds).
+Test Case '-[PublitTests.WatchSyncTests testNoTicketLeavesThePhoneWhenTheyAreOff]' started.
+Test Case '-[PublitTests.WatchSyncTests testNoTicketLeavesThePhoneWhenTheyAreOff]' passed (0.004 seconds).
+Test Case '-[PublitTests.WatchSyncTests testOfferedTicketsAreOneRuleForPhoneAndWatch]' started.
+Test Case '-[PublitTests.WatchSyncTests testOfferedTicketsAreOneRuleForPhoneAndWatch]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchSyncTests testPassForWatchKeepsNothingPrivateThatTheWatchDoesNotNeed]' started.
+Test Case '-[PublitTests.WatchSyncTests testPassForWatchKeepsNothingPrivateThatTheWatchDoesNotNeed]' passed (0.000 seconds).
+Test Case '-[PublitTests.WatchSyncTests testPhoneConfirmationKeepsNewerTimesFromPendingWatchSave]' started.
+Test Case '-[PublitTests.WatchSyncTests testPhoneConfirmationKeepsNewerTimesFromPendingWatchSave]' passed (0.011 seconds).
+Test Case '-[PublitTests.WatchSyncTests testRefreshOfATripSavedOnTheWatchUpdatesTheRequest]' started.
+Test Case '-[PublitTests.WatchSyncTests testRefreshOfATripSavedOnTheWatchUpdatesTheRequest]' passed (0.007 seconds).
+Test Case '-[PublitTests.WatchSyncTests testRequestsNobodyConfirmsAreDroppedAfterTwoWeeksAndLimited]' started.
+Test Case '-[PublitTests.WatchSyncTests testRequestsNobodyConfirmsAreDroppedAfterTwoWeeksAndLimited]' passed (0.002 seconds).
+Test Case '-[PublitTests.WatchSyncTests testRequestsShowAtOnceOnTheWatch]' started.
+Test Case '-[PublitTests.WatchSyncTests testRequestsShowAtOnceOnTheWatch]' passed (0.020 seconds).
+Test Case '-[PublitTests.WatchSyncTests testSnapshotDecodesWhenFieldsAreMissing]' started.
+Test Case '-[PublitTests.WatchSyncTests testSnapshotDecodesWhenFieldsAreMissing]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchSyncTests testSnapshotRoundTripsThroughTheTransferFormat]' started.
+Test Case '-[PublitTests.WatchSyncTests testSnapshotRoundTripsThroughTheTransferFormat]' passed (0.012 seconds).
+Test Case '-[PublitTests.WatchSyncTests testStateSurvivesTheFile]' started.
+Test Case '-[PublitTests.WatchSyncTests testStateSurvivesTheFile]' passed (0.036 seconds).
+Test Case '-[PublitTests.WatchSyncTests testSyncPolicySendsChangesAtOnceAndTimesRarely]' started.
+Test Case '-[PublitTests.WatchSyncTests testSyncPolicySendsChangesAtOnceAndTimesRarely]' passed (0.008 seconds).
+Test Case '-[PublitTests.WatchSyncTests testTheOpenPageFollowsTheJourney]' started.
+Test Case '-[PublitTests.WatchSyncTests testTheOpenPageFollowsTheJourney]' passed (0.002 seconds).
+Test Case '-[PublitTests.WatchSyncTests testTheWatchKeepsTwoAddressesWithTheSameId]' started.
+Test Case '-[PublitTests.WatchSyncTests testTheWatchKeepsTwoAddressesWithTheSameId]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchSyncTests testTheWatchOpensATripStartedOnThePhoneByItself]' started.
+Test Case '-[PublitTests.WatchSyncTests testTheWatchOpensATripStartedOnThePhoneByItself]' passed (0.007 seconds).
+Test Case '-[PublitTests.WatchSyncTests testTicketsAreLimitedAndOrderedLikeTheListOnThePhone]' started.
+Test Case '-[PublitTests.WatchSyncTests testTicketsAreLimitedAndOrderedLikeTheListOnThePhone]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchSyncTests testTicketsOfATripComeFirst]' started.
+Test Case '-[PublitTests.WatchSyncTests testTicketsOfATripComeFirst]' passed (0.001 seconds).
+Test Case '-[PublitTests.WatchSyncTests testTimesTheWatchRefreshedSurviveAnOlderSnapshotButNotANewerOne]' started.
+Test Case '-[PublitTests.WatchSyncTests testTimesTheWatchRefreshedSurviveAnOlderSnapshotButNotANewerOne]' passed (0.011 seconds).
+Test Case '-[PublitTests.WatchSyncTests testTripForWatchKeepsWhatIsShownAndDropsDirectionsAndAlternatives]' started.
+Test Case '-[PublitTests.WatchSyncTests testTripForWatchKeepsWhatIsShownAndDropsDirectionsAndAlternatives]' passed (0.009 seconds).
+Test Case '-[PublitTests.WatchSyncTests testTripSelectionKeepsTheStartedTripAndAtMostEight]' started.
+Test Case '-[PublitTests.WatchSyncTests testTripSelectionKeepsTheStartedTripAndAtMostEight]' passed (0.014 seconds).
+Test Case '-[PublitTests.WatchSyncTests testWatchRoutesAgreeWithThePlannerOnWalking]' started.
+Test Case '-[PublitTests.WatchSyncTests testWatchRoutesAgreeWithThePlannerOnWalking]' passed (0.011 seconds).
+Test Suite 'WatchSyncTests' passed at 2027-01-02 14:53:42.591.
+	 Executed 28 tests, with 0 failures (0 unexpected) in 0.245 (0.272) seconds
+Test Suite 'WhatsNewTests' started at 2027-01-02 14:53:42.591.
+Test Case '-[PublitTests.WhatsNewTests testEntriesAreNewestFirstAndUnique]' started.
+Test Case '-[PublitTests.WhatsNewTests testEntriesAreNewestFirstAndUnique]' passed (0.005 seconds).
+Test Case '-[PublitTests.WhatsNewTests testShowsItemsOfNewerBuildsOnly]' started.
+Test Case '-[PublitTests.WhatsNewTests testShowsItemsOfNewerBuildsOnly]' passed (0.002 seconds).
+Test Case '-[PublitTests.WhatsNewTests testStaysShort]' started.
+Test Case '-[PublitTests.WhatsNewTests testStaysShort]' passed (0.004 seconds).
+Test Suite 'WhatsNewTests' passed at 2027-01-02 14:53:42.606.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.011 (0.015) seconds
+Test Suite 'WidgetLookTests' started at 2027-01-02 14:53:42.607.
+Test Case '-[PublitTests.WidgetLookTests testComplicationsStayInTheirSlots]' started.
+Test Case '-[PublitTests.WidgetLookTests testComplicationsStayInTheirSlots]' passed (0.005 seconds).
+Test Case '-[PublitTests.WidgetLookTests testLocationNeededOnlyWithoutAccess]' started.
+Test Case '-[PublitTests.WidgetLookTests testLocationNeededOnlyWithoutAccess]' passed (0.005 seconds).
+Test Case '-[PublitTests.WidgetLookTests testTintedHomeScreenKeepsBadgesAndSymbolsReadable]' started.
+Test Case '-[PublitTests.WidgetLookTests testTintedHomeScreenKeepsBadgesAndSymbolsReadable]' passed (0.004 seconds).
+Test Case '-[PublitTests.WidgetLookTests testWatchBoardsExpireRowsAtTheTimelineDateBeforeLimiting]' started.
+Test Case '-[PublitTests.WidgetLookTests testWatchBoardsExpireRowsAtTheTimelineDateBeforeLimiting]' passed (0.002 seconds).
+Test Case '-[PublitTests.WidgetLookTests testWatchLiveActivityTextIsCapped]' started.
+Test Case '-[PublitTests.WidgetLookTests testWatchLiveActivityTextIsCapped]' passed (0.001 seconds).
+Test Suite 'WidgetLookTests' passed at 2027-01-02 14:53:42.628.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.018 (0.021) seconds
+Test Suite 'WishBoardTests' started at 2027-01-02 14:53:42.628.
+Test Case '-[PublitTests.WishBoardTests testAnOperatorColourStillWins]' started.
+Test Case '-[PublitTests.WishBoardTests testAnOperatorColourStillWins]' passed (0.001 seconds).
+Test Case '-[PublitTests.WishBoardTests testBusStopsFoldBelowButMixedStopsStay]' started.
+Test Case '-[PublitTests.WishBoardTests testBusStopsFoldBelowButMixedStopsStay]' passed (0.004 seconds).
+Test Case '-[PublitTests.WishBoardTests testDutchSprinterAndIntercityGetDifferentColours]' started.
+Test Case '-[PublitTests.WishBoardTests testDutchSprinterAndIntercityGetDifferentColours]' passed (0.002 seconds).
+Test Case '-[PublitTests.WishBoardTests testHiddenLineLeavesNearbyOnlyAroundWhereItWasHidden]' started.
+Test Case '-[PublitTests.WishBoardTests testHiddenLineLeavesNearbyOnlyAroundWhereItWasHidden]' passed (0.006 seconds).
+Test Case '-[PublitTests.WishBoardTests testHiddenStopsLeaveNearbyAndComeBack]' started.
+Test Case '-[PublitTests.WishBoardTests testHiddenStopsLeaveNearbyAndComeBack]' passed (0.003 seconds).
+Test Case '-[PublitTests.WishBoardTests testNextDepartureFirstOrdersByWhatYouCanStillCatch]' started.
+Test Case '-[PublitTests.WishBoardTests testNextDepartureFirstOrdersByWhatYouCanStillCatch]' passed (0.003 seconds).
+Test Case '-[PublitTests.WishBoardTests testNoSuchLineGivesNothing]' started.
+Test Case '-[PublitTests.WishBoardTests testNoSuchLineGivesNothing]' passed (0.009 seconds).
+Test Case '-[PublitTests.WishBoardTests testNoTrainIsTheOrangeOfADelay]' started.
+Test Case '-[PublitTests.WishBoardTests testNoTrainIsTheOrangeOfADelay]' passed (0.003 seconds).
+Test Case '-[PublitTests.WishBoardTests testOnlyRidesAndWalksCanMove]' started.
+Test Case '-[PublitTests.WishBoardTests testOnlyRidesAndWalksCanMove]' passed (0.003 seconds).
+Test Case '-[PublitTests.WishBoardTests testSameConnectionOneDepartureEarlier]' started.
+Test Case '-[PublitTests.WishBoardTests testSameConnectionOneDepartureEarlier]' passed (0.004 seconds).
+Test Case '-[PublitTests.WishBoardTests testSameConnectionOneDepartureLaterKeepsTheLines]' started.
+Test Case '-[PublitTests.WishBoardTests testSameConnectionOneDepartureLaterKeepsTheLines]' passed (0.005 seconds).
+Test Suite 'WishBoardTests' passed at 2027-01-02 14:53:42.695.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.042 (0.067) seconds
+Test Suite 'WishesTests' started at 2027-01-02 14:53:42.696.
+Test Case '-[PublitTests.WishesTests testDecodesTheServerList]' started.
+Test Case '-[PublitTests.WishesTests testDecodesTheServerList]' passed (0.007 seconds).
+Test Case '-[PublitTests.WishesTests testLanguage]' started.
+Test Case '-[PublitTests.WishesTests testLanguage]' passed (0.002 seconds).
+Test Case '-[PublitTests.WishesTests testOptionalEmail]' started.
+Test Case '-[PublitTests.WishesTests testOptionalEmail]' passed (0.036 seconds).
+Test Case '-[PublitTests.WishesTests testServerAnswersBecomeMessages]' started.
+Test Case '-[PublitTests.WishesTests testServerAnswersBecomeMessages]' passed (0.001 seconds).
+Test Case '-[PublitTests.WishesTests testShortTitleIsRejectedBeforeSending]' started.
+Test Case '-[PublitTests.WishesTests testShortTitleIsRejectedBeforeSending]' passed (0.002 seconds).
+Test Case '-[PublitTests.WishesTests testVoterIdMatchesTheServerRule]' started.
+Test Case '-[PublitTests.WishesTests testVoterIdMatchesTheServerRule]' passed (0.005 seconds).
+Test Suite 'WishesTests' passed at 2027-01-02 14:53:42.751.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.052 (0.056) seconds
+Test Suite 'YearReviewTests' started at 2027-01-02 14:53:42.752.
+Test Case '-[PublitTests.YearReviewTests testFactsOfTheYear]' started.
+Test Case '-[PublitTests.YearReviewTests testFactsOfTheYear]' passed (0.003 seconds).
+Test Case '-[PublitTests.YearReviewTests testFirstMaxKeepsTheEarlierOnATie]' started.
+Test Case '-[PublitTests.YearReviewTests testFirstMaxKeepsTheEarlierOnATie]' passed (0.001 seconds).
+Test Case '-[PublitTests.YearReviewTests testPagesWithLittleToSay]' started.
+Test Case '-[PublitTests.YearReviewTests testPagesWithLittleToSay]' passed (0.029 seconds).
+Test Case '-[PublitTests.YearReviewTests testWhichYear]' started.
+Test Case '-[PublitTests.YearReviewTests testWhichYear]' passed (0.001 seconds).
+Test Suite 'YearReviewTests' passed at 2027-01-02 14:53:42.789.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.035 (0.037) seconds
+Test Suite 'PublitTests.xctest' passed at 2027-01-02 14:53:42.789.
+	 Executed 1348 tests, with 0 failures (0 unexpected) in 36.886 (42.621) seconds
+Test Suite 'All tests' passed at 2027-01-02 14:53:42.791.
+	 Executed 1348 tests, with 0 failures (0 unexpected) in 36.886 (42.625) seconds
+2027-01-02 14:53:43.054 xcodebuild[26070:74026] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 14:53:43.459 xcodebuild[26070:74026] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 14:53:43.526 xcodebuild[26070:74026] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2027-01-02 14:53:44.443 xcodebuild[26070:74026] [MT] IDETestOperationsObserverDebug: 102.123 elapsed -- Testing started completed.
+2027-01-02 14:53:44.443 xcodebuild[26070:74026] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 14:53:44.443 xcodebuild[26070:74026] [MT] IDETestOperationsObserverDebug: 102.123 sec, +102.123 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Publit/Publit/build/Logs/Test/Test-Publit-2027.01.02_14-52-02-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
