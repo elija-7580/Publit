@@ -226,7 +226,7 @@ final class ICloudSyncTests: XCTestCase {
                              kind: CloudSettings.kind, now: t0.addingTimeInterval(20))
         XCTAssertEqual(b.remote.first { $0.id == "mapBase" }?.value, setting("mapBase", "standard"))
 
-        for key in ["googleAPIKey", "lineAlerts", "autoRideDetection", "calendarSuggestions", "smartOwnWalkingSpeed",
+        for key in ["googleAPIKey", "lineAlerts", DelayWatch.defaultsKey, "autoRideDetection", "calendarSuggestions", "smartOwnWalkingSpeed",
                     "smartMeasuredSpeed", "publit.watch.tickets", "publit.icloud.sync"] {
             XCTAssertFalse(CloudSettings.keys.contains(key), key)
         }

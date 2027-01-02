@@ -97,6 +97,8 @@
         <!-- Serves the trip under way to Publit on the paired Wear OS watch over Bluetooth LE (Publit#242). -->
         <service android:name=".watch.WatchLinkService" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <receiver android:name=".notify.LineAlertReceiver" android:exported="false" />
+        <!-- Delays on saved trips (#509): a look at the live times of a trip that begins soon. -->
+        <receiver android:name=".notify.DelayAlertReceiver" android:exported="false" />
         <receiver android:name=".notify.BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

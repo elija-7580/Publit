@@ -3,7 +3,7 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**374 Views, 11 App Intents, 5 Widgets in 139 Dateien.**
+**375 Views, 11 App Intents, 5 Widgets in 140 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
@@ -218,6 +218,10 @@
 ## `Sources/Views/DayOverviewView.swift`
 - Views: `DayOverviewView`, `HourBars`, `DayRouteRow`
 - Sichtbare Texte: No connections found for this day. · %lld connections · Could not load the connections. Try again in a moment. · Whole day · Done · Connections per hour · Live data
+
+## `Sources/Views/DelayAlertSettings.swift`
+- Views: `DelayAlertSettingsSection`
+- Sichtbare Texte: Delays on your trips · Off · %lld min · Allow notifications for Publit in Settings.
 
 ## `Sources/Views/DetectedRideView.swift`
 - Views: `DetectedRideView`

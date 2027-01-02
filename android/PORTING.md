@@ -836,3 +836,11 @@ Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/Of
 - [x] Nearby (`NearbyMapLayout`): „Hide map“ in der oberen Tastenreihe; ausgeblendet die reine Liste (wie mit „Map“ aus) mit „Show map“ als erster Zeile. Wer „Map“ unter Nearby abgeschaltet hat, sieht dort wie bisher nur die Liste.
 - [x] Einstellungen → Map → „Map at the top“, auch in der Suche.
 - Unverändert: Stationskarte und Live-Fahrt (`GuideMap` gehört zur Führung). Nur kompiliert und Unit-Tests; nicht am Gerät getestet.
+
+## Verspätungs-Mitteilung (#509, 02.01.2027)
+
+- [x] `data/DelayWatch.kt` (iOS `DelayWatch.swift`, gleiche Regeln, gleiche Testfälle `DelayWatchTest`): je Fahrtabschnitt eine Mitteilung ab der Schwelle (Abfahrt, im Fahrzeug Ankunft), erneut erst nach weiterem Wachsen um die Schwelle, sonst stiller Text-Wechsel oder Rücknahme; nur Live-Zeiten, kein Ausfall; „Change at risk“, „Better: …“ und Pendelstrecke gehen vor.
+- [x] `notify/DelayAlerts.kt` (iOS `DelayNotifier`): hängt an `TripSession.refresh`; dazu ein eigener ungenauer Alarm (`DelayAlertReceiver`) ab 60 min vor Beginn, alle 15 min, höchstens drei Fahrten, je eine Live-Abfrage (`refresh`, kein `plan`). Kanal „Reminders“, fragt nie selbst nach Erlaubnis.
+- [x] `ui/DelayAlertSettings.kt`: Einstellungen → Notifications → „Delays on your trips“ (Off / 3 / 5 / 10 / 15 min, Standard 5) als Auswahlzeilen wie „Get-off alert“.
+- Anders als iOS: die Mitteilung läuft mit dem Ende der Fahrt von selbst ab (`setTimeoutAfter`).
+- Nur kompiliert und Unit-Tests; nicht am Gerät getestet.

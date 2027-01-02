@@ -40,6 +40,7 @@ var core = [
     "Models/StationPlatforms.swift",
     "Models/StationPlan.swift",
     "Models/ChangeWatch.swift",
+    "Models/DelayWatch.swift",
     "Models/TripProgress.swift",
     "Models/WalkGuide.swift",
     "Models/StationExits.swift",

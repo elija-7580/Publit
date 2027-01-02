@@ -66,7 +66,8 @@ enum LineAlertMonitor {
 
     /// Asks iOS for the next background check.
     /// `forTrips`: a started or remembered trip is running, so its changes are checked too (sooner).
-    static func scheduleBackgroundCheck(forTrips: Bool = false) {
+    /// `tripsAt`: when a saved trip wants a look for delays (`DelayNotifier.nextCheck`, #509).
+    static func scheduleBackgroundCheck(forTrips: Bool = false, tripsAt: Date? = nil) {
         #if canImport(BackgroundTasks) && os(iOS)
         // Smart Commute (#444): the next commute window wants a look too.
         let now = Date()
@@ -76,6 +77,7 @@ enum LineAlertMonitor {
             let at = max(commute, now.addingTimeInterval(15 * 60))
             earliest = min(earliest ?? at, at)
         }
+        if let tripsAt { earliest = min(earliest ?? tripsAt, tripsAt) }
         guard let earliest else { return }
         let request = BGAppRefreshTaskRequest(identifier: taskId)
         request.earliestBeginDate = earliest

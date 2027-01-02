@@ -411,6 +411,7 @@ fun SettingsScreen(prefs: SharedPreferences, onWishes: () -> Unit = {}, onSuppor
                     }
                 }
             }
+            if (page == SettingsCategory.NOTIFICATIONS) item { Box(Modifier.padding(horizontal = 12.dp)) { DelayAlertSettings() } }
             if (page == SettingsCategory.NOTIFICATIONS && android.os.Build.VERSION.SDK_INT >= 31) {
                 item {
                     // Android 14+ does not grant exact alarms by itself: without them reminders can be minutes late.
@@ -550,7 +551,7 @@ enum class SettingsCategory(private val key: String, val icon: androidx.compose.
     /** Opens `OfflineTimetablesScreen`, a screen of its own. */
     OFFLINE("Offline timetables", Icons.Filled.Download, listOf("Offline timetables", "Download timetables for offline use")),
     MAP("Map", Icons.Filled.Map, listOf("Map at the top", "Nearby", "Stations", "Platform map", "Departures by platform", "Change guide", "Both directions together", "Show less in Nearby", "Hidden stops", "Open directions in")),
-    NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines")),
+    NOTIFICATIONS("Notifications", Icons.Filled.Notifications, listOf("Disruptions on saved lines", "Delays on your trips")),
     DATA("Data", Icons.Filled.Storage, listOf("Live data from more operators", "Live data sources", "Export my data")),
     DIAGNOSTICS("Diagnostics", Icons.Filled.BugReport, listOf("Share diagnostics", "Report a problem", "Delete diagnostics")),
     ABOUT("About", Icons.Filled.Info, listOf("Source code and feedback", "Privacy policy"));

@@ -618,6 +618,7 @@ struct SettingsView: View {
             }
             .accessibilityIdentifier("lineAlertsToggle")
         }
+        DelayAlertSettingsSection()
     }
 
     @ViewBuilder
