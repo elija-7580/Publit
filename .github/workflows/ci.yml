@@ -61,10 +61,11 @@ jobs:
   # unit tests 2–6, UI tests 30–35, cleanup 1–2. Now the simulator boots while the app builds, the build
   # uses Xcode's compilation cache and no index store (3–5 min), and the simulators are shut down before
   # the runner's cleanup. One job on purpose: xcode-27 runners are scarce, extra jobs waited 30–60 min.
+  # 02.01.2027: on a slow runner the job met the 75-minute limit with every test green (build 190 adds UI tests).
   ios:
     name: iOS build, unit and UI tests
     runs-on: xcode-27
-    timeout-minutes: 75
+    timeout-minutes: 105
     steps:
       - uses: actions/checkout@v4
       - name: Boot the simulator (while the app builds)
@@ -145,7 +146,7 @@ jobs:
       - name: UI tests and screenshots
         # Also after failed unit tests, so one run shows every failure.
         if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
-        timeout-minutes: 50
+        timeout-minutes: 75
         env:
           UI_ONLY: ${{ github.event.inputs.ui_only }}
         run: |
