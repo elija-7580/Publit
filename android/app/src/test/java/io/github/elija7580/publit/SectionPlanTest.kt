@@ -125,6 +125,32 @@ class SectionPlanTest {
         assertEquals("Stop in between 2", PlanVia.nextStopEntry(vias).title)
     }
 
+    /** "1 min by car" for a 15 min drive (12.12.2026): the last known position can still be at the destination. */
+    @Test fun aSectionFromHereStartsWhereThePhoneIsNow() = runBlocking {
+        val model = SectionPlanModel(Endpoint.Here, at(2), time(0), search = timetable)
+        model.leavesNow = false
+        model.setMode(SectionMode.CAR, 0)
+        var asked = 0
+        val locate: suspend () -> LatLon? = {
+            asked += 1
+            assertEquals("the wait for a position is shown", SectionPlanModel.SectionState.LOADING, model.sections[0].state)
+            LatLon(48.0, 16.0)
+        }
+
+        model.plan(locate)
+        assertEquals(20 * 60, model.sections[0].route?.duration)
+
+        // Nothing left to search from here: no wait for another position.
+        model.plan(locate)
+        assertEquals(1, asked)
+    }
+
+    @Test fun withoutAPositionTheSectionDoesNotKeepLoading() = runBlocking {
+        val model = SectionPlanModel(Endpoint.Here, at(2), time(0), search = timetable)
+        model.plan { null }
+        assertEquals(SectionPlanModel.SectionState.IDLE, model.sections[0].state)
+    }
+
     @Test fun sectionsChainWithTheStayAtThePlaceBetween() = runBlocking {
         val m = model(date = time(3)); m.leavesNow = false
         m.addStop(); m.setPlace(at(1), 1); m.setMode(SectionMode.CAR, 0); m.setStay(10, 1)

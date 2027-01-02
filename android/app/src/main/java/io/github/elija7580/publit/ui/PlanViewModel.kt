@@ -15,6 +15,7 @@ import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.TransitousClient
 import io.github.elija7580.publit.location.LocationAccess
 import io.github.elija7580.publit.location.LocationRepository
+import io.github.elija7580.publit.location.recent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -225,7 +226,7 @@ class PlanViewModel(
      * another start. Names are searched near the start or the phone; false when one was not found (shown).
      */
     suspend fun openLink(link: io.github.elija7580.publit.data.PlanLink): Boolean {
-        val here = lastFix ?: withTimeoutOrNull(3_000) { here() }
+        val here = lastFix ?: withTimeoutOrNull(3_000) { here(waitMs = 2_000) }
         suspend fun resolve(end: io.github.elija7580.publit.data.PlanLink.End, near: LatLon?): Endpoint.At? {
             // Named after its street when known: "48.20849, 16.37315" says nothing in a route.
             end.at?.let { return Endpoint.At(withTimeoutOrNull(2_500) { addressAt(it) } ?: (LatLon.format(it.lat, 5) + ", " + LatLon.format(it.lon, 5)), it) }
@@ -469,11 +470,13 @@ class PlanViewModel(
         io.github.elija7580.publit.data.MapPick.label(client.reverseGeocode(p, L10n.locale.language.ifEmpty { "en" }))
     } catch (e: CancellationException) { throw e } catch (e: Exception) { log.note("reverse geocode error ${e.javaClass.simpleName}"); null }
     /** Where "Choose on map" opens: the last fix, else a fresh one if location is allowed. */
-    suspend fun mapStart(): LatLon? = lastFix ?: withTimeoutOrNull(4_000) { here() }
+    suspend fun mapStart(): LatLon? = lastFix ?: withTimeoutOrNull(4_000) { here(waitMs = 2_000) }
 
-    private suspend fun here(): LatLon? {
+    /** Where the phone is now: waits up to [waitMs] for a new position when the last known one is old (`recent`). */
+    private suspend fun here(waitMs: Long = 6_000): LatLon? {
         if (location.access() == LocationAccess.NOT_ASKED) return null
-        return withTimeoutOrNull(10_000) { location.fixes.firstOrNull()?.coordinate }?.also { lastFix = it }
+        return withTimeoutOrNull(10_000) { location.fixes.recent(waitMs = waitMs) ?: location.fixes.firstOrNull() }
+            ?.coordinate?.also { lastFix = it }
     }
 
     private suspend fun point(e: Endpoint): LatLon? = when (e) { Endpoint.Here -> here(); is Endpoint.At -> e.point }

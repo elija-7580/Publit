@@ -700,6 +700,26 @@ final class SectionPlanModel {
                      mode: sections[index].mode, options: sections[index].searchOptions)
     }
 
+    /// `plan(current:)` from where the phone is now: `locate` is asked (and waited for) only while a section still to
+    /// be searched starts or ends at "Current location". The last known position can be from before the app was in
+    /// the background: with it still at the destination, a drive of 15 min was "1 min" (12.12.2026).
+    func plan(locate: @MainActor () async -> LatLon?) async {
+        guard let first = sections.indices.first(where: { sections[$0].state != .found }) else { return }
+        let needsPosition = sections.indices.contains { i in
+            sections[i].state != .found && (stops[i].place == .currentLocation || stops[i + 1].place == .currentLocation)
+        }
+        guard needsPosition else { return await plan(current: nil) }
+        let mine = UUID()
+        token = mine
+        sections[first].state = .loading
+        let here = await locate()
+        // Changed or searched again meanwhile: that search counts.
+        guard token == mine else { return }
+        sections[first].state = .idle
+        guard !Task.isCancelled else { return }
+        await plan(current: here)
+    }
+
     /// Searches every section that has no way yet, in order. `current` stands in for "Current location".
     func plan(current: LatLon?, now: Date = .now) async {
         if leavesNow { date = now }

@@ -504,6 +504,27 @@ class SectionPlanModel(
         return Query(a, b, time, arriveBy, sections[index].mode, sections[index].searchOptions)
     }
 
+    /**
+     * [plan] from where the phone is now (iOS `plan(locate:)`): [locate] is asked, and waited for, only while a section
+     * still to be searched starts or ends at "Current location".
+     */
+    suspend fun plan(locate: suspend () -> LatLon?) {
+        val first = sections.indexOfFirst { it.state != SectionState.FOUND }
+        if (first < 0) return
+        val needsPosition = sections.indices.any { i ->
+            sections[i].state != SectionState.FOUND && (stops[i].place == Endpoint.Here || stops[i + 1].place == Endpoint.Here)
+        }
+        if (!needsPosition) return plan(null)
+        val mine = Any()
+        token = mine
+        editSection(first) { it.copy(state = SectionState.LOADING) }
+        val here = try { locate() } finally {
+            if (token === mine) editSection(first) { it.copy(state = SectionState.IDLE) }
+        }
+        // Changed or searched again meanwhile: that search counts.
+        if (token === mine) plan(here)
+    }
+
     /** Searches every section that has no way yet, in order. [current] stands in for "Current location". */
     suspend fun plan(current: LatLon?, now: Instant = Instant.now()) {
         if (leavesNow) date = now
