@@ -5,7 +5,7 @@ package io.github.elija7580.publit.data
 import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import kotlin.math.abs
-import kotlin.math.cos
+import kotlin.math.sin
 
 /**
  * "Front of the train · Exit B2" (ExitAdvice.swift on iOS): where to ride and which way out, worked out per trip
@@ -45,21 +45,33 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
 
     companion object {
         val stationModes = setOf("SUBWAY", "METRO", "HIGHSPEED_RAIL", "LONG_DISTANCE", "REGIONAL_RAIL", "REGIONAL_FAST_RAIL", "NIGHT_RAIL", "RAIL", "SUBURBAN")
+        /** Metres along the direction of travel; for platforms that are known also as shares of half their length:
+         *  the middle third is "middle", the outer quarters are "front" and "back". */
         const val END_BAND = 25.0
         const val MIDDLE_BAND = 10.0
+        const val MIDDLE_SHARE = 1.0 / 3
+        const val END_SHARE = 0.5
+        /** A platform turned further than this from the direction of travel belongs to another line. */
+        const val MAX_PLATFORM_TURN = 30.0
+        /** Stairs further to the side of the platform's line than this are not its stairs. */
+        const val MAX_STAIRS_ASIDE = 30.0
         const val MAX_REACH = 400.0
         const val PLATFORM_REACH = 250.0
 
         fun applies(ride: Leg) = ride.isTransit && ride.mode in stationModes
 
         /** The advice for the ride at `index`, or null when there is nothing to say. `corrected`: with the user's own
-         *  "Not right?" correction for this station, line and direction (false: what Publit works out). */
-        fun forRide(index: Int, legs: List<Leg>, corrected: Boolean = true): ExitAdvice? {
+         *  "Not right?" correction for this station, line and direction (false: what Publit works out).
+         *  `platforms`: where a place's platforms come from (tests). */
+        fun forRide(index: Int, legs: List<Leg>, corrected: Boolean = true,
+                    platforms: (Place) -> List<PlatformOutline> = StationPlatforms::outlines): ExitAdvice? {
             val ride = legs.getOrNull(index)?.takeIf(::applies) ?: return null
             var door: String? = null
             var forChange = false
             var doorSaved = false
             var target: LatLon? = null
+            var stairs: LatLon? = null
+            var nextTrain: Leg? = null
             val walk = legs.getOrNull(index + 1)
             if (walk != null && !walk.isTransit) {
                 val route = WalkRoute(walk)
@@ -68,13 +80,21 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
                     door = exitManeuver?.exitRef
                     doorSaved = door != null && StationExits.preferred(walk)?.label == door
                 } else forChange = legs.getOrNull(index + 2)?.isTransit == true
-                target = leavesPlatform(route) ?: exitManeuver?.coordinate
-                if (target == null && forChange) target = legs[index + 2].from.coordinate
+                stairs = leavesPlatform(route)
+                target = stairs ?: exitManeuver?.coordinate
+                if (target == null && forChange) nextTrain = legs[index + 2]
             } else if (walk != null && walk.isTransit) {
                 forChange = true
-                target = walk.from.coordinate
+                nextTrain = walk
             }
-            var advice = ExitAdvice(target?.let { part(ride, it) }, door, forChange, doorSaved = doorSaved)
+            val own = if (target != null || nextTrain != null) platforms(ride.to) else emptyList()
+            val part = when {
+                target != null -> if (misled(stairs, walk?.steps?.firstOrNull()?.fromLevel, own)) null else part(ride, listOf(target), own)
+                // Across the platform every door is as good: only an end is worth saying.
+                nextTrain != null -> part(ride, middlesOfNext(nextTrain, platforms), own).takeIf { it != Part.MIDDLE }
+                else -> null
+            }
+            var advice = ExitAdvice(part, door, forChange, doorSaved = doorSaved)
             if (corrected) correctionKey(index, legs)?.let(ExitAdviceCorrections::get)?.let { advice = advice.copy(part = it, partSaved = true) }
             return if (advice.isEmpty) null else advice
         }
@@ -137,29 +157,114 @@ data class ExitAdvice(val part: Part? = null, val door: String? = null, val forC
             return route.maneuvers.firstOrNull { it.kind in level }?.takeIf { it.along <= PLATFORM_REACH }?.coordinate
         }
 
-        /** Which part of the train stops nearest `target`, along the direction of travel from the end of the ride's shape. */
-        fun part(ride: Leg, target: LatLon): Part? {
-            val stop = ride.to.coordinate
+        /** Whether the walk's first stairs are not the platform's: it starts on another floor, or the stairs are beside
+         *  the platform (BER RB24: the router starts above the platform and climbs a stair 54 m to its side). */
+        private fun misled(stairs: LatLon?, floor: Double?, platforms: List<PlatformOutline>): Boolean = stairs != null && platforms.any { p ->
+            (floor != null && p.level != null && floor != p.level) || (p.aside(stairs) ?: 0.0) > MAX_STAIRS_ASIDE
+        }
+
+        /** Whether the feed's stop point can stand for the middle of the train when the platform is not known: metro
+         *  trains fill their platform, and the point lies near its middle. On a railway platform it is often at one end,
+         *  more than 100 m from the middle (Heerenveen, Leeuwarden, Krems; Publit#289). */
+        fun stopIsTheMiddle(ride: Leg) = ride.mode == "SUBWAY"
+
+        /** Whether the ride's advice needs its platform from OpenStreetMap (`StationPlatforms.load`). */
+        fun needsPlatform(index: Int, legs: List<Leg>): Boolean {
+            val ride = legs.getOrNull(index)?.takeIf(::applies) ?: return false
+            val next = legs.getOrNull(index + 1) ?: return false
+            if (stopIsTheMiddle(ride)) return false
+            if (changesAfter(index, legs)) return true
+            val route = WalkRoute(next)
+            return leavesPlatform(route) != null || route.maneuvers.any { it.exitRef != null }
+        }
+
+        /** Where the next train stands: the middle of its platform. Empty when it is a railway platform nobody mapped. */
+        private fun middlesOfNext(next: Leg, platforms: (Place) -> List<PlatformOutline>): List<LatLon> {
+            val known = if (applies(next)) platforms(next.from).mapNotNull { it.middle } else emptyList()
+            return known.ifEmpty { if (applies(next) && !stopIsTheMiddle(next)) emptyList() else listOf(next.from.coordinate) }
+        }
+
+        /** The direction of travel where the train stops, from the last stretch of the ride's shape. */
+        fun heading(ride: Leg): Double? {
             val path = ride.legGeometry?.let { io.github.elija7580.publit.core.Polyline.decode(it.points, it.precision) }.orEmpty()
             if (path.size < 2) return null
             // Where the train stops on its shape, not the shape's last point: some shapes run on past the stop and
             // jump back to it, which turned front and back around (NS, Publit#289).
-            val arrival = PathGeometry.firstPass(stop, path) ?: PathGeometry.length(path)
+            val arrival = PathGeometry.firstPass(ride.to.coordinate, path) ?: PathGeometry.length(path)
             if (arrival <= 20) return null
             val before = PathGeometry.point(maxOf(0.0, arrival - 120), path) ?: return null
             val end = PathGeometry.point(arrival, path) ?: path.last()
-            if (before.distanceTo(end) <= 10) return null
-            val heading = PathGeometry.bearing(before, end)
-            val d = stop.distanceTo(target)
-            if (d > MAX_REACH || d < MIDDLE_BAND) return null
-            val ahead = d * cos(Math.toRadians(PathGeometry.turn(heading, PathGeometry.bearing(stop, target))))
-            return when {
-                ahead >= END_BAND -> Part.FRONT
-                ahead <= -END_BAND -> Part.BACK
-                abs(ahead) <= MIDDLE_BAND -> Part.MIDDLE
-                else -> null
-            }
+            return if (before.distanceTo(end) <= 10) null else PathGeometry.bearing(before, end)
         }
+
+        /** Which part of the train stops nearest `target`, measured along the direction of travel from the middle of the
+         *  platform. Without a platform only a metro's stop point is good enough; otherwise nothing is said. */
+        fun part(ride: Leg, target: LatLon, platforms: List<PlatformOutline> = emptyList()): Part? = part(ride, listOf(target), platforms)
+
+        /** With several possible targets or platforms (no track in the data) only what holds for all of them. */
+        fun part(ride: Leg, targets: List<LatLon>, platforms: List<PlatformOutline>): Part? {
+            if (targets.isEmpty()) return null
+            val heading = heading(ride) ?: return null
+            val stop = ride.to.coordinate
+            val spans = platforms.mapNotNull { it.span(stop, heading) }
+            if (spans.isEmpty() && !stopIsTheMiddle(ride)) return null
+            val parts = targets.flatMap { target ->
+                val d = stop.distanceTo(target)
+                val ahead = PathGeometry.ahead(stop, heading, target)
+                when {
+                    d > MAX_REACH -> listOf(null)
+                    // Right where the train stops: nothing worth saying.
+                    spans.isEmpty() -> listOf(if (d >= MIDDLE_BAND) partFromStop(ahead) else null)
+                    else -> spans.map { partOnPlatform(ahead - it.middle, it.half) }
+                }
+            }
+            return parts.first().takeIf { first -> parts.all { it == first } }
+        }
+
+        private fun partFromStop(ahead: Double): Part? = when {
+            ahead >= END_BAND -> Part.FRONT
+            ahead <= -END_BAND -> Part.BACK
+            abs(ahead) <= MIDDLE_BAND -> Part.MIDDLE
+            else -> null
+        }
+
+        private fun partOnPlatform(ahead: Double, half: Double): Part? = when {
+            abs(ahead) <= maxOf(MIDDLE_BAND, half * MIDDLE_SHARE) -> Part.MIDDLE
+            abs(ahead) < maxOf(END_BAND, half * END_SHARE) -> null
+            else -> if (ahead > 0) Part.FRONT else Part.BACK
+        }
+    }
+}
+
+/** A platform a train may stop at: the ends of its sections ("2A" and "2B" are track 2) and its floor, where mapped. */
+data class PlatformOutline(val ends: List<LatLon>, val level: Double? = null) {
+    data class Span(val middle: Double, val half: Double)
+
+    /** The two ends furthest apart. */
+    private val tips: Pair<LatLon, LatLon>? by lazy { PathGeometry.farthest(ends)?.takeIf { (a, b) -> a.distanceTo(b) in MIN_LENGTH..MAX_LENGTH } }
+
+    val middle: LatLon? get() = tips?.let { (a, b) -> LatLon((a.lat + b.lat) / 2, (a.lon + b.lon) / 2) }
+
+    /** Metres from its line (run on past both ends) to `p`. */
+    fun aside(p: LatLon): Double? = tips?.let { (a, b) ->
+        a.distanceTo(p) * abs(sin(Math.toRadians(PathGeometry.turn(PathGeometry.bearing(a, b), PathGeometry.bearing(a, p)))))
+    }
+
+    /** Its middle and half its length in metres along the direction of travel, seen from the stop point; null when it
+     *  lies across that direction. */
+    fun span(stop: LatLon, heading: Double): Span? {
+        val (a, b) = tips ?: return null
+        val turn = abs(PathGeometry.turn(heading, PathGeometry.bearing(a, b)))
+        if (minOf(turn, 180 - turn) > ExitAdvice.MAX_PLATFORM_TURN) return null
+        val x = PathGeometry.ahead(stop, heading, a)
+        val y = PathGeometry.ahead(stop, heading, b)
+        return Span((x + y) / 2, abs(x - y) / 2)
+    }
+
+    companion object {
+        /** Shorter is a mapping fragment, longer two platforms with the same sign. */
+        const val MIN_LENGTH = 40.0
+        const val MAX_LENGTH = 500.0
     }
 }
 

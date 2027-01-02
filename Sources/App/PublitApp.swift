@@ -40,6 +40,8 @@ struct PublitApp: App {
         #endif
         // #427: the change walk counts the way to the platform of the track (app only, not widgets/watch).
         TransferWalk.platformLookup = { StationPlatforms.shared.extraMeters(incoming: $0, walks: $1, outgoing: $2) }
+        // #289: front, middle and back of the train are measured on the platform, not from the feed's stop point.
+        ExitAdvice.platformLookup = { StationPlatforms.shared.outlines(at: $0) }
         Task.detached(priority: .utility) { StationPlatforms.shared.warm() }
         UNUserNotificationCenter.current().delegate = NotificationRouter.shared
         HangLog.shared.start()

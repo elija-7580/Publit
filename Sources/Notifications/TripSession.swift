@@ -24,7 +24,9 @@ enum TripSession {
         // screen shows "Exit B2" on board, also underground.
         let id = trip.id
         Task {
-            if await StationExits.shared.load(trip.itinerary), let current = trips.trip(id) {
+            let exits = await StationExits.shared.load(trip.itinerary)
+            let platforms = await StationPlatforms.shared.load(trip.itinerary)
+            if exits || platforms, let current = trips.trip(id) {
                 await LiveTripActivity.update(current)
             }
         }

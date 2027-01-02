@@ -9,6 +9,7 @@ import io.github.elija7580.publit.data.ExitAdvice
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.PathGeometry
 import io.github.elija7580.publit.data.Place
+import io.github.elija7580.publit.data.PlatformOutline
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,20 +33,23 @@ class ExitAdvicePartTest {
         startTime = Instant.ofEpochSecond(1_800_000_000L), endTime = Instant.ofEpochSecond(1_800_003_600L), routeShortName = "Sprinter",
         headsign = "Leeuwarden", tripId = "t1", legGeometry = EncodedPolyline(Polyline.encode(path, 6), 6, path.size))
 
+    /** Its platform, with the stop point in the middle: the part of a train is only said where the platform is known. */
+    private val platform = listOf(PlatformOutline(listOf(offset(stop, 100.0, heading), offset(stop, 100.0, heading + 180))))
+
     private val approach = listOf(1000.0, 600.0, 300.0, 100.0).map { offset(stop, it, heading + 180) }
 
     @Test fun aShapeEndingAtTheStop() {
         val r = ride(approach + stop)
-        assertEquals(ExitAdvice.Part.FRONT, ExitAdvice.part(r, offset(stop, 60.0, heading)))
-        assertEquals(ExitAdvice.Part.BACK, ExitAdvice.part(r, offset(stop, 60.0, heading + 180)))
+        assertEquals(ExitAdvice.Part.FRONT, ExitAdvice.part(r, offset(stop, 60.0, heading), platform))
+        assertEquals(ExitAdvice.Part.BACK, ExitAdvice.part(r, offset(stop, 60.0, heading + 180), platform))
     }
 
     @Test fun aShapeThatRunsOnPastTheStopAndJumpsBack() {
         // As NS shapes from Transitous: on past the platform, then back to the stop's point.
         val path = approach + offset(stop, 15.0, heading + 90) + offset(stop, 90.0, heading) + stop
         val r = ride(path)
-        assertEquals(ExitAdvice.Part.FRONT, ExitAdvice.part(r, offset(stop, 60.0, heading)))
-        assertEquals(ExitAdvice.Part.BACK, ExitAdvice.part(r, offset(stop, 60.0, heading + 180)))
+        assertEquals(ExitAdvice.Part.FRONT, ExitAdvice.part(r, offset(stop, 60.0, heading), platform))
+        assertEquals(ExitAdvice.Part.BACK, ExitAdvice.part(r, offset(stop, 60.0, heading + 180), platform))
         val pass = PathGeometry.firstPass(stop, path)!!
         assertTrue("the first pass, not the jump back", pass < PathGeometry.length(path) - 100)
     }
