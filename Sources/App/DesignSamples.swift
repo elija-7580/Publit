@@ -54,7 +54,8 @@ enum DesignSamples {
 
 /// The real trip screens on the sample trip: `PUBLIT_UI_SAMPLE=route` (preview) or `live` (started),
 /// `route-gap` for the trip through Carinthia, `live-missed` for the live trip four minutes later
-/// (the U6 has left; standing at Münchner Freiheit shows "Missed it?" with a new route from here).
+/// (the U6 has left; standing at Münchner Freiheit shows "Missed it?" with a new route from here),
+/// `live-board` five minutes earlier (walking to the U6) and `live-change` ten minutes later (walking to the S8).
 struct DesignSampleView: View {
     let kind: String
     @Environment(TripStore.self) private var trips
@@ -86,9 +87,11 @@ struct DesignSampleView: View {
                 return
             }
             guard kind.hasPrefix("live"), tripId == nil else { return }
-            let it = kind == "live-missed"
-                ? DesignSampleTrip.itinerary(DesignSampleTrip.munich, base: Date().addingTimeInterval(-240))
-                : DesignSamples.itinerary
+            // Phases of the live trip (Ink & Dot 2.0 screenshots): walking to the U6 (`live-board`), on the U6
+            // (`live`), on the walk across Marienplatz to the S8 (`live-change`), the U6 gone (`live-missed`).
+            let shift: TimeInterval? = kind == "live-missed" ? -240 : kind == "live-board" ? 300 : kind == "live-change" ? -600 : nil
+            let it = shift.map { DesignSampleTrip.itinerary(DesignSampleTrip.munich, base: Date().addingTimeInterval($0)) }
+                ?? DesignSamples.itinerary
             let saved = trips.save(it, from: "Zuhause", to: "Flughafen München")
             trips.update(saved.id, with: it)
             _ = trips.start(saved.id)
