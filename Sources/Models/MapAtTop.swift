@@ -24,8 +24,4 @@ enum MapAtTop {
         guard hasMap else { return .none }
         return shown ? .map : .showKey
     }
-
-    static func isShown(_ defaults: UserDefaults = .standard) -> Bool {
-        defaults.object(forKey: defaultsKey) as? Bool ?? defaultValue
-    }
 }

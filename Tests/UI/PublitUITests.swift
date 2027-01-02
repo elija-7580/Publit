@@ -1142,7 +1142,7 @@ final class PublitUITests: XCTestCase {
         app.buttons["stationMapKey"].tap()
         XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 10), "the station map did not open")
         app.navigationBars["Stations"].buttons["Done"].tap()
-        // Remembered, and found in Settings.
+        // Remembered after a restart.
         app.terminate()
         app = launch()
         XCTAssertTrue(app.buttons["mapHeroShow"].waitForExistence(timeout: 15), "the choice was forgotten")

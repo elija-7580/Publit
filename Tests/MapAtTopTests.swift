@@ -6,25 +6,9 @@ import XCTest
 
 /// The map at the top of a list can be hidden and brought back (#510).
 final class MapAtTopTests: XCTestCase {
-    private let suite = "MapAtTopTests"
-    private var defaults: UserDefaults!
-
-    override func setUp() {
-        defaults = UserDefaults(suiteName: suite)
-        defaults.removePersistentDomain(forName: suite)
-    }
-
-    override func tearDown() { defaults.removePersistentDomain(forName: suite) }
-
+    /// Nothing changes for people who never touched the key.
     func testMapIsShownUntilSomeoneHidesIt() {
-        XCTAssertTrue(MapAtTop.isShown(defaults))
-    }
-
-    func testChoiceIsRememberedBothWays() {
-        defaults.set(false, forKey: MapAtTop.defaultsKey)
-        XCTAssertFalse(MapAtTop.isShown(defaults))
-        defaults.set(true, forKey: MapAtTop.defaultsKey)
-        XCTAssertTrue(MapAtTop.isShown(defaults))
+        XCTAssertEqual(MapAtTop.slot(hasMap: true, shown: MapAtTop.defaultValue), .map)
     }
 
     func testHiddenMapLeavesTheKeyThatBringsItBack() {
