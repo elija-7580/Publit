@@ -735,6 +735,7 @@ Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, 
 
 - [x] `data/LiveMap.kt`: `staleNotice` (Live-Ebene zu alt), `sourceNote` (kein GPS, Betreiber); `StationMapScreen`: Hinweis oben, Fahrzeug-Karte sagt „Position estimated from live stop times.“ + Hinweis. Test `LiveSourceTest`.
 - [x] #434: `TrainBrand.networks` (Tabelle Betreiber · Gebiet · Verkehrsmittel · Linien · Farbe, iOS gleich), `RouteStyled.brandPoint`; Live-Karte färbt Wiener Tram/Stadtbus/Badner Bahn nach Gebiet. Test `TrainBrandTest`.
+- [x] #434, zweiter Teil (02.01.2027): `Network` mit Farbe je Linie (`LINZ_LINES`, `INNSBRUCK_LINES`, `KLAGENFURT_LINES`, Werte und Quellen wie iOS); Graz kommt aus dem Feed, Salzburg bleibt neutral. Test `TrainBrandTest`.
 
 ## Offline-Fahrpläne (21.12.2026, Thread „Offline-Routenplanung in Publit einbauen“, Publit PR #479)
 

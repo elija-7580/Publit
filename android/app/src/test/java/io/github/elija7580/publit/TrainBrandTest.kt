@@ -92,7 +92,53 @@ class TrainBrandTest {
         assertNotEquals(TrainBrand.VIENNA_TRAM, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.DETAIL, "1", at, graz))
         assertEquals(TrainBrand.VIENNA_BUS, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.DETAIL, "WLB", at, io.github.elija7580.publit.core.LatLon(48.0, 16.23)))
         assertNotEquals(TrainBrand.VIENNA_TRAM, LiveMap.colorHex(null, "TRAM", LiveMap.Tier.DETAIL, "D", "x_de-DELFI_1", karlsplatz))
-        assertNull(TrainBrand.viennaNetwork("BUS", "N25", "Wiener Linien"))
-        assertEquals(TrainBrand.VIENNA_BUS, TrainBrand.viennaNetwork("BUS", "200", "Wiener Linien GmbH & Co KG"))
+        assertNull(TrainBrand.cityNetwork("BUS", "N25", "Wiener Linien"))
+        assertEquals(TrainBrand.VIENNA_BUS, TrainBrand.cityNetwork("BUS", "200", "Wiener Linien GmbH & Co KG"))
+    }
+
+    /** #434: agency and line names as Transitous returns them on 02.01.2027, colours as the operators state them (iOS same test). */
+    @Test fun linzInnsbruckAndKlagenfurtHaveTheirOwnLineColours() {
+        val at = "20270104_08:00_at-PTA-Flex-2027_1"
+        fun bg(mode: String, line: String, agency: String) = Ride(mode = mode, routeShortName = line, brandAgency = agency, brandTripId = at).lineColors.background
+        val linz = "Linz Linien GmbH"; val ivb = "IVB und Stubaitalbahn GmbH"; val kmg = "KMG Klagenfurt Mobil GmbH"
+        assertEquals("E52F75", bg("TRAM", "1", linz)); assertEquals("008035", bg("TRAM", "50", linz))
+        assertEquals("C40453", bg("TRAM", "N84", linz)); assertEquals("0095DA", bg("BUS", "N83", linz))
+        assertEquals("D09DA4", bg("BUS", "33a", linz)); assertEquals("E0B229", bg("BUS", "192", linz))
+        assertEquals("EDACAF", bg("TRAM", "1", ivb)); assertEquals("640016", bg("TRAM", "STB", ivb)); assertEquals("EE88BA", bg("FUNICULAR", "HBB", ivb)); assertEquals("EE6700", bg("BUS", "R", ivb))
+        assertEquals("1D724A", bg("BUS", "A", kmg)); assertEquals("3491AC", bg("BUS", "20", kmg))
+        // Lines the source does not name, other operators in the same feeds, and Salzburg stay neutral.
+        for ((line, agency) in listOf("999" to linz, "670" to "Österreichische Postbus AG", "1" to "Salzburg AG (OBus)", "1" to "Albus"))
+            assertEquals(agency, ModeStyle.defaultHex("BUS"), bg("BUS", line, agency))
+    }
+
+    /** Graz: the 2027 feed has colours again (trams 939300, buses 008232); they win, nothing is added. */
+    @Test fun grazKeepsItsFeedColours() {
+        assertEquals("939300", Ride(mode = "TRAM", routeColor = "939300", routeTextColor = "ffffff", routeShortName = "1", brandAgency = "Graz Linien").lineColors.background)
+        assertNull(TrainBrand.cityNetwork("TRAM", "1", "Graz Linien"))
+    }
+
+    @Test fun everyCityLineIsReadableOnItsColour() {
+        fun luminance(hex: String) = listOf(0.2126, 0.7152, 0.0722).withIndex().sumOf { (i, w) ->
+            val c = hex.substring(i * 2, i * 2 + 2).toInt(16) / 255.0
+            w * if (c <= 0.03928) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+        }
+        val all = TrainBrand.LINZ_LINES.map { Triple("TRAM", it, "Linz Linien GmbH") } + TrainBrand.INNSBRUCK_LINES.map { Triple("TRAM", it, "IVB und Stubaitalbahn GmbH") } +
+            TrainBrand.KLAGENFURT_LINES.map { Triple("BUS", it, "KMG Klagenfurt Mobil GmbH") }
+        for ((mode, entry, agency) in all) {
+            val pair = Ride(mode = mode, routeShortName = entry.key, brandAgency = agency).lineColors
+            assertEquals(entry.key, entry.value, pair.background)
+            val a = luminance(pair.background); val b = luminance(pair.text)
+            assertTrue(agency + " " + entry.key, (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05) >= 4.5)
+        }
+    }
+
+    @Test fun cityLinesOnTheLiveMapWithoutOperator() {
+        val at = "20270104_08:00_at-PTA-Flex-2027_1"
+        fun hex(mode: String, line: String, lat: Double, lon: Double) =
+            LiveMap.colorHex(null, mode, LiveMap.Tier.DETAIL, line, at, io.github.elija7580.publit.core.LatLon(lat, lon))
+        assertEquals("A5027D", hex("TRAM", "3", 48.3040, 14.2865))
+        assertEquals("89CEEA", hex("BUS", "C", 47.2633, 11.4008))
+        assertEquals("E6331C", hex("BUS", "C", 46.6250, 14.3050))
+        assertEquals("regional bus", LiveMap.colorHex(null, "BUS", LiveMap.Tier.DETAIL, "670", at), hex("BUS", "670", 48.3040, 14.2865))
     }
 }

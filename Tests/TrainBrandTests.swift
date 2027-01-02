@@ -41,7 +41,7 @@ final class TrainBrandTests: XCTestCase {
         XCTAssertEqual(Ride(mode: "BUS", routeShortName: "13A", brandAgency: wl, brandTripId: trip).lineColors.background, "0A295D")
         XCTAssertEqual(Ride(mode: "BUS", routeShortName: "N25", brandAgency: wl, brandTripId: trip).lineColors.background, ModeStyle.defaultHex("BUS"))
         XCTAssertEqual(Ride(mode: "TRAM", routeShortName: "BB", brandAgency: "Wiener Lokalbahnen GmbH", brandTripId: trip).lineColors.background, "0A295D")
-        XCTAssertEqual(Ride(mode: "TRAM", routeShortName: "1", brandAgency: "Linz Linien GmbH", brandTripId: trip).lineColors.background, ModeStyle.defaultHex("TRAM"))
+        XCTAssertEqual(Ride(mode: "TRAM", routeShortName: "1", brandAgency: "Salzburg Linien", brandTripId: trip).lineColors.background, ModeStyle.defaultHex("TRAM"))
         // A feed colour still wins, and a U-Bahn elsewhere keeps the usual fallback.
         XCTAssertEqual(Ride(mode: "SUBWAY", routeColor: "0065ae", routeShortName: "U6", brandTripId: trip).lineColors.background, "0065AE")
         XCTAssertEqual(Ride(mode: "SUBWAY", routeShortName: "U1", brandTripId: "20261212_10:12_de-DELFI_1").lineColors.background, ModeStyle.defaultHex("SUBWAY"))
@@ -94,7 +94,55 @@ final class TrainBrandTests: XCTestCase {
         XCTAssertNotEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .detail, line: "D", tripId: "x_de-DELFI_1", at: karlsplatz),
                           TrainBrand.viennaTram, "only Austrian feeds")
         // With the operator named, as before.
-        XCTAssertEqual(TrainBrand.viennaNetwork(mode: "BUS", line: "N25", agency: "Wiener Linien"), nil)
-        XCTAssertEqual(TrainBrand.viennaNetwork(mode: "BUS", line: "200", agency: "Wiener Linien GmbH & Co KG"), TrainBrand.viennaBus)
+        XCTAssertEqual(TrainBrand.cityNetwork(mode: "BUS", line: "N25", agency: "Wiener Linien"), nil)
+        XCTAssertEqual(TrainBrand.cityNetwork(mode: "BUS", line: "200", agency: "Wiener Linien GmbH & Co KG"), TrainBrand.viennaBus)
+    }
+
+    /// #434: agency and line names as Transitous returns them on 02.01.2027, colours as the operators state them.
+    func testLinzInnsbruckAndKlagenfurtHaveTheirOwnLineColours() {
+        let linz = "20270104_08:00_at-Fahrplandaten-Linz-AG-Flex-2027_1", tirol = "20270104_08:00_at-Fahrplandaten-Verkehrsverbund-Tirol-Flex-2027_1"
+        let carinthia = "20270104_08:00_at-PTA-Carinthia-Flex-2027_1"
+        let cases: [(String, String, String, String, String)] = [
+            ("TRAM", "1", "Linz Linien GmbH", linz, "E52F75"), ("TRAM", "50", "Linz Linien GmbH", linz, "008035"),
+            ("TRAM", "N84", "Linz Linien GmbH", linz, "C40453"), ("BUS", "N83", "Linz Linien GmbH", linz, "0095DA"),
+            ("BUS", "33a", "Linz Linien GmbH", linz, "D09DA4"), ("BUS", "192", "Linz Linien GmbH", linz, "E0B229"),
+            ("TRAM", "1", "IVB und Stubaitalbahn GmbH", tirol, "EDACAF"), ("TRAM", "STB", "IVB und Stubaitalbahn GmbH", tirol, "640016"),
+            ("FUNICULAR", "HBB", "IVB und Stubaitalbahn GmbH", tirol, "EE88BA"),
+            ("BUS", "R", "IVB und Stubaitalbahn GmbH", tirol, "EE6700"), ("BUS", "A", "KMG Klagenfurt Mobil GmbH", carinthia, "1D724A"),
+            ("BUS", "20", "KMG Klagenfurt Mobil GmbH", carinthia, "3491AC"),
+        ]
+        for (mode, line, agency, trip, hex) in cases {
+            XCTAssertEqual(Ride(mode: mode, routeShortName: line, brandAgency: agency, brandTripId: trip).lineColors.background, hex, "\(agency) \(line)")
+        }
+        // Lines the operator's source does not name, other operators in the same feeds, and Salzburg stay neutral.
+        for (line, agency) in [("999", "Linz Linien GmbH"), ("670", "Österreichische Postbus AG"), ("1", "Salzburg AG (OBus)"), ("1", "Albus")] {
+            XCTAssertEqual(Ride(mode: "BUS", routeShortName: line, brandAgency: agency, brandTripId: linz).lineColors.background, ModeStyle.defaultHex("BUS"), agency)
+        }
+    }
+
+    /// Graz: the 2027 feed has colours again (trams 939300, buses 008232); they win, nothing is added.
+    func testGrazKeepsItsFeedColours() {
+        let trip = "20270104_08:00_at-PTA-Styria-Flex-2027_1"
+        XCTAssertEqual(Ride(mode: "TRAM", routeColor: "939300", routeTextColor: "ffffff", routeShortName: "1", brandAgency: "Graz Linien", brandTripId: trip).lineColors.background, "939300")
+        XCTAssertNil(TrainBrand.cityNetwork(mode: "TRAM", line: "1", agency: "Graz Linien"))
+    }
+
+    func testEveryCityLineIsReadableOnItsColour() throws {
+        for (line, hex) in Array(TrainBrand.linzLines) + Array(TrainBrand.innsbruckLines) + Array(TrainBrand.klagenfurtLines) {
+            let pair = LineColors.resolve(routeColor: nil, routeTextColor: nil, fallback: hex)
+            XCTAssertEqual(pair.background, hex, line)
+            let bg = try XCTUnwrap(LineColors.RGB(hex: pair.background)), text = try XCTUnwrap(LineColors.RGB(hex: pair.text))
+            XCTAssertGreaterThanOrEqual(LineColors.contrast(text, bg), LineColors.minimumOperatorContrast, line)
+        }
+    }
+
+    func testCityLinesOnTheLiveMapWithoutOperator() {
+        let at = "20270104_08:00_at-PTA-Flex-2027_1"
+        let linz = LatLon(lat: 48.3040, lon: 14.2865), innsbruck = LatLon(lat: 47.2633, lon: 11.4008), klagenfurt = LatLon(lat: 46.6250, lon: 14.3050)
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "TRAM", tier: .detail, line: "3", tripId: at, at: linz), "A5027D")
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "BUS", tier: .detail, line: "C", tripId: at, at: innsbruck), "89CEEA")
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "BUS", tier: .detail, line: "C", tripId: at, at: klagenfurt), "E6331C")
+        XCTAssertEqual(LiveMap.colorHex(nil, mode: "BUS", tier: .detail, line: "670", tripId: at, at: linz),
+                       LiveMap.colorHex(nil, mode: "BUS", tier: .detail, line: "670", tripId: at), "regional bus")
     }
 }
