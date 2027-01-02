@@ -192,18 +192,40 @@ final class AccountStore {
     /// Orders, pays on Stripe's page in a browser sheet (`open`), and fetches the ticket into the account.
     func buy(_ request: OrderRequest, open: (URL) async throws -> URL) async throws -> AccountTicket {
         let answer = try await client.post("/v1/orders", request, token: token, as: OrderAnswer.self)
+        return try await complete(answer, open: open)
+    }
+
+    func buyBeta(_ fare: RideBeta.Fare, open: (URL) async throws -> URL) async throws -> AccountTicket {
+        guard TicketShop.isTestBuild, let token, Double(fare.offer.expiresAt) > Date.now.timeIntervalSince1970 * 1000 else {
+            throw AccountError(error: "expired", message: nil)
+        }
+        let body = RideBeta.Booking(offerId: fare.offer.id, locale: Self.language)
+        let answer = try await client.post("/v1/bookings", body, token: token, attempt: fare.attempt, as: OrderAnswer.self)
+        guard RideBeta.checkout(answer, amount: fare.offer.quote.amount) != nil else {
+            throw AccountError(error: "no_payment", message: nil)
+        }
+        return try await complete(answer, beta: true, open: open)
+    }
+
+    private func complete(_ answer: OrderAnswer, beta: Bool = false, open: (URL) async throws -> URL) async throws -> AccountTicket {
         if answer.payment.kind == "stripe" {
             // Only ever Stripe's own payment page, whatever the answer says.
             guard let url = answer.payment.url, url.scheme == "https", url.host == "checkout.stripe.com" else { throw AccountError(error: "no_payment", message: nil) }
             let back: URL
             do { back = try await open(url) } catch { throw AccountError(error: "payment_cancelled", message: L10n.t("The payment was cancelled. You were not charged.")) }
+            if beta && (back.scheme != PublitAccount.callbackScheme || back.host != "account" || back.path != "/order/\(answer.order.id)") {
+                throw AccountError(error: "http", message: nil)
+            }
             if back.query?.contains("cancelled=1") == true { throw AccountError(error: "payment_cancelled", message: L10n.t("The payment was cancelled. You were not charged.")) }
         }
         struct Pay: Encodable { let secret: String }
         // The confirmation can take a few seconds after the payment page closes.
+        let path = beta ? "/v1/bookings/\(answer.order.id)/fulfillments" : "/v1/orders/\(answer.order.id)/pay"
+        let key = UUID().uuidString
         for attempt in 0..<12 {
             do {
-                let paid = try await client.post("/v1/orders/\(answer.order.id)/pay", Pay(secret: answer.order.secret), as: PaidAnswer.self)
+                let paid = try await client.post(path, Pay(secret: answer.order.secret), attempt: key, as: PaidAnswer.self)
+                if beta && paid.ticket.test != true { throw AccountError(error: "http", message: nil) }
                 await refreshTickets()
                 return paid.ticket
             } catch let error as AccountError where error.error == "payment_pending" && attempt < 11 {

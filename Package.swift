@@ -163,6 +163,7 @@ var core = [
     "Tickets/WalletPassImport.swift",
     "Tickets/WalletPassUpdates.swift",
     "Account/PublitAccount.swift",
+    "Account/RideBeta.swift",
 ]
 
 #if os(macOS)

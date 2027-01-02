@@ -247,8 +247,8 @@ Small and quiet: motion confirms or explains, never decorates. Every rule below 
 - [ ] Light and dark checked; Dynamic Type XL checked; VoiceOver labels on symbol-only controls.
 
 ## 10. Ink & Dot 2.0 (experiment, Dec 2026)
-A calmer, more functional layer on top of Ink & Dot, tried on the live trip and the change cards first (iOS
-TestFlight, Settings → Travel preferences → Experiments → “Ink & Dot 2.0”, off by default; the sections above stay
+A calmer, more functional layer on top of Ink & Dot, tried on the live trip and the change cards first (iOS,
+Settings → Travel preferences → Experiments → “Ink & Dot 2.0”, off by default; the sections above stay
 the standard). Same tokens: neutral palette, radii, 8-pt spacing. Inspired by Apple HIG and IBM Carbon: hierarchy
 by size and order, not by frames.
 1. **One dominant fact and one main action per part.** A tile has one large number on the right and at most one

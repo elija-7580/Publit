@@ -294,6 +294,7 @@ struct AccountTicketRow: View {
                 .foregroundStyle(ticket.isCurrent() ? Color.signature : Color.secondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
+                if ticket.test == true { Text(RideCopy.warning).font(.footnote.bold()) }
                 Text(ticket.name.text).foregroundStyle(Color.ink)
                 Text(verbatim: "\(ticket.operator) · \(AccountTicketView.validity(ticket))")
                     .font(.footnote).foregroundStyle(.secondary)
@@ -317,6 +318,7 @@ struct AccountTicketView: View {
             if let ticket = entry?.ticket {
                 Section {
                     VStack(spacing: 12) {
+                        if ticket.test == true { Text(RideCopy.warning).font(.headline) }
                         codeView(ticket)
                         Text(ticket.name.text).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
                         Text(verbatim: ticket.operator).foregroundStyle(.secondary)

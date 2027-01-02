@@ -41,6 +41,8 @@ android {
         // Without it the button stays hidden. The issuer key never goes into the app.
         manifestPlaceholders["walletSignerUrl"] = (project.findProperty("publit.walletSignerUrl") as String?) ?: ""
         // Demo data server for website screenshots; empty = the real Transitous API (every normal build).
+        buildConfigField("boolean", "TICKET_BETA", (project.findProperty("publit.ticketBeta") == "true" &&
+            project.findProperty("publit.release") != "true").toString())
         buildConfigField("String", "DEMO_API", "\"\"")
     }
 
