@@ -352,7 +352,7 @@ final class ICloudTripSyncTests: XCTestCase {
     // MARK: Store
 
     @MainActor
-    func testTheStoreTakesTheMergedListAndKeepsWhatIsItsOwn() throws {
+    func testTheStoreTakesTheMergedListAndKeepsWhatIsItsOwn() async throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = TripStore(directory: dir)
