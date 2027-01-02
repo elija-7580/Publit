@@ -80,6 +80,10 @@ Der [Gesamtlauf zu 9f55c91](https://github.com/elija-7580/Publit/actions/runs/51
 
 [UI-Audit zu 02eda89](https://github.com/elija-7580/Publit/actions/runs/51938454516) mit 176 Aufnahmen. 18 Bilder in Hell und Dunkel gesichtet und mit sechs iPhone-Referenzen verglichen. Längere Ziele und die Zusammenfassung der Routenoptionen sind im kompakten Zustand gekürzt. Im Dunkeln sind Nebenstraßen kontrastarm. Die spätere Stationsnavigation, die Suchzeit, die erneute Zentrierung sowie der Abgleich mit #486 sind noch einmal visuell zu prüfen. Gerätefälle und Restaufwand stehen im [Prüfstand](../docs/android-parity.md#prüfstand).
 
+## Offline routing verification (26 December 2026)
+
+Android and Swift handle overlapping service days, overnight runs and itinerary revalidation together. The Linux comparison builds both routers directly from production sources. See [offline timetables](../docs/offline-timetables.md) for scope and measured coverage.
+
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
 - Port behaviour 1:1 from Swift; keep English string keys exactly as in Swift (`L10n.t("Nearby")`, `L10n.f("%lld min", n)`).

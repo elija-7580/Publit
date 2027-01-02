@@ -1,6 +1,6 @@
 # Offline timetables for the apps (docs/offline-timetables.md): every week one file per country from open timetable
 # data, as assets of the release "offline-timetables". The apps read catalog.json there and download what a person
-# asks for. A country that fails or shrinks a lot keeps last week's edition.
+# asks for. A country that fails or shrinks a lot keeps last week's edition. Failing regression tests stop everything.
 name: Offline timetables
 
 on:
@@ -45,8 +45,13 @@ jobs:
           print("list=" + json.dumps(wanted or known))
           PY
 
+  oracle:
+    uses: ./.github/workflows/offline-oracle.yml
+    with:
+      verify_only: true
+
   build:
-    needs: areas
+    needs: [areas, oracle]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -68,11 +73,40 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
+      # The probes against the raw timetables only warn: known limits of the file format (rounded times, per-trip
+      # change rules) would otherwise hold back every country. The fixed regression tests in `oracle` do block.
+      - uses: actions/setup-java@v4
+        continue-on-error: true
+        with: {distribution: temurin, java-version: '21'}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: oracle-runners }
+      - name: Compare this file with its source timetables (warning only)
+        continue-on-error: true
+        env:
+          AREA: ${{ matrix.area }}
+        run: |
+          check() {
+            mkdir -p runners && tar xf runners.tar -C runners \
+              && pip install cython setuptools \
+              && (cd tools/offline && cythonize -i -3 dijkstra.py) \
+              && python3 tools/offline/compare.py --entry "dist/$AREA.json" --cache "$RUNNER_TEMP/gtfs" \
+                --runners runners --report "reports/$AREA.json" --count 32 --pages 5
+          }
+          check || echo "::warning title=Offline timetable $AREA::Probes differ from the source timetables or could not run, see oracle-report-$AREA. The file is published anyway."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: oracle-report-${{ matrix.area }}
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 7
 
   publish:
     needs: build
-    # Also when a country failed: the others go out, that one keeps its edition.
-    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    # Also when a country failed: the others go out, that one keeps its edition. Skipped when `oracle` failed.
+    if: ${{ !cancelled() && needs.build.result != 'skipped' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
