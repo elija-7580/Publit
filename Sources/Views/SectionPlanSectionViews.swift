@@ -92,7 +92,7 @@ struct SectionRow: View {
             HStack {
                 Text("This section could not be loaded.").font(.footnote).foregroundStyle(.secondary)
                 Spacer(minLength: 4)
-                Button("Try again") { Task { await model.plan(current: location.coordinate) } }
+                Button("Try again") { Task { await model.plan { await location.freshCoordinate() } } }
                     .font(.footnote.weight(.semibold)).buttonStyle(.borderless)
             }
         case .empty:

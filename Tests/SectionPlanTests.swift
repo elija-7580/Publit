@@ -68,6 +68,34 @@ final class SectionPlanTests: XCTestCase {
         }
     }
 
+    /// "1 min by car" for a 15 min drive (12.12.2026): the last known position can still be at the destination.
+    @MainActor
+    func testASectionFromHereStartsWhereThePhoneIsNow() async throws {
+        let model = SectionPlanModel(from: .currentLocation, to: place(2), date: time(0), search: Self.timetable)
+        model.leavesNow = false
+        model.setMode(.car, at: 0)
+        var asked = 0
+        let locate: @MainActor () async -> LatLon? = {
+            asked += 1
+            XCTAssertEqual(model.sections[0].state, .loading, "the wait for a position is shown")
+            return Self.coordinate(0)
+        }
+
+        await model.plan(locate: locate)
+        XCTAssertEqual(model.sections[0].route?.duration, 20 * 60)
+
+        // Nothing left to search from here: no wait for another position.
+        await model.plan(locate: locate)
+        XCTAssertEqual(asked, 1)
+    }
+
+    @MainActor
+    func testWithoutAPositionTheSectionDoesNotKeepLoading() async throws {
+        let model = SectionPlanModel(from: .currentLocation, to: place(2), date: time(0), search: Self.timetable)
+        await model.plan(locate: { nil })
+        XCTAssertEqual(model.sections[0].state, .idle)
+    }
+
     @MainActor
     func testSectionsChainWithTheStayAtThePlaceBetween() async throws {
         let model = SectionPlanModel(from: place(0), to: place(4), date: time(3), search: Self.timetable)

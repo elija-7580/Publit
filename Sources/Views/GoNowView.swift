@@ -116,7 +116,11 @@ struct GoNowView: View {
         .onDisappear { isVisible = false }
         .task(id: "\(plan.queryKey)|\(scenePhase)|\(isVisible)") {
             guard isVisible, scenePhase == .active else { return }
-            await plan.search(current: location.coordinate, locationDenied: location.isDenied)
+            // From here: where the phone is now, not the last known position (as in Plan).
+            var start = location.coordinate
+            if plan.from == .currentLocation { start = await location.freshCoordinate() }
+            guard !Task.isCancelled else { return }
+            await plan.search(current: start, locationDenied: location.isDenied)
             while !Task.isCancelled {
                 try? await Task.sleep(for: PlanView.refreshInterval)
                 guard !Task.isCancelled else { break }

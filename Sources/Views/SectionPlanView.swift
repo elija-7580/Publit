@@ -145,7 +145,7 @@ struct SectionPlanView: View {
                 try? await Task.sleep(for: .milliseconds(300))
                 if Task.isCancelled { return }
             }
-            await model.plan(current: location.coordinate)
+            await model.plan { await location.freshCoordinate() }
         }
         // Results, waiting and the bar with "Show route" come and go with a short spring instead of jumping.
         .animation(.snappy(duration: 0.25), value: model.sections.map(\.state))

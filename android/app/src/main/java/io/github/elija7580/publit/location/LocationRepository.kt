@@ -16,6 +16,8 @@ import io.github.elija7580.publit.core.LatLon
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class Fix(val coordinate: LatLon, val accuracy: Float, val elapsedNanos: Long, val source: String)
 
@@ -105,4 +107,16 @@ class LocationRepository(private val context: Context) {
 
         fun ageSeconds(fix: Fix): Double = (SystemClock.elapsedRealtimeNanos() - fix.elapsedNanos) / 1e9
     }
+}
+
+/**
+ * Where the phone is now (iOS `LocationManager.freshCoordinate`): the first fix younger than [maxAgeSeconds],
+ * otherwise, after [waitMs], the newest there is. `fixes` starts with the last known positions, which can be
+ * hours old and far away: a route from there can be a one-minute drive to the place one left long ago.
+ */
+suspend fun Flow<Fix>.recent(maxAgeSeconds: Long = 60, waitMs: Long = 6_000, now: () -> Long = SystemClock::elapsedRealtimeNanos): Fix? {
+    var newest: Fix? = null
+    return withTimeoutOrNull(waitMs) {
+        firstOrNull { newest = it; now() - it.elapsedNanos < maxAgeSeconds * 1_000_000_000 }
+    } ?: newest
 }

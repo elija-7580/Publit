@@ -175,15 +175,12 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
     var retry by remember { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
 
-    /** "Current location" only when a place is it (asking for a fix can take a while). */
-    suspend fun current(): LatLon? = if (model.stops.any { it.place == Endpoint.Here }) vm.currentPoint() else null
-
     LaunchedEffect(model, model.revision, model.isComplete, retry) {
         if (!model.isComplete) return@LaunchedEffect
         // Dec 2026, "Plan in sections is slow": tapping through stays or times searched once per tap; a short pause
         // lets the last change win (each new change restarts this effect before it searches).
         if (model.revision > 0) delay(300)
-        model.plan(current())
+        model.plan { vm.currentPoint() }
     }
     // Kept as a draft while it is more than Plan itself does (SectionPlanModel.isWorthKeeping).
     LaunchedEffect(model, model.revision) { if (model.isWorthKeeping) drafts.save(model.draft()) }
@@ -203,7 +200,7 @@ fun SectionPlanScreen(vm: PlanViewModel, from: Endpoint, to: Endpoint?, saved: L
     }
     choosing?.let { index ->
         SectionChoiceScreen(model, index, onBack = { choosing = null }) { dir ->
-            scope.launch { model.loadMore(dir, index, current()) }
+            scope.launch { model.loadMore(dir, index, vm.lastFix) }
         }
         return
     }
