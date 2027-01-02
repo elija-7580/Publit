@@ -72,14 +72,25 @@ data class NearbyState(
     val folded: Set<String> = emptySet(),
     /** #430: stops ordered by their next departure instead of by distance. */
     val soonestFirst: Boolean = false,
+    /** Only stops with a departure within so many minutes; 0 is off. */
+    val withinMinutes: Int = 0,
 ) {
+    /** The stations of the list and the map, only those with a departure soon when that is chosen. */
+    val soonGroups: List<StopGroup>
+        get() = io.github.elija7580.publit.data.NearbyPrefs.within(groups, withinMinutes, Instant.now())
+
     /** The board as shown: hidden stops left out, stops of kinds shown less apart (folded below). */
     val shown: Pair<List<StopGroup>, List<StopGroup>>
         get() {
             val P = io.github.elija7580.publit.data.NearbyPrefs
-            val visible = P.visible(groups, hidden)
+            val visible = P.visible(soonGroups, hidden)
             return P.split(if (soonestFirst) P.bySoonest(visible, Instant.now()) else visible, less)
         }
+
+    /** The time filter alone leaves the board empty: there are stops, and not all of them are hidden. */
+    val nothingSoon: Boolean
+        get() = io.github.elija7580.publit.data.NearbyPrefs.visible(soonGroups, hidden).isEmpty() &&
+            io.github.elija7580.publit.data.NearbyPrefs.visible(groups, hidden).isNotEmpty()
 
     /** The closest stop on the board, which gets the logo's dot also when the order is by departure. */
     fun nearestId(stops: List<StopGroup>): String? =
@@ -104,7 +115,8 @@ class NearbyViewModel(
         less = io.github.elija7580.publit.data.NearbyPrefs.less(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.LESS_KEY, null)),
         hiddenLines = io.github.elija7580.publit.data.NearbyPrefs.hiddenLines(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.HIDDEN_LINES_KEY, null)),
         folded = io.github.elija7580.publit.data.NearbyPrefs.folded(prefs?.getString(io.github.elija7580.publit.data.NearbyPrefs.FOLDED_KEY, null)),
-        soonestFirst = prefs?.getBoolean(io.github.elija7580.publit.data.NearbyPrefs.SOONEST_KEY, false) ?: false))
+        soonestFirst = prefs?.getBoolean(io.github.elija7580.publit.data.NearbyPrefs.SOONEST_KEY, false) ?: false,
+        withinMinutes = prefs?.getInt(io.github.elija7580.publit.data.NearbyPrefs.WITHIN_KEY, 0) ?: 0))
     val state: StateFlow<NearbyState> = _state.asStateFlow()
 
     private val refreshes = NearbyRefresh()
@@ -179,6 +191,13 @@ class NearbyViewModel(
         val on = !_state.value.soonestFirst
         prefs?.edit()?.putBoolean(io.github.elija7580.publit.data.NearbyPrefs.SOONEST_KEY, on)?.apply()
         _state.update { it.copy(soonestFirst = on) }
+    }
+
+    /** Only stops with a departure within [minutes]; the chosen time again, or 0, switches it off. */
+    fun toggleWithin(minutes: Int) {
+        val next = if (_state.value.withinMinutes == minutes) 0 else minutes
+        prefs?.edit()?.putInt(io.github.elija7580.publit.data.NearbyPrefs.WITHIN_KEY, next)?.apply()
+        _state.update { it.copy(withinMinutes = next) }
     }
 
     // Departures of any stop, searched right on Nearby (wish #52, Publit#337, iOS NearbyStopSearch).

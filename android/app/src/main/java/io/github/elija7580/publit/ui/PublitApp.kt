@@ -82,6 +82,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -693,12 +694,17 @@ private fun nearbyBoard(scope: androidx.compose.foundation.lazy.LazyListScope, s
             }
         }
     }
-    if (state.available.size > 1 || state.filter.isActive || state.soonestFirst || state.groups.size > 1) item("chips") {
+    if (state.available.size > 1 || state.filter.isActive || state.soonestFirst || state.withinMinutes > 0 || state.groups.size > 1) item("chips") {
         ModeChips(state.available, state.filter.included, state.filter.isActive,
-            soonestFirst = state.soonestFirst, onSoonest = vm::toggleSoonestFirst) { vm.setFilter(state.filter.toggleOnly(it)) }
+            soonestFirst = state.soonestFirst, onSoonest = vm::toggleSoonestFirst,
+            withinMinutes = state.withinMinutes, onWithin = vm::toggleWithin) { vm.setFilter(state.filter.toggleOnly(it)) }
     }
     if (state.groups.isEmpty()) item("status") {
         Status(state, onShowAll = { vm.setFilter(ModeFilter()) }, onSettings = onSettingsApp)
+    } else if (state.nothingSoon) item("nothingSoon") {
+        EmptyState(L10n.f("No departures in the next %lld min", state.withinMinutes), androidx.compose.material.icons.Icons.Filled.Schedule) {
+            SoftButton(L10n.t("Show all stops"), onClick = { vm.toggleWithin(0) })
+        }
     }
     state.farDistance?.let { d -> if (state.groups.isNotEmpty()) item("far") {
         val ink = LocalInk.current
