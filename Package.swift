@@ -89,6 +89,7 @@ var core = [
     "Stores/NearbyPrefs.swift",
     "Stores/FavoritesStore.swift",
     "Stores/CloudSync.swift",
+    "Stores/CloudTrips.swift",
     "Stores/PlanModel.swift",
     "Stores/SectionPlanModel.swift",
     "Stores/SectionPlanDrafts.swift",

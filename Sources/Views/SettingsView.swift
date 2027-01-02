@@ -613,8 +613,9 @@ struct SettingsView: View {
                 .accessibilityIdentifier("icloudSyncToggle")
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.t("Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit."))
+                    Text(L10n.t("Saved places, lines and connections, upcoming trips, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit."))
                     Text(L10n.t("A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along."))
+                    Text(L10n.t("Reminders and the trip you have started stay on their device. Past trips are not synced."))
                 }
             }
         }
@@ -713,7 +714,7 @@ struct SettingsView: View {
             if Features.tickets {
                 Text(verbatim: L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device.").replacingOccurrences(of: "MIT", with: "AGPL-3.0"))
             } else {
-                Text(verbatim: L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.").replacingOccurrences(of: "MIT", with: "AGPL-3.0"))
+                Text(verbatim: L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device unless you turn on sync.").replacingOccurrences(of: "MIT", with: "AGPL-3.0"))
             }
         }
     }
