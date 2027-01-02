@@ -17,3 +17,7 @@ Watch/Assets.xcassets/AppIcon.appiconset/*.png
 
 # Local and CI build logs (published to the ci-results branch, not to main)
 ci/
+
+# Local acceleration of the GTFS reference, never a source of truth
+tools/offline/dijkstra.c
+tools/offline/dijkstra.*.so

@@ -2,6 +2,52 @@
 
 Generated from `Sources/Shared/ReleaseNotes.json` by `scripts/release_notes.py`. Do not edit by hand.
 
+## Publit 1.3 (build 190) – 2027-01-02
+
+### Deutsch
+
+- Publit meldet sich, wenn eine Fahrt deiner gespeicherten oder gestarteten Verbindung verspätet ist. Ab 3, 5, 10 oder 15 Minuten oder gar nicht, unter Einstellungen → Mitteilungen.
+- Blende die Karte über der Liste mit einem Tipp aus. „Karte zeigen“ oder Einstellungen → Karte holt sie zurück.
+- Plane mehrere Zwischenhalte in einer Suche. Den nächsten fügst du jetzt leichter hinzu.
+- Plane Wege mit Fahrrad und Öffis, auch die Strecke ab der letzten Haltestelle.
+- Orte zeigen mehr Angaben aus OpenStreetMap, und du kannst Öffnungszeiten korrigieren.
+- Mit einer Zeitkarte kannst du die Hinweise auf Einzeltickets während einer Fahrt ausblenden.
+- Heruntergeladene Fahrpläne finden Verbindungen über Mitternacht und bei der Zeitumstellung zuverlässiger.
+- Der Hinweis, ob du vorn, in der Mitte oder hinten einsteigst, richtet sich jetzt nach dem echten Bahnsteig. Linien in Linz, Innsbruck und Klagenfurt haben ihre offiziellen Farben.
+- iPhone und iPad: „Mit iCloud synchronisieren“ umfasst jetzt auch bevorstehende Fahrten.
+- iPhone und iPad: Probier „Ink & Dot 2.0“ aus, ein ruhigeres Design für die Live-Fahrt, unter Einstellungen → Reiseeinstellungen → Experimente.
+- Android: Viele Details entsprechen jetzt der iPhone-App, darunter die Gleisübersicht, die Umstiegshilfe und Mitteilungen bei Gleiswechseln.
+
+### English
+
+- Publit tells you when a ride on a saved or started trip is late. Choose from 3, 5, 10 or 15 minutes, or turn it off, in Settings → Notifications.
+- Hide the map above the list with one tap. “Show map” or Settings → Map brings it back.
+- Plan several stops in one search. The next stop is now easier to add.
+- Plan trips by bike and public transport, including the ride from the last stop.
+- Places show more details from OpenStreetMap, and you can correct opening hours.
+- If you have a pass, you can hide the prompts for single tickets on a trip.
+- Downloaded timetables find connections across midnight and clock changes more reliably.
+- The hint to board at the front, middle or back now measures from the real platform. Lines in Linz, Innsbruck and Klagenfurt have their official colours.
+- iPhone and iPad: “Sync with iCloud” now includes your upcoming trips.
+- iPhone and iPad: try “Ink & Dot 2.0”, a calmer design for the live trip, in Settings → Travel preferences → Experiments.
+- Android: many details now match the iPhone app, among them the platform overview, the change guide and notifications about new platforms.
+
+## Publit 1.3 (build 189) – 2026-12-31
+
+### Deutsch
+
+- Sobald dein Standort feststeht, lädt Publit die Abfahrten in der Nähe. Das Logo verschwindet, sobald die Tafel bereit ist.
+- Wenn du denselben Ort erneut suchst, erscheinen Treffer oft schon beim Tippen. Du kannst einen Treffer auswählen, während weitere Anbieter noch suchen.
+- In heruntergeladenen Fahrplänen kannst du schneller durch frühere und spätere Verbindungen blättern. Die Fußwege werden von deinem aktuellen Standort aus neu berechnet.
+- Du kannst das Löschen eines gespeicherten Halts oder Orts rückgängig machen. Ändern sich die Abfahrtszeiten, wechseln die Zeilen sichtbar ihre Position.
+
+### English
+
+- Nearby starts loading departures as soon as your location is available. The logo fades as soon as the board is ready.
+- When you repeat a place search, recent matches can appear while you type. You can pick a result before the other sources finish.
+- Looking through earlier and later journeys in a downloaded timetable is faster. Walking distances are recalculated from your current location.
+- You can undo the removal of a saved stop or place. When departure times change, the rows move into their new order.
+
 ## Publit 1.3 (build 187) – 2026-12-27
 
 ### Deutsch

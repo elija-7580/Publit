@@ -192,7 +192,7 @@ struct RouteOptions: Codable, Hashable, Sendable {
 
     /// How many options differ from the default (badge on the filter button).
     var activeCount: Int {
-        [modes.isActive, maxTransfers != nil, maxWalkMinutes != Self.defaultWalkMinutes, wheelchair, sharing,
+        [modes.isActive, maxTransfers != nil, maxWalkMinutes != Self.defaultWalkMinutes, wheelchair, usesSharing,
          firstMile != .walk, !tickets.isEmpty, regionalOnly, noCoaches, bikeAlong].filter { $0 }.count
     }
 
@@ -236,20 +236,27 @@ struct RouteOptions: Codable, Hashable, Sendable {
     /// city takes the server up to ten times as long as the transit search (Paris: 12 s instead of 1 s).
     var comparisonModes: [String] { compareStreetModes ? ["BIKE", "CAR"] : [] }
 
+    /// Bike & Ride alone leaves the bike at the station. With carriage enabled, the rider
+    /// keeps it at both ends, even when shared vehicles are normally included.
+    var carriesOwnBike: Bool { firstMile == .bike && bikeAlong }
+    var usesSharing: Bool { sharing && !carriesOwnBike }
+
     /// Ways to the first stop. Walking always stays in, so the results mix variants
     /// (walk to the tram, or cycle to the train station) for comparison.
     var preTransitModes: [String] {
         var m = ["WALK"]
         if let extra = firstMile.apiMode { m.append(extra) }
-        if sharing { m.append("RENTAL") }
+        if usesSharing { m.append("RENTAL") }
         return m
     }
 
-    /// Ways from the last stop: walking, or a shared bike or scooter.
-    var postTransitModes: [String] { sharing ? ["WALK", "RENTAL"] : ["WALK"] }
+    var postTransitModes: [String] {
+        if carriesOwnBike { return ["WALK", "BIKE"] }
+        return sharing ? ["WALK", "RENTAL"] : ["WALK"]
+    }
 
     /// Park & Ride and sharing take the server much longer (up to about half a minute).
-    var isSlowSearch: Bool { firstMile == .car || sharing }
+    var isSlowSearch: Bool { firstMile == .car || usesSharing }
 
     /// Part of the query key: other options mean other routes.
     var key: String {
@@ -275,7 +282,7 @@ struct RouteOptions: Codable, Hashable, Sendable {
         if maxWalkMinutes != Self.defaultWalkMinutes { parts.append(L10n.f("Walk up to %lld min", maxWalkMinutes)) }
         if wheelchair { parts.append(L10n.t("Step-free")) }
         if firstMile != .walk { parts.append(firstMile.summary) }
-        if sharing { parts.append(L10n.t("With sharing")) }
+        if usesSharing { parts.append(L10n.t("With sharing")) }
         if bikeAlong { parts.append(L10n.t("Bike on board")) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

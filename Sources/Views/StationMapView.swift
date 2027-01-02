@@ -438,6 +438,9 @@ struct StationMapView: View {
     @State private var categoryVersion = 0
     @State private var categorySearchedIn: MKCoordinateRegion?
     @State private var categoryLoading = false
+    @State private var categoryFailed = false
+    @State private var categoryTask: Task<Void, Never>?
+    @State private var restaurants: [OSMRestaurant] = []
     @State private var region: MKCoordinateRegion?
     @State private var compassLink = MapCompassLink()
     @AppStorage("mapModes") private var storedModes = ""
@@ -578,7 +581,7 @@ struct StationMapView: View {
                     if selection == nil { focus = nil }
                 }) { sel in
                     NavigationStack {
-                        MapSelectionView(selection: sel, onRoute: route, onRouteFrom: routeFrom)
+                        MapSelectionView(selection: sel, onRoute: route, onRouteFrom: routeFrom, restaurants: restaurants)
                             .toolbar {
                                 ToolbarItem(placement: .topBarTrailing) {
                                     Button { selection = nil } label: {
@@ -677,6 +680,9 @@ struct StationMapView: View {
                 Text(c.title).font(.subheadline.weight(.semibold)).lineLimit(1)
                 if categoryLoading {
                     ProgressView().controlSize(.mini)
+                } else if categoryFailed {
+                    Image(systemName: "exclamationmark.triangle")
+                        .accessibilityLabel(Text(L10n.t("OpenStreetMap's servers did not answer. Try again in a minute.")))
                 } else {
                     Text(verbatim: "\(categoryHits.count)").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                 }
@@ -686,9 +692,9 @@ struct StationMapView: View {
             .padding(.leading, 6).padding(.trailing, 4).padding(.vertical, 4)
             .matteSurface(in: Capsule())
             .mapShadow()
-            if movedSinceCategorySearch {
+            if movedSinceCategorySearch || categoryFailed {
                 Button { browse(c) } label: {
-                    Label("Search this area", systemImage: "arrow.clockwise")
+                    Label(L10n.t(categoryFailed ? "Try again" : "Search this area"), systemImage: "arrow.clockwise")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.ink)
                         .floatingCapsule()
@@ -796,27 +802,47 @@ struct StationMapView: View {
         return m.subtitle.isEmpty ? distance : "\(distance) · \(m.subtitle)"
     }
 
-    /// Every place of this kind in view, as markers on the map (Apple's points of interest).
+    /// Ask only for the visible area. Never use Apple results to identify an OSM object.
     private func browse(_ c: PlaceCategory) {
         searching = false
         query = ""
         selection = nil
         focus = nil
+        clearCategory()
         category = c
         let area = region ?? MKCoordinateRegion(center: (model.center ?? location.coordinate ?? LatLon(lat: 48.2, lon: 16.37)).clCoordinate,
                                                 latitudinalMeters: 2500, longitudinalMeters: 2500)
         categorySearchedIn = area
         categoryLoading = true
-        Task {
-            let hits = await Self.applePlaces(in: area, category: c)
-            guard category == c else { return }
-            categoryHits = hits
+        let useOSM = c == .restaurant && look.openStreetMap && StationExits.enabled
+        categoryTask = Task {
+            defer { if !Task.isCancelled { categoryLoading = false } }
+            if useOSM {
+                let point = LatLon(lat: area.center.latitude, lon: area.center.longitude)
+                let query = OSMRestaurant.query(center: point, latSpan: area.span.latitudeDelta, lonSpan: area.span.longitudeDelta)
+                do {
+                    let hits = try await Overpass.fetch(query, parse: OSMRestaurant.parse)
+                    guard !Task.isCancelled else { return }
+                    restaurants = hits
+                    categoryHits = hits.map(\.match)
+                } catch {
+                    if !Task.isCancelled { categoryFailed = true }
+                    return
+                }
+            } else {
+                let hits = await Self.applePlaces(in: area, category: c)
+                guard !Task.isCancelled else { return }
+                categoryHits = hits
+            }
             categoryVersion += 1
-            categoryLoading = false
         }
     }
 
     private func clearCategory() {
+        categoryTask?.cancel()
+        categoryTask = nil
+        categoryFailed = false
+        restaurants = []
         category = nil
         categoryHits = []
         categoryVersion += 1
@@ -995,6 +1021,7 @@ struct MapLayersSheet: View {
 /// A search hit that is not a stop: where it is, how far, and a route there.
 struct MapPlaceView: View {
     let match: GeocodeMatch
+    let restaurant: OSMRestaurant?
     let onRoute: (SavedPlace) -> Void
     var onRouteFrom: ((SavedPlace) -> Void)? = nil
     @Environment(LocationManager.self) private var location
@@ -1003,6 +1030,18 @@ struct MapPlaceView: View {
         List {
             Section {
                 PlaceLabel(name: match.name, subtitle: match.subtitle, isStop: false, category: match.category)
+                if let restaurant {
+                    if let hours = restaurant.openingHours {
+                        Label { Text(verbatim: hours) } icon: { Image(systemName: "clock") }
+                            .accessibilityIdentifier("osmOpeningHours")
+                    }
+                    Link(destination: restaurant.editURL) {
+                        Label(L10n.t("Edit in OpenStreetMap"), systemImage: "pencil")
+                    }
+                    .accessibilityIdentifier("editOSMPlace")
+                    Link(L10n.t("Map data © OpenStreetMap contributors"), destination: AppInfo.osmCopyrightURL)
+                        .font(.footnote)
+                }
                 if let here = location.coordinate {
                     let meters = here.distance(to: LatLon(lat: match.lat, lon: match.lon))
                     LabeledContent("Distance", value: Fmt.distance(meters: meters))
@@ -1043,6 +1082,7 @@ struct MapSelectionView: View {
     let selection: MapSelection
     var onRoute: (SavedPlace) -> Void = { _ in }
     var onRouteFrom: ((SavedPlace) -> Void)? = nil
+    var restaurants: [OSMRestaurant] = []
 
     var body: some View {
         switch selection {
@@ -1060,7 +1100,7 @@ struct MapSelectionView: View {
             if m.isStop {
                 StopDeparturesView(stopId: m.id, name: m.name, coordinate: LatLon(lat: m.lat, lon: m.lon))
             } else {
-                MapPlaceView(match: m, onRoute: onRoute, onRouteFrom: onRouteFrom)
+                MapPlaceView(match: m, restaurant: restaurants.first { $0.match == m }, onRoute: onRoute, onRouteFrom: onRouteFrom)
             }
         }
     }

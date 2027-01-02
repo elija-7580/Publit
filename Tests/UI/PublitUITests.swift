@@ -280,6 +280,72 @@ final class PublitUITests: XCTestCase {
         }
     }
 
+    /// Ink & Dot 2.0 (experiment, Settings → Travel preferences): the live trip in each phase, the standard
+    /// design as "before" and the experiment as "after" (light and dark). Split in three tests so none runs
+    /// into the test time limit (one test with all shots was stopped after ten launches, 20.12.2026).
+    func testF52DesignInkDot2() {
+        inkDotPhase("live-board", lat: 48.1645, lon: 11.5881)
+        inkDotPhase("live", lat: 48.1500, lon: 11.5803)
+    }
+
+    /// Ink & Dot 2.0: the change at Marienplatz and the missed U6, with "See alternatives".
+    func testF53DesignInkDot2Problems() {
+        inkDotPhase("live-change", lat: 48.1371, lon: 11.5757)
+        inkDotPhase("live-missed", lat: 48.1617, lon: 11.5866)
+    }
+
+    /// Ink & Dot 2.0: English long texts, a large text size, and the change card in the route.
+    func testF54DesignInkDot2Texts() {
+        for (kind, lat, lon, lang, large) in [("live-change", 48.1371, 11.5757, "en", false), ("live-missed", 48.1617, 11.5866, "en", false),
+                                              ("live-change", 48.1371, 11.5757, "de", true)] {
+            XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: lat, longitude: lon))
+            let app = inkDotLaunch(kind, v2: true, lang: lang, large: large)
+            snap("inkdot-\(kind)-after-\(lang)\(large ? "-large" : "")")
+            app.terminate()
+        }
+        for v2 in [false, true] {
+            let app = inkDotLaunch("route", v2: v2)
+            for page in 1...2 {
+                app.swipeUp()
+                sleep(1)
+                snap("inkdot-route-steps\(page)-\(v2 ? "after" : "before")")
+            }
+            app.terminate()
+        }
+    }
+
+    private func inkDotLaunch(_ kind: String, v2: Bool, dark: Bool = false, lang: String = "de", large: Bool = false) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-onboardingDone", "YES", "-wishesHintShown", "YES", "-publitNoticesOff", "YES", "-whatsNewBuild", "999999",
+                               "-inkDot2", v2 ? "YES" : "NO",
+                               "-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "de" ? "de_AT" : "en_GB"]
+        app.launchEnvironment = ["PUBLIT_UI_SAMPLE": kind, "PUBLIT_UI_DARK": dark ? "1" : "0", "PUBLIT_UI_LARGE": large ? "1" : "0"]
+        app.launch()
+        allowLocation()
+        sleep(6) // map tiles
+        return app
+    }
+
+    /// One phase: standard (before), experiment light and dark (after), standing where the phase happens.
+    private func inkDotPhase(_ kind: String, lat: Double, lon: Double) {
+        XCUIDevice.shared.location = XCUILocation(location: CLLocation(latitude: lat, longitude: lon))
+        for (v2, dark) in [(false, false), (true, false), (true, true)] {
+            let app = inkDotLaunch(kind, v2: v2, dark: dark)
+            snap("inkdot-\(kind)-\(v2 ? "after" : "before")\(dark ? "-dark" : "")")
+            if v2, !dark, kind == "live-missed" {
+                var action = app.buttons["phaseWarningAction"].firstMatch
+                if !action.waitForExistence(timeout: 3) { action = app.buttons["Alternativen ansehen"].firstMatch }
+                XCTAssertTrue(action.waitForExistence(timeout: 5), "the missed U6 shows on the tile with its way out")
+                if action.exists {
+                    action.tap()
+                    sleep(5) // the search for connections from here
+                    snap("inkdot-live-missed-alternatives")
+                }
+            }
+            app.terminate()
+        }
+    }
+
     /// The start screens (Nearby, Plan with results, Tickets, Saved), light and dark.
     func testF22StartScreens() {
         for dark in [false, true] {
@@ -896,6 +962,17 @@ final class PublitUITests: XCTestCase {
         app.terminate()
     }
 
+    func testHiddenTicketPromptsKeepTheLivePassReachable() {
+        let app = launch(["PUBLIT_UI_SAMPLE": "live-undated-ticket"],
+                         defaults: ["tabBarTickets": "NO", "showTicketPrompts": "NO"])
+        let ticket = app.buttons["quickTicket"]
+        XCTAssertTrue(ticket.waitForExistence(timeout: 15))
+        ticket.tap()
+        XCTAssertTrue(app.navigationBars["DEMO KlimaTicket — no dates"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["importFile"].exists)
+        app.terminate()
+    }
+
     /// Live-trip ticket access must not treat an undated saved pass as an empty wallet.
     func testLiveTripOpensSavedUndatedTicketInsteadOfImport() {
         let app = sample("live-undated-ticket")
@@ -1100,6 +1177,46 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(expand.isHittable, "the expand key is covered after scrolling")
         expand.tap()
         XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 10), "scrolled up, the expand key did not open the station map")
+    }
+
+    /// F57 The map at the top can be hidden and brought back (#510): the list gets its room, the choice is
+    /// remembered, and the full station map still opens.
+    func testF57HideAndShowMapAtTop() {
+        // The choice is saved for real: leave the map on for the tests after this one, also after a failure.
+        addTeardownBlock { @MainActor in
+            let left = XCUIApplication().buttons["mapHeroShow"]
+            if left.exists { left.tap() }
+        }
+        var app = launch()
+        let whereTo = app.buttons["whereToNow"]
+        let hide = app.buttons["mapHeroHide"]
+        XCTAssertTrue(whereTo.waitForExistence(timeout: 15))
+        XCTAssertTrue(hide.waitForExistence(timeout: 10), "no key to hide the map")
+        XCTAssertEqual(hide.label, "Hide map")
+        sleep(2)
+        let withMap = whereTo.frame.minY
+        hide.tap()
+        let show = app.buttons["mapHeroShow"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5), "no key to bring the map back")
+        XCTAssertEqual(show.label, "Show map")
+        XCTAssertTrue(app.buttons["mapHeroExpand"].waitForNonExistence(timeout: 5), "the map is still there")
+        sleep(1)
+        snap("map-hidden")
+        XCTAssertLessThan(whereTo.frame.minY, withMap - 150, "the list did not get the room of the map")
+        XCTAssertGreaterThanOrEqual(show.frame.minY, app.navigationBars["Nearby"].frame.maxY - 1, "the key lies under the bar")
+        // The full station map does not depend on it.
+        app.buttons["stationMapKey"].tap()
+        XCTAssertTrue(app.navigationBars["Stations"].waitForExistence(timeout: 10), "the station map did not open")
+        app.navigationBars["Stations"].buttons["Done"].tap()
+        // Remembered after a restart.
+        app.terminate()
+        app = launch()
+        XCTAssertTrue(app.buttons["mapHeroShow"].waitForExistence(timeout: 15), "the choice was forgotten")
+        XCTAssertFalse(app.buttons["mapHeroExpand"].exists, "the map came back by itself")
+        app.buttons["mapHeroShow"].tap()
+        XCTAssertTrue(app.buttons["mapHeroExpand"].waitForExistence(timeout: 10), "the map did not come back")
+        XCTAssertTrue(app.buttons["mapHeroShow"].waitForNonExistence(timeout: 5))
+        snap("map-shown-again")
     }
 
     /// F05 Nearby "Where to now?": routes from the current location, leaving now.
@@ -1328,6 +1445,73 @@ final class PublitUITests: XCTestCase {
         XCTAssertTrue(openSheet(plan.buttons["routeOptions"], sheet: plan.navigationBars["Route options"]), "route options did not open again")
         plan.buttons["Reset"].tap()
         plan.buttons["routeOptionsDone"].tap()
+    }
+
+    func testF55BikeAndRideWithBikeOnBoard() {
+        let app = launch(["PUBLIT_TAB": "plan"])
+        nudge(app)
+        let options = app.buttons["routeOptions"]
+        let sheet = app.navigationBars["Route options"]
+        XCTAssertTrue(openSheet(options, sheet: sheet))
+        let reset = app.buttons["Reset"]
+        if reset.isEnabled { reset.tap() }
+        let bike = app.buttons["firstMile-bike"]
+        XCTAssertTrue(reveal(bike, in: app))
+        bike.tap()
+        let carriage = app.buttons["routeBikeAlong"]
+        XCTAssertTrue(reveal(carriage, in: app))
+        carriage.tap()
+        app.buttons["routeOptionsDone"].tap()
+        let both = NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Bike & Ride", "Bike on board")
+        let updated = XCTNSPredicateExpectation(predicate: both, object: options)
+        XCTAssertEqual(XCTWaiter.wait(for: [updated], timeout: 10), .completed)
+        snap("plan-bike-on-board")
+        XCTAssertTrue(openSheet(options, sheet: sheet))
+        reset.tap()
+        app.buttons["routeOptionsDone"].tap()
+    }
+
+    func testF56ThirdStopOpensSectionsAndAllowsCancellation() {
+        let app = launch(["PUBLIT_DEMO": "via-handoff", "PUBLIT_TAB": "plan"])
+        nudge(app)
+        let handoff = app.buttons["planInSections"]
+        XCTAssertTrue(reveal(handoff, in: app))
+        XCTAssertTrue(handoff.label.contains("Add stop"))
+        snap("plan-two-stops")
+        handoff.tap()
+        let add = app.buttons["addSectionStop"]
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        snap("plan-third-stop")
+        add.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        // As in F04, the active search can own the close control outside the navigation bar.
+        let close = app.buttons["Close"].firstMatch
+        let cancel = app.buttons["Cancel"].firstMatch
+        if close.exists && close.isHittable { close.tap() } else { cancel.tap() }
+        // The section planner behind the sheet can already be in the accessibility tree.
+        // Closing the active search may first reveal the picker's own toolbar.
+        let returned = NSPredicate { _, _ in !field.exists && add.exists && add.isHittable }
+        func backInPlanner(_ seconds: TimeInterval) -> Bool {
+            let wait = XCTNSPredicateExpectation(predicate: returned, object: nil)
+            return XCTWaiter.wait(for: [wait], timeout: seconds) == .completed
+        }
+        if !backInPlanner(4) && field.exists {
+            if cancel.exists && cancel.isHittable {
+                cancel.tap()
+            } else if close.exists && close.isHittable {
+                close.tap()
+            } else {
+                // A sheet can also be dismissed by dragging its top edge down.
+                let bar = app.navigationBars.firstMatch
+                bar.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+                    .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.92)))
+            }
+        }
+        XCTAssertTrue(backInPlanner(10), "Picker still open or section planner inaccessible")
+        XCTAssertFalse(app.buttons.matching(identifier: "sectionStop")
+            .matching(NSPredicate(format: "label CONTAINS %@", "Where do you stop?")).firstMatch.exists)
+        snap("plan-third-stop-cancelled")
     }
 
     /// F14 Lines tab: lines around you, a line's route with vehicles and a stop timetable;

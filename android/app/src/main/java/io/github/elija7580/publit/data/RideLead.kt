@@ -17,7 +17,21 @@ object RideLead {
     const val MAX_LEAD = 6 * 60.0
     const val MIN_LEAD = 30.0
 
-    data class Anchor(val at: Instant, val lead: Double)
+    data class Anchor(val at: Instant, val lead: Double = 0.0, val stopIndex: Int = 0, val atStop: Boolean = true) {
+        companion object {
+            fun from(progress: TripProgress, at: Instant, stops: List<Place>): Anchor? {
+                val index = when (progress) {
+                    TripProgress.NotStarted -> 0
+                    is TripProgress.AtStop -> progress.index
+                    is TripProgress.Between -> progress.index
+                    TripProgress.Finished -> stops.lastIndex.takeIf { it >= 0 } ?: return null
+                }
+                return Anchor(at, RideLead.lead(progress, at, stops), index, progress !is TripProgress.Between)
+            }
+        }
+    }
+
+    fun anchor(leg: Leg) = synchronized(anchors) { anchors[key(leg)] }
 
     private val anchors = HashMap<String, Anchor>()
 
@@ -58,7 +72,7 @@ object RideLead {
         val ride = TripGuide.ridePosition(leg, now, location)
         val k = key(leg)
         if (ride.fromGps) {
-            note(k, Anchor(now, lead(ride.progress, now, leg.allStops)))
+            Anchor.from(ride.progress, now, leg.allStops)?.let { note(k, it) }
             return ride
         }
         val lead = usable(synchronized(anchors) { anchors[k] }, now)

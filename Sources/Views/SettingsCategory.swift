@@ -18,7 +18,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         case .map: return L10n.t("Map")
         case .stations: return L10n.t("Stations")
         case .search: return L10n.t("Search")
-        case .tickets: return Features.tickets ? L10n.t("Tickets") : L10n.t("Apple Watch")
+        case .tickets: return Features.tickets || !TabBar.showsTickets ? L10n.t("Tickets") : L10n.t("Apple Watch")
         case .notifications: return L10n.t("Notifications")
         case .data: return L10n.t("Data")
         case .diagnostics: return L10n.t("Diagnostics")
@@ -48,17 +48,18 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     /// The settings on this page, by the words on screen (catalog keys), for the search.
     var settings: [String] {
         switch self {
-        case .general: return ["Start screen", "Stop", "Tickets tab"]
+        case .general: return ["Start screen", "Stop", "Tickets tab", "Single ticket", "Fare information", "Buy tickets", "Add ticket for this trip"]
         case .travel: return ["Started trips", "Get-off alert", "Wrong vehicle and missed stop", "Estimate the position underground", "Detect rides automatically", "Route options", "Show connection timelines", "How to read connections",
-                              "Smart routing", "Road traffic for buses", "Changes", "Calendar", "Appointments as destinations"]
+                              "Smart routing", "Road traffic for buses", "Changes", "Calendar", "Appointments as destinations", "Ink & Dot 2.0"]
         case .offline: return ["Offline timetables", "Download timetables for offline use"]
-        case .map: return ["Nearby", "Map provider", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
+        case .map: return ["Map at the top", "Nearby", "Map provider", "Map style", "Points of interest", "Lines", "Vehicles", "Bikes and scooters",
                            "Open directions in"]
-        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos", "Show less in Nearby", "Hidden stops"]
+        case .stations: return ["Platform map", "Departures by platform", "Change guide", "Station photos", "Show less in Nearby", "Hidden stops", "Hidden lines"]
         case .search: return ["Place search", "Google API key"]
         case .tickets: return (Features.tickets ? ["My tickets", "Ticket apps per operator"] : [])
+            + (Features.passes && !TabBar.showsTickets ? ["Tickets"] : [])
             + (Features.passes ? ["Tickets on Apple Watch"] : [])
-        case .notifications: return ["Disruptions on saved lines"]
+        case .notifications: return ["Disruptions on saved lines", "Delays on your trips"]
         case .data: return (ICloudSync.isAvailable ? ["Sync with iCloud"] : []) + ["Live data from more operators", "Exit numbers from OpenStreetMap", "Live data sources", "Own timetables", "Export my data"]
         case .diagnostics: return ["Share diagnostics", "Report a problem", "Delete diagnostics"]
         case .about: return ["Source code and feedback", "Privacy policy", "Version"]

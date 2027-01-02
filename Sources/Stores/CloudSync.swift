@@ -3,7 +3,7 @@
 
 import Foundation
 
-// iCloud sync of saved places, settings and tickets (wish #59), the platform-independent part: what goes into
+// iCloud sync of saved places, settings, tickets (wish #59) and upcoming trips (#498, `CloudTrips`), the platform-independent part: what goes into
 // the user's own iCloud key-value store and how two devices' lists are merged. The store itself
 // (`NSUbiquitousKeyValueStore`) is only touched in `ICloudSync` (app target).
 //
@@ -38,6 +38,10 @@ struct CloudKind<Value: Codable> {
     var adopt: (_ remote: Value, _ local: Value?) -> Value = { remote, _ in remote }
     /// When the item says it was last edited (tickets), used for a changed item instead of "now".
     var stamp: (Value) -> Date? = { _ in nil }
+    /// Which item goes first when not all fit into the budget; nil: the most recently changed.
+    var goesFirst: ((Value, Value) -> Bool)? = nil
+    /// How long a deletion is remembered.
+    var tombstoneLife: TimeInterval = CloudMerge.tombstoneLife
 }
 
 struct CloudMergeResult<Value: Codable> {
@@ -182,7 +186,7 @@ enum CloudMerge {
         }
 
         // Old deletions are forgotten.
-        let horizon = now.addingTimeInterval(-tombstoneLife)
+        let horizon = now.addingTimeInterval(-kind.tombstoneLife)
         for (id, w) in winners where w.value == nil && w.at < horizon {
             winners[id] = nil
             marks[id] = nil
@@ -205,7 +209,7 @@ enum CloudMerge {
         let seen = Set(entries.map(\.id))
         entries += winners.values.filter { $0.value != nil && !seen.contains($0.id) }.sorted { $0.id < $1.id }
         entries += winners.values.filter { $0.value == nil }.sorted { ($0.at, $0.id) > ($1.at, $1.id) }
-        if let maxBytes { entries = trim(entries, maxBytes: maxBytes) }
+        if let maxBytes { entries = trim(entries, maxBytes: maxBytes, goesFirst: kind.goesFirst) }
 
         func signature(_ list: [CloudEntry<Value>]) -> [String: String] {
             var s: [String: String] = [:]
@@ -218,14 +222,17 @@ enum CloudMerge {
         return CloudMergeResult(local: out, remote: entries, ledger: marks, localChanged: localChanged, remoteChanged: remoteChanged)
     }
 
-    /// At most `maxBytes` of JSON: every deletion (small), then the most recently changed items. Order is kept.
-    static func trim<Value>(_ entries: [CloudEntry<Value>], maxBytes: Int) -> [CloudEntry<Value>] {
+    /// At most `maxBytes` of JSON: every deletion (small), then the items by `goesFirst`, else the most recently
+    /// changed ones. Order is kept.
+    static func trim<Value>(_ entries: [CloudEntry<Value>], maxBytes: Int,
+                            goesFirst: ((Value, Value) -> Bool)? = nil) -> [CloudEntry<Value>] {
         let sizes = entries.map { (try? encoder.encode($0).count) ?? 0 }
         var budget = maxBytes - 2
         var keep = Set<Int>()
         let ranked = entries.indices.sorted { a, b in
             let da = entries[a].value == nil, db = entries[b].value == nil
             if da != db { return da }
+            if let goesFirst, let va = entries[a].value, let vb = entries[b].value { return goesFirst(va, vb) }
             return entries[a].at > entries[b].at
         }
         for i in ranked where sizes[i] + 1 <= budget {
@@ -239,15 +246,18 @@ enum CloudMerge {
 // MARK: - What is synced
 
 /// The iCloud keys (versioned: a later format gets new keys, older apps leave them alone) and their size budgets.
-/// iCloud's key-value store holds 1 MB in all.
+/// iCloud's key-value store holds 1 MB in all. Older versions write up to the budgets they know, so a new collection
+/// only gets what is left: it never takes room from the others.
 enum CloudKeys {
     static let places = "v1.places"
     static let lines = "v1.lines"
     static let connections = "v1.connections"
     static let settings = "v1.settings"
     static let tickets = "v1.tickets"
+    static let trips = "v1.trips"
 
-    static let budget: [String: Int] = [places: 96_000, lines: 64_000, connections: 64_000, settings: 32_000, tickets: 680_000]
+    static let budget: [String: Int] = [places: 96_000, lines: 64_000, connections: 64_000, settings: 32_000, tickets: 680_000,
+                                        trips: 64_000]
 }
 
 /// One setting as it is stored on the device (a property list), so any value type goes across unchanged.
@@ -262,12 +272,12 @@ enum CloudSettings {
     /// or measured values, the Google API key (a credential), and screen state (filters, onboarding, hidden bars).
     static let keys: [String] = [
         // General
-        "startTab", "startStop", "tabBarTickets",
+        "startTab", "startStop", "tabBarTickets", TicketPrompts.key,
         // Travel
         "getOffAlert", "rideCheck", "estimateUnderground", "liveActivityStops", "routeTimelines", "routeOptions",
         "smartRouting", "smartTransferMinutes", "smartWalkWeight", "smartExtraTransfer", "smartFlatWalks", "smartRoadTraffic",
         // Map
-        "nearbyMap", "mapProvider", "mapBase", "map3D", "mapPOI", "mapTraffic", "mapLines", "mapVehicles", "mapVehicleIcons",
+        "nearbyMap", MapAtTop.defaultsKey, "mapProvider", "mapBase", "map3D", "mapPOI", "mapTraffic", "mapLines", "mapVehicles", "mapVehicleIcons",
         "mapOverviewLines", "mapOverviewVehiclesOn", "mapSharing", "directionsApp",
         // Stations
         "stationPlatformMap", "stationBoardByPlatform", "stationChangeGuide", "stationPhotos", "nearbyLessModes", "nearbyHiddenStops", "nearbyHiddenLines", "nearbyFoldedStops", "nearbySoonestFirst",

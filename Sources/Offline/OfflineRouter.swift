@@ -70,6 +70,44 @@ struct OfflineRouter {
     func arrival(_ r: Ride) -> Int { pack.start(ofDay: r.day) + seconds(r.trip, r.alight, departure: 0) }
     func departure(_ r: Ride) -> Int { pack.start(ofDay: r.day) + seconds(r.trip, r.board, departure: 1) }
 
+    /// Rendering and searching must reserve the same time for a walk, even with no change margin.
+    private func walk(_ edge: Int, pace: Double) -> Int {
+        max(60, Int(Double(pack.transferMetres[edge]) * pace))
+    }
+
+    func transfer(from: Int, to: Int, pace: Double) -> Int? {
+        if from == to { return 0 }
+        // Older files could list a walk only in the reverse direction, or differ by one metre.
+        func oneWay(_ a: Int, _ b: Int) -> Int? {
+            for c in Int(pack.transferStart[a])..<Int(pack.transferStart[a + 1]) where Int(pack.transferStop[c]) == b {
+                return walk(c, pace: pace)
+            }
+            return nil
+        }
+        let forward = oneWay(from, to), backward = oneWay(to, from)
+        if let forward, let backward { return min(forward, backward) }
+        return forward ?? backward
+    }
+
+    /// The last 24:xx / 48:xx trips are still valid beyond the final service date. Only at that
+    /// boundary inspect actual services, so an expired file cannot answer a later "arrive by" query.
+    func covers(_ time: Int, day: Int) -> Bool {
+        if pack.covers(day: day) { return true }
+        guard day > pack.lastServiceDay, day - pack.lastServiceDay <= pack.previousServiceDays, pack.lastServiceDay >= 0 else { return false }
+        for d in max(0, day - pack.previousServiceDays)...pack.lastServiceDay {
+            let since = time - pack.start(ofDay: d)
+            for p in 0..<pack.patternCount {
+                let last = Int(pack.patternStops[p + 1] - pack.patternStops[p]) - 1
+                guard last >= 0 else { continue }
+                for t in (Int(pack.patternTrips[p])..<Int(pack.patternTrips[p + 1])).reversed() {
+                    if seconds(t, last, departure: 0) < since { break }
+                    if pack.runs(service: pack.tripService[t], day: d) { return true }
+                }
+            }
+        }
+        return false
+    }
+
     // MARK: Search
 
     /// One page runs several forward and reverse searches. Keep the table local to the page
@@ -115,22 +153,26 @@ struct OfflineRouter {
 
     /// The best journeys for the time asked, one per number of rides that arrives earlier than fewer rides do
     /// (searching by arrival: leaves later).
-    func search(_ q: Query) -> [Journey] {
+    func search(_ q: Query, daysAhead: Int = 0) -> [Journey] {
         var work = Scratch(pack)
-        return search(q, work: &work)
+        return search(q, daysAhead: daysAhead, work: &work)
     }
 
-    private func search(_ q: Query, work: inout Scratch) -> [Journey] {
+    private func search(_ q: Query, daysAhead: Int = 0, work: inout Scratch) -> [Journey] {
         // Time runs backwards for "arrive by": every time is negated, the calls of a pattern are read from the end.
         let back = q.arriveBy
         let day = pack.day(of: Date(timeIntervalSince1970: TimeInterval(q.time)))
-        // Yesterday's trips can still run past midnight, and a long journey goes on tomorrow (or began yesterday).
-        let days = (back ? [day, day - 1, day - 2] : [day - 1, day, day + 1]).filter { pack.covers(day: $0) }
-            .map { (day: $0, start: pack.start(ofDay: $0) - q.time) }
-        guard !days.isEmpty else { return [] }
+        guard q.within != nil || covers(q.time, day: day) else { return [] }
+        // Include multi-day trips and tomorrow's service: 00:xx can fall tonight at a clock or time-zone change.
+        let lo = max(0, day - max(pack.previousServiceDays, back ? daysAhead : 0))
+        let hi = min(pack.lastServiceDay, day + (back ? 1 : max(1, daysAhead)))
+        guard lo <= hi else { return [] }
+        var days = (lo...hi).map { (day: $0, start: pack.start(ofDay: $0) - q.time) }
+        let gap = zip(days, days.dropFirst()).map { $1.start - $0.start }.min() ?? Int.max
+        if back { days.reverse() }
 
         /// How a stop was reached: by a ride (board call in `from`'s label) or on foot from another stop.
-        struct Label { var parent: Int32; var stop: Int32; var pattern: Int32; var trip: Int32; var day: Int32; var board: Int32; var alight: Int32; var access: Int32 }
+        struct Label { var parent: Int32; var pattern: Int32; var trip: Int32; var day: Int32; var board: Int32; var alight: Int32; var access: Int32 }
         let far = Scratch.far
         var labels: [Label] = []
         let (sources, targets) = back ? (q.to, q.from) : (q.from, q.to)
@@ -150,7 +192,7 @@ struct OfflineRouter {
             work.touch(index)
             work.states[index].ready = a.seconds
             work.states[index].readyLabel = Int32(labels.count)
-            labels.append(Label(parent: -1, stop: Int32(a.stop), pattern: -1, trip: -1, day: 0, board: 0, alight: 0, access: Int32(i)))
+            labels.append(Label(parent: -1, pattern: -1, trip: -1, day: 0, board: 0, alight: 0, access: Int32(i)))
             if !work.states[index].marked { work.states[index].marked = true; marked.append(a.stop) }
         }
 
@@ -163,12 +205,14 @@ struct OfflineRouter {
 
         var best = q.within.map { $0 + 1 } ?? far
         var found: [(label: Int32, target: Int, time: Int)] = []
-        for _ in 0...max(0, q.maxTransfers) {
+        var lastPatterns = [Bool]()
+        for round in 0...max(0, q.maxTransfers) {
             // Patterns that call at a stop reached in the last round, each from its earliest such call.
             var patterns: [Int] = []
             for s in marked {
                 for c in Int(pack.stopCalls[s])..<Int(pack.stopCalls[s + 1]) {
                     let p = Int(pack.atPattern[c])
+                    if !lastPatterns.isEmpty && !lastPatterns[p] { continue }
                     let calls = Int(pack.patternStops[p + 1] - pack.patternStops[p])
                     let position = Int32(back ? calls - 1 - Int(pack.atPosition[c]) : Int(pack.atPosition[c]))
                     if work.queued[p] < 0 {
@@ -186,42 +230,82 @@ struct OfflineRouter {
                 let first = Int(pack.patternStops[p]), calls = Int(pack.patternStops[p + 1]) - first
                 let from = Int(work.queued[p])
                 work.queued[p] = -1
-                var trip = -1, tripStart = 0, tripDay = 0, boarded = 0
-                var parent: Int32 = -1
-                for i in from..<calls {
-                    let position = back ? calls - 1 - i : i
-                    let s = Int(pack.callStop[first + position])
-                    let index = work.slot(s)
-                    let flags = pack.callFlags[first + position]
-                    if trip >= 0, flags & (back ? 1 : 2) == 0 {
-                        let t = time(tripStart, trip, position, leaving: false)
-                        if t < work.states[index].arrived, t < best {
-                            work.touch(index)
-                            work.states[index].arrived = t
-                            let label = Int32(labels.count)
-                            labels.append(Label(parent: parent, stop: Int32(s), pattern: Int32(p), trip: Int32(trip), day: Int32(tripDay),
-                                                board: Int32(back ? position : boarded), alight: Int32(back ? boarded : position), access: -1))
-                            if work.states[index].reachedLabel < 0 { reached.append(s) }
-                            work.states[index].reachedLabel = label
-                            let k = Int(work.states[index].target)
-                            if k >= 0, t + targets[k].seconds < best {
-                                best = t + targets[k].seconds
-                                roundBest = (label, k)
+                // The builder excludes overtaking *within* a service day. Across midnight, an express
+                // starting today can pass yesterday's 24:xx bus. Keep separate scans only for overlapping spans.
+                let firstTrip = Int(pack.patternTrips[p]), end = Int(pack.patternTrips[p + 1])
+                guard firstTrip < end, from < calls - 1 else { continue }
+                let begin = Int(pack.tripStart[firstTrip]), finish = seconds(end - 1, calls - 1, departure: 0)
+                let separate = finish - begin >= gap
+                for scan in 0..<(separate ? days.count : 1) {
+                    let scanDays = separate ? days[scan...scan] : days[...]
+                    if separate {
+                        let start = days[scan].start
+                        if back ? start + begin > 0 || -(start + finish) >= best : start + finish < 0 || start + begin >= best { continue }
+                    }
+                    var trip = -1, tripStart = 0, tripDay = 0, boarded = 0
+                    var parent: Int32 = -1
+                    for i in from..<calls {
+                        let position = back ? calls - 1 - i : i
+                        let s = Int(pack.callStop[first + position])
+                        let index = work.slot(s)
+                        let flags = pack.callFlags[first + position]
+                        if trip >= 0, flags & (back ? 1 : 2) == 0 {
+                            let t = time(tripStart, trip, position, leaving: false)
+                            if t < work.states[index].arrived, t < best {
+                                work.touch(index)
+                                work.states[index].arrived = t
+                                // Parents always belong to earlier rounds. Reuse this round's slot on improvement.
+                                let value = Label(parent: parent, pattern: Int32(p), trip: Int32(trip), day: Int32(tripDay),
+                                                  board: Int32(back ? position : boarded), alight: Int32(back ? boarded : position), access: -1)
+                                if work.states[index].reachedLabel < 0 {
+                                    work.states[index].reachedLabel = Int32(labels.count)
+                                    labels.append(value)
+                                    reached.append(s)
+                                } else { labels[Int(work.states[index].reachedLabel)] = value }
+                                let label = work.states[index].reachedLabel
+                                let k = Int(work.states[index].target)
+                                if k >= 0, t + targets[k].seconds < best {
+                                    best = t + targets[k].seconds
+                                    roundBest = (label, k)
+                                }
                             }
                         }
-                    }
-                    // An earlier trip of the same pattern, from here on.
-                    if work.states[index].marked, i < calls - 1, flags & (back ? 2 : 1) == 0, work.states[index].ready < best,
-                       trip < 0 || work.states[index].ready <= time(tripStart, trip, position, leaving: true),
-                       let next = earliest(p, position, notBefore: work.states[index].ready, days: days, back: back) {
-                        if trip < 0 || next.time < time(tripStart, trip, position, leaving: true) {
-                            trip = next.trip; tripStart = next.start; tripDay = next.day; boarded = position
-                            parent = work.states[index].readyLabel
+                        // An earlier trip of the same pattern, from here on.
+                        if work.states[index].marked, i < calls - 1, flags & (back ? 2 : 1) == 0, work.states[index].ready < best,
+                           trip < 0 || work.states[index].ready <= time(tripStart, trip, position, leaving: true),
+                           let next = earliest(p, position, notBefore: work.states[index].ready, before: best, days: scanDays, back: back) {
+                            // Equal departure times can still have different downstream arrivals.
+                            if trip < 0 || next.time < time(tripStart, trip, position, leaving: true)
+                                || (next.day == tripDay && (back ? next.trip > trip : next.trip < trip)) {
+                                trip = next.trip; tripStart = next.start; tripDay = next.day; boarded = position
+                                parent = work.states[index].readyLabel
+                            }
                         }
                     }
                 }
             }
             if let roundBest { found.append((roundBest.label, roundBest.target, best)) }
+
+            if round >= q.maxTransfers { break }
+
+            // With one ride left, only a pattern calling at a target can finish the journey.
+            // Retain every position on those patterns, including repeated calls and walks to them.
+            // Keeping the existing marked-stop order preserves tie breaking in both directions.
+            var lastBoard = [Bool]()
+            if round + 1 == q.maxTransfers {
+                lastPatterns = [Bool](repeating: false, count: pack.patternCount)
+                lastBoard = [Bool](repeating: false, count: pack.stopCount)
+                for target in targets {
+                    for c in Int(pack.stopCalls[target.stop])..<Int(pack.stopCalls[target.stop + 1]) {
+                        let p = Int(pack.atPattern[c])
+                        if lastPatterns[p] { continue }
+                        lastPatterns[p] = true
+                        for j in Int(pack.patternStops[p])..<Int(pack.patternStops[p + 1]) {
+                            lastBoard[Int(pack.callStop[j])] = true
+                        }
+                    }
+                }
+            }
 
             // Changing: at the same stop, or on foot to one nearby.
             for s in marked {
@@ -236,15 +320,15 @@ struct OfflineRouter {
                 let t = work.states[index].arrived
                 func reach(_ other: Int, _ time: Int) {
                     let index = work.slot(other)
-                    guard time < work.states[index].ready, time < best else { return }
+                    guard time < work.states[index].ready, time < best, lastBoard.isEmpty || lastBoard[other] else { return }
                     work.touch(index)
                     work.states[index].ready = time
                     work.states[index].readyLabel = label
                     if !work.states[index].marked { work.states[index].marked = true; marked.append(other) }
                 }
-                reach(s, t + q.minTransfer)
+                reach(s, t + max(0, q.minTransfer))
                 for c in Int(pack.transferStart[s])..<Int(pack.transferStart[s + 1]) {
-                    reach(Int(pack.transferStop[c]), t + max(q.minTransfer, Int(Double(pack.transferMetres[c]) * q.pace)))
+                    reach(Int(pack.transferStop[c]), t + max(q.minTransfer, walk(c, pace: q.pace)))
                 }
             }
             if marked.isEmpty { break }
@@ -270,13 +354,13 @@ struct OfflineRouter {
     }
 
     /// The first trip of a pattern that can be boarded at a call from `notBefore` on (backwards: the last to arrive there).
-    private func earliest(_ p: Int, _ position: Int, notBefore: Int, days: [(day: Int, start: Int)], back: Bool) -> (trip: Int, day: Int, start: Int, time: Int)? {
+    private func earliest(_ p: Int, _ position: Int, notBefore: Int, before: Int, days: ArraySlice<(day: Int, start: Int)>, back: Bool) -> (trip: Int, day: Int, start: Int, time: Int)? {
         let first = Int(pack.patternTrips[p]), count = Int(pack.patternTrips[p + 1]) - first
-        var found: (trip: Int, day: Int, start: Int, time: Int)?
         for d in days {
             func time(_ k: Int) -> Int {
                 back ? -(d.start + seconds(first + count - 1 - k, position, departure: 0)) : d.start + seconds(first + k, position, departure: 1)
             }
+            if count > 1, time(count - 1) < notBefore { continue }
             var low = 0, high = count
             while low < high {
                 let mid = (low + high) / 2
@@ -284,13 +368,14 @@ struct OfflineRouter {
             }
             while low < count {
                 let t = time(low)
-                if let found, t >= found.time { break }
+                // Within this monotone scan even an immediate alighting would no longer improve the answer.
+                if t >= before { return nil }
                 let trip = back ? first + count - 1 - low : first + low
-                if pack.runs(service: pack.tripService[trip], day: d.day) { found = (trip, d.day, d.start, t); break }
+                if pack.runs(service: pack.tripService[trip], day: d.day) { return (trip, d.day, d.start, t) }
                 low += 1
             }
         }
-        return found
+        return nil
     }
 
     /// The trips of a pattern that leave a call from `time` on, on one service day, in order.
@@ -330,18 +415,14 @@ struct OfflineRouter {
         var work = Scratch(pack)
         var all: [Journey] = []
         var step = q
-        let day = pack.day(of: Date(timeIntervalSince1970: TimeInterval(q.time)))
         for _ in 0..<(count * 4) {
-            let hits = search(step, work: &work)
-            guard !hits.isEmpty else {
-                // A search looks to the end of the next day (back: to the start of the day before the last).
-                let now = pack.day(of: Date(timeIntervalSince1970: TimeInterval(step.time)))
-                let next = q.arriveBy ? now - 2 : now + 2
-                guard all.isEmpty, abs(next - day) <= daysAhead, pack.covers(day: next) else { break }
-                step.time = q.arriveBy ? pack.start(ofDay: next + 1) : pack.start(ofDay: next)
-                page.frontier = step.time
-                continue
+            let iteration = ContinuousClock.now
+            var hits = search(step, work: &work)
+            // Do not advance the start: the first leg might leave tonight and connect after the gap.
+            if hits.isEmpty, all.isEmpty, daysAhead > (q.arriveBy ? pack.previousServiceDays : 1) {
+                hits = search(step, daysAhead: daysAhead, work: &work)
             }
+            guard !hits.isEmpty else { break }
             if page.edge == nil { page.edge = q.arriveBy ? hits.map(\.departure).max() : hits.map(\.arrival).min() }
             let tight = hits.map { tightened($0, step, work: &work) }
             step.time = q.arriveBy ? tight.map(\.arrival).max()! - 1 : tight.map(\.departure).min()! + 1
@@ -349,7 +430,10 @@ struct OfflineRouter {
             all = Self.best(all + tight)
             let enough = ready(all, step).count
             if enough >= count { break }
-            if enough > 0, abs(step.time - q.time) > 24 * 3600 || ContinuousClock.now - began > .seconds(patience) { break }
+            // Another iteration includes several reverse searches. Reserve its measured cost
+            // before starting it, without interrupting an iteration or losing the page frontier.
+            let now = ContinuousClock.now
+            if enough > 0, abs(step.time - q.time) > 24 * 3600 || (now - began) + (now - iteration) >= .seconds(patience) { break }
         }
         page.journeys = ready(all, step).sorted { ($0.departure, $0.arrival) < ($1.departure, $1.arrival) }
         return page

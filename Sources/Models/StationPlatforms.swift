@@ -5,12 +5,17 @@ import Foundation
 import FoundationNetworking
 #endif
 
-/// A platform of a station from OpenStreetMap (`railway=platform`, `public_transport=platform`), with the
-/// tracks it serves ("11", "12") from `ref`, `local_ref` or `railway:track_ref`, and its floor.
+/// A platform of a station from OpenStreetMap (`railway=platform`, `public_transport=platform`) or its edge at one
+/// track (`railway=platform_edge`), with the tracks it serves ("11", "12") from `ref`, `local_ref` or
+/// `railway:track_ref`, its floor and its two ends. Without tracks only the ends count (`ExitAdvice`).
 struct StationPlatform: Codable, Equatable, Sendable {
     let refs: [String]
     let coordinate: LatLon
     var level: Double? = nil
+    /// The two points of its outline furthest apart; nil for a platform mapped as a point.
+    var ends: [LatLon]? = nil
+    /// The edge at one track, not the whole platform.
+    var isEdge: Bool? = nil
 }
 
 /// Platform-to-platform walks (#427). Transitous routes a change through the station (`useRoutedTransfers`),
@@ -57,7 +62,7 @@ enum PlatformWalk {
         let t = normalize(track)
         let digits = String(t.prefix { $0.isNumber })
         func nearest(_ match: (StationPlatform) -> Bool) -> StationPlatform? {
-            platforms.filter(match).filter { $0.coordinate.distance(to: point) <= maximumMeters }
+            platforms.filter { $0.isEdge != true && match($0) }.filter { $0.coordinate.distance(to: point) <= maximumMeters }
                 .min { $0.coordinate.distance(to: point) < $1.coordinate.distance(to: point) }
         }
         if let exact = nearest({ $0.refs.contains(t) }) { return exact }
@@ -79,6 +84,70 @@ enum PlatformWalk {
         return extraMeters(at: start, track: incoming.to.track ?? incoming.to.scheduledTrack, platforms: platforms)
             + extraMeters(at: end, track: outgoing.from.track ?? outgoing.from.scheduledTrack, platforms: platforms)
     }
+
+    // MARK: Where the train stands (ExitAdvice, Publit#289)
+
+    /// A platform signed with the track is this far from the feed's stop point at most; an unsigned one is right beside it.
+    static let signedReach = 60.0
+    static let unsignedReach = 25.0
+
+    /// The platforms a train may stop at: the one signed with its track ("2" is "2A" and "2B" together), else every
+    /// one right beside the stop point that is not signed with other tracks. One outline per track.
+    static func outlines(at place: Place, in platforms: [StationPlatform]) -> [PlatformOutline] {
+        let track = (place.track ?? place.scheduledTrack).flatMap { $0.isEmpty ? nil : $0 }
+        func within(_ metres: Double) -> [StationPlatform] {
+            platforms.filter { p in p.ends.map { PathGeometry.distance(place.coordinate, toLine: $0) <= metres } ?? false }
+        }
+        if let track {
+            // "5 D-G": a train in some sections only, and where they are is not known.
+            if hasSections(track) { return [] }
+            let t = normalize(track), near = within(signedReach)
+            var own = near.filter { $0.refs.contains(t) }
+            if own.isEmpty, t.allSatisfy(\.isNumber) {
+                // One section beside the stop point brings the others along, which may be a train's length away.
+                let sections = { (p: StationPlatform) in p.refs.contains { isSection($0, of: t) } }
+                if near.contains(where: sections) { own = within(PlatformOutline.lengths.upperBound).filter(sections) }
+            }
+            let edges = own.filter { $0.isEdge == true }
+            if !edges.isEmpty { own = edges }
+            if !own.isEmpty { return [outline(own)] }
+        }
+        let beside = within(unsignedReach).filter { track == nil || $0.refs.isEmpty }
+        // "2A" and "2B" together again.
+        let signed = Dictionary(grouping: beside.filter { !$0.refs.isEmpty }) { p in p.refs.map { r in
+            let digits = r.prefix { $0.isNumber }
+            return digits.isEmpty ? r : String(digits)
+        } }
+        return signed.values.map(outline) + beside.filter(\.refs.isEmpty).map { outline([$0]) }
+    }
+
+    private static func outline(_ sections: [StationPlatform]) -> PlatformOutline {
+        PlatformOutline(ends: sections.flatMap { $0.ends ?? [] }, level: sections.lazy.compactMap(\.level).first)
+    }
+
+    /// "2A" is a section of track 2.
+    private static func isSection(_ ref: String, of track: String) -> Bool {
+        ref.count > track.count && ref.hasPrefix(track) && ref.dropFirst(track.count).allSatisfy(\.isLetter)
+    }
+
+    /// "Gleis 5 D-G" names sections after the track.
+    private static func hasSections(_ track: String) -> Bool {
+        let words = track.split(separator: " ")
+        guard let number = words.firstIndex(where: { $0.contains(where: \.isNumber) }) else { return false }
+        return number + 1 < words.count
+    }
+}
+
+extension PathGeometry {
+    /// Metres from `p` to the straight line between two points.
+    static func distance(_ p: LatLon, toLine ends: [LatLon]) -> Double {
+        guard let a = ends.first, let b = ends.last else { return .infinity }
+        let length = a.distance(to: b)
+        guard length > 0 else { return p.distance(to: a) }
+        let heading = bearing(a, b), along = min(max(ahead(of: a, heading: heading, to: p), 0), length)
+        let t = along / length
+        return p.distance(to: LatLon(lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t))
+    }
 }
 
 /// Platforms around the stations where an itinerary changes trains, from OpenStreetMap via Overpass, once per
@@ -86,15 +155,19 @@ enum PlatformWalk {
 /// station's position is sent.
 final class StationPlatforms: @unchecked Sendable {
     static let shared = StationPlatforms(cacheFile: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-        .appendingPathComponent("station-platforms-v1.json"))
+        .appendingPathComponent("station-platforms-v2.json"))
+    /// Posted on the main thread when new platforms arrived: the boarding hints are worked out again.
+    static let changed = Notification.Name("StationPlatforms.changed")
 
     static let radius = 450.0
+    /// Platforms looked up this close by are the same station's.
+    static let sharedRadius = 200.0
     static let cacheLifetime: TimeInterval = 30 * 24 * 3600
     /// Nothing found is asked again after a day (a hiccup, or the station got mapped).
     static let emptyLifetime: TimeInterval = 24 * 3600
     static let cacheLimit = 300
 
-    private struct Entry: Codable { var platforms: [StationPlatform]; var at: Date }
+    private struct Entry: Codable { var platforms: [StationPlatform]; var at: Date; var center: LatLon }
 
     private let lock = NSLock()
     private var areas: [String: Entry] = [:]
@@ -130,9 +203,23 @@ final class StationPlatforms: @unchecked Sendable {
         return areas[Self.areaKey(point)]?.platforms
     }
 
+    /// Platforms known around `point`, also from a lookup for another point of the same station.
+    func platforms(around point: LatLon) -> [StationPlatform]? {
+        lock.lock(); defer { lock.unlock() }
+        loadCacheLocked()
+        if let here = areas[Self.areaKey(point)] { return here.platforms }
+        return areas.values.filter { $0.center.distance(to: point) <= Self.sharedRadius }
+            .min { $0.center.distance(to: point) < $1.center.distance(to: point) }?.platforms
+    }
+
+    /// Where a train may stand at `place` (`ExitAdvice.platformLookup`).
+    func outlines(at place: Place) -> [PlatformOutline] {
+        platforms(around: place.coordinate).map { PlatformWalk.outlines(at: place, in: $0) } ?? []
+    }
+
     /// Store found platforms (tests, and after a lookup).
     func store(_ platforms: [StationPlatform], near point: LatLon, at time: Date = Date()) {
-        lock.withLock { areas[Self.areaKey(point)] = Entry(platforms: platforms, at: time) }
+        lock.withLock { areas[Self.areaKey(point)] = Entry(platforms: platforms, at: time, center: point) }
     }
 
     /// The extra metres of a change, with what is loaded (0 when nothing is).
@@ -143,19 +230,28 @@ final class StationPlatforms: @unchecked Sendable {
         return PlatformWalk.extraMeters(incoming: incoming, walks: walks, outgoing: outgoing, platforms: list)
     }
 
-    /// Looks up the stations where the itinerary changes between trains. True when new platforms arrived.
+    /// Where the itinerary needs platforms: changes between trains with a track, and rides with a boarding hint.
+    static func wanted(_ legs: [Leg], exits: StationExits = .shared) -> [LatLon] {
+        var wanted: [LatLon] = []
+        for i in legs.indices where legs[i].isTransit {
+            guard let j = legs[(i + 1)...].firstIndex(where: \.isTransit) else { break }
+            guard needsPlatforms(legs[i]) || needsPlatforms(legs[j]) else { continue }
+            guard legs[j].from.track != nil || legs[j].from.scheduledTrack != nil || legs[i].to.track != nil else { continue }
+            let p = legs[(i + 1)..<j].last?.to.coordinate ?? legs[j].from.coordinate
+            if !wanted.contains(where: { areaKey($0) == areaKey(p) }) { wanted.append(p) }
+        }
+        for i in legs.indices where ExitAdvice.needsPlatform(i, in: legs, exits: exits) {
+            let p = legs[i].to.coordinate
+            if !wanted.contains(where: { $0.distance(to: p) <= sharedRadius }) { wanted.append(p) }
+        }
+        return wanted
+    }
+
+    /// Looks up the stations of `wanted`. True when new platforms arrived.
     @discardableResult
     func load(_ it: Itinerary) async -> Bool {
         guard StationExits.enabled else { return false }
-        var wanted: [LatLon] = []
-        let legs = it.legs
-        for i in legs.indices where legs[i].isTransit {
-            guard let j = legs[(i + 1)...].firstIndex(where: \.isTransit) else { break }
-            guard Self.needsPlatforms(legs[i]) || Self.needsPlatforms(legs[j]) else { continue }
-            guard legs[j].from.track != nil || legs[j].from.scheduledTrack != nil || legs[i].to.track != nil else { continue }
-            let p = legs[(i + 1)..<j].last?.to.coordinate ?? legs[j].from.coordinate
-            if !wanted.contains(where: { Self.areaKey($0) == Self.areaKey(p) }) { wanted.append(p) }
-        }
+        let wanted = Self.wanted(it.legs)
         let fetch: [LatLon] = lock.withLock {
             loadCacheLocked()
             return wanted.filter { p in
@@ -174,10 +270,11 @@ final class StationPlatforms: @unchecked Sendable {
             lock.withLock {
                 loading.remove(k)
                 // A cancelled lookup (the view went away) is not a failure: the next visit may try again at once.
-                if let result { areas[k] = Entry(platforms: result, at: Date()); found = found || !result.isEmpty } else if !Task.isCancelled { failed[k] = Date() }
+                if let result { areas[k] = Entry(platforms: result, at: Date(), center: p); found = found || !result.isEmpty } else if !Task.isCancelled { failed[k] = Date() }
             }
         }
         if !fetch.isEmpty { saveCache() }
+        if found { await MainActor.run { NotificationCenter.default.post(name: Self.changed, object: nil) } }
         return found
     }
 
@@ -204,16 +301,20 @@ final class StationPlatforms: @unchecked Sendable {
     static func query(around p: LatLon) -> String {
         let at = "\(Int(radius)),\(p.lat),\(p.lon)"
         return "[out:json][timeout:15];"
-            + "(nwr(around:\(at))[\"railway\"=\"platform\"];"
-            + "nwr(around:\(at))[\"public_transport\"=\"platform\"][\"bus\"!=\"yes\"];);out center tags;"
+            + "(nwr(around:\(at))[\"railway\"~\"^platform(_edge)?$\"];"
+            + "nwr(around:\(at))[\"public_transport\"=\"platform\"][\"bus\"!=\"yes\"];);out geom;"
     }
 
     private struct Response: Decodable {
-        struct Center: Decodable { let lat: Double; let lon: Double }
+        struct Point: Decodable { let lat: Double; let lon: Double }
+        struct Bounds: Decodable { let minlat: Double; let minlon: Double; let maxlat: Double; let maxlon: Double }
+        struct Member: Decodable { let geometry: [Point?]? }
         struct Element: Decodable {
             let lat: Double?
             let lon: Double?
-            let center: Center?
+            let bounds: Bounds?
+            let geometry: [Point?]?
+            let members: [Member]?
             let tags: [String: String]?
         }
         let elements: [Element]
@@ -225,13 +326,18 @@ final class StationPlatforms: @unchecked Sendable {
         let response = try JSONDecoder().decode(Response.self, from: data)
         if let remark = response.remark, remark.lowercased().contains("error") { throw URLError(.badServerResponse) }
         return response.elements.compactMap { e in
-            guard let lat = e.lat ?? e.center?.lat, let lon = e.lon ?? e.center?.lon else { return nil }
+            // The middle of its bounds, as Overpass' own `center`.
+            guard let lat = e.lat ?? e.bounds.map({ ($0.minlat + $0.maxlat) / 2 }),
+                  let lon = e.lon ?? e.bounds.map({ ($0.minlon + $0.maxlon) / 2 }) else { return nil }
             let tags = e.tags ?? [:]
             let refs = PlatformWalk.refs(tags)
             let point = LatLon(lat: lat, lon: lon)
-            guard !refs.isEmpty, point.isValidCoordinate else { return nil }
+            let outline = ((e.geometry ?? []) + (e.members ?? []).flatMap { $0.geometry ?? [] })
+                .compactMap { $0.map { LatLon(lat: $0.lat, lon: $0.lon) } }.filter(\.isValidCoordinate)
+            let ends = PathGeometry.farthest(outline).map { [$0, $1] }
+            guard !refs.isEmpty || ends != nil, point.isValidCoordinate else { return nil }
             let level = StationLevels.parse(tags["level"]).first  // finite and sane only (JSON cache cannot hold NaN)
-            return StationPlatform(refs: refs, coordinate: point, level: level)
+            return StationPlatform(refs: refs, coordinate: point, level: level, ends: ends, isEdge: tags["railway"] == "platform_edge" ? true : nil)
         }
     }
 

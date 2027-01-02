@@ -44,16 +44,15 @@ class PassStore(dir: File) {
         return gone.size
     }
 
-    /**
-     * What a trip offers: every ticket added for it (oldest first), then tickets valid at the trip's time:
-     * passes, and dated tickets that belong to no trip.
-     */
+    /** As TicketPass.offered: own tickets, then valid and finally undated reusable/unassigned tickets. */
     fun forTrip(tripId: String?, at: Instant = Instant.now()): List<TicketPass> {
-        val own = tripId?.let { id -> _passes.value.filter { it.tripId == id }.sortedBy { it.createdAt } }.orEmpty()
-        val valid = _passes.value.filter { p ->
-            p !in own && p.archivedAt == null && (p.category.isPass || p.tripId == null) && p.validity(at) is TicketPass.Validity.Valid
+        val passes = _passes.value
+        val own = tripId?.let { id -> passes.filter { it.tripId == id }.sortedBy { it.createdAt } }.orEmpty()
+        val candidates = passes.filter { p ->
+            p !in own && p.archivedAt == null && (p.category.isPass || p.tripId == null)
         }
-        return own + valid
+        return own + candidates.filter { it.validity(at) is TicketPass.Validity.Valid } +
+            candidates.filter { it.validity(at) == TicketPass.Validity.Unknown }
     }
 
     /** Saves a checked pass with its original. A document already saved (same file and page) is not added again. */
@@ -110,5 +109,11 @@ class PassStore(dir: File) {
         runCatching { val tmp = File(file.path + ".tmp"); tmp.writeText(json.encodeToString(ser, list)); tmp.renameTo(file) }
     }
 
-    companion object { const val MAX_DOCUMENT_BYTES = 25 * 1024 * 1024 }
+    companion object {
+        const val MAX_DOCUMENT_BYTES = 25 * 1024 * 1024
+
+        /** The preferred ticket if offered, then the first code, then the first ticket (QuickTicketToolbar). */
+        fun choice(list: List<TicketPass>, preferred: String?): TicketPass? =
+            list.firstOrNull { it.id == preferred } ?: list.firstOrNull { it.barcode != null } ?: list.firstOrNull()
+    }
 }

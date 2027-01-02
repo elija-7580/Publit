@@ -16,6 +16,7 @@ struct SettingsView: View {
     @AppStorage(VehicleIconKind.defaultsKey) private var mapVehicleIcons = false
     @AppStorage("mapSharing") private var mapSharing = false
     @AppStorage("routeTimelines") private var routeTimelines = true
+    @AppStorage(InkDot2.key) private var inkDot2 = false
     @AppStorage(LineAlertMonitor.enabledKey) private var lineAlerts = false
     @AppStorage(LiveOverlay.defaultsKey) private var extraLive = true
     @AppStorage(StationExits.enabledKey) private var exitNumbers = true
@@ -28,6 +29,7 @@ struct SettingsView: View {
     @AppStorage(StartTab.defaultsKey) private var startTab = StartTab.nearby.rawValue
     @AppStorage(StartTab.stopKey) private var startStop = ""
     @AppStorage(TabBar.ticketsKey) private var ticketsTab = true
+    @AppStorage(TicketPrompts.key) private var showTicketPrompts = true
     @AppStorage(NearbyPrefs.hiddenKey) private var nearbyHidden = ""
     @AppStorage(NearbyPrefs.lessKey) private var nearbyLess = ""
     @AppStorage(NearbyPrefs.hiddenLinesKey) private var nearbyHiddenLines = ""
@@ -39,6 +41,7 @@ struct SettingsView: View {
     @AppStorage(StationViews.changeGuideKey) private var changeGuide = true
     @AppStorage(StopPhotos.enabledKey) private var stationPhotos = true
     @AppStorage(NearbyMap.defaultsKey) private var nearbyMap = true
+    @AppStorage(MapAtTop.defaultsKey) private var mapAtTop = MapAtTop.defaultValue
     @State private var exportURL: URL?
     @State private var summary: HangLog.Summary?
     @State private var reportURL: URL?
@@ -352,6 +355,15 @@ struct SettingsView: View {
                 Text(L10n.t("Without the tab, your tickets are in Settings → Tickets."))
             }
         }
+        Section {
+            Toggle(L10n.t("Single ticket"), systemImage: "ticket", isOn: $showTicketPrompts)
+                .accessibilityIdentifier("ticketPromptsToggle")
+        } header: {
+            Text(L10n.t("Suggestions"))
+        } footer: {
+            Text(verbatim: L10n.f("%@ · %@", L10n.t("Fare information"),
+                                  L10n.f("%@ · %@", L10n.t("Buy tickets"), L10n.t("Add ticket for this trip"))))
+        }
     }
 
     @ViewBuilder
@@ -387,12 +399,28 @@ struct SettingsView: View {
         }
         SmartRoutingSettingsSection()
         CalendarSettingsSection()
+        Section {
+            Toggle(L10n.t("Ink & Dot 2.0"), systemImage: "circle.dotted.circle", isOn: $inkDot2)
+                .accessibilityIdentifier("settingInkDot2")
+        } header: {
+            Text(L10n.t("Experiments"))
+        } footer: {
+            Text(L10n.t("A calmer design for the live trip and changes."))
+        }
     }
 
     @ViewBuilder
     private var mapSections: some View {
+        // #510: the same choice as the hide key on the map itself.
+        Section {
+            Toggle(L10n.t("Map at the top"), systemImage: "rectangle.topthird.inset.filled", isOn: $mapAtTop)
+                .accessibilityIdentifier("settingMapAtTop")
+        } footer: {
+            Text(L10n.t("The map above the list on Nearby, stops, routes, trips and lines. While it is hidden, it is not loaded and the list has the room. “Show map” brings it back."))
+        }
         Section {
             Toggle(L10n.t("Map"), systemImage: "map", isOn: $nearbyMap)
+                .disabled(!mapAtTop)
                 .accessibilityIdentifier("settingNearbyMap")
         } header: {
             Text(L10n.t("Nearby"))
@@ -574,8 +602,7 @@ struct SettingsView: View {
                     .accessibilityIdentifier("watchTicketsToggle")
                     .onChange(of: watchTickets) { WatchSyncHub.shared.settingsChanged() }
             } header: {
-                // Without the tickets feature the page itself is called "Apple Watch".
-                if Features.tickets { Text(L10n.t("Apple Watch")) }
+                if Features.tickets || !ticketsTab { Text(L10n.t("Apple Watch")) }
             }
         }
     }
@@ -591,6 +618,7 @@ struct SettingsView: View {
             }
             .accessibilityIdentifier("lineAlertsToggle")
         }
+        DelayAlertSettingsSection()
     }
 
     @ViewBuilder
@@ -604,8 +632,9 @@ struct SettingsView: View {
                 .accessibilityIdentifier("icloudSyncToggle")
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(L10n.t("Saved places, lines and connections, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit."))
+                    Text(L10n.t("Saved places, lines and connections, upcoming trips, your settings and your tickets on every iPhone and iPad with your Apple Account. It goes through your own iCloud, not through Publit."))
                     Text(L10n.t("A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along."))
+                    Text(L10n.t("Reminders and the trip you have started stay on their device. Past trips are not synced."))
                 }
             }
         }
@@ -704,7 +733,7 @@ struct SettingsView: View {
             if Features.tickets {
                 Text(verbatim: L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device.").replacingOccurrences(of: "MIT", with: "AGPL-3.0"))
             } else {
-                Text(verbatim: L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.").replacingOccurrences(of: "MIT", with: "AGPL-3.0"))
+                Text(verbatim: L10n.t("Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device unless you turn on sync.").replacingOccurrences(of: "MIT", with: "AGPL-3.0"))
             }
         }
     }

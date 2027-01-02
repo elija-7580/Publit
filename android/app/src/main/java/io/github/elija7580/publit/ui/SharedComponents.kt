@@ -3,6 +3,8 @@
 
 package io.github.elija7580.publit.ui
 
+import android.content.Context
+import android.content.SharedPreferences
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateBounds
@@ -32,13 +34,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +55,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.composed
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +69,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.elija7580.publit.core.L10n
+import io.github.elija7580.publit.data.MapAtTop
 import kotlinx.coroutines.launch
 
 // Shared pieces of the design (docs/design/README.md), so one change reaches every screen that uses them
@@ -102,21 +111,63 @@ fun AlertsCard(alerts: List<io.github.elija7580.publit.data.Alert>) {
  * The map as the picture at the top of a screen (iOS `MapHero`): edge to edge, no frame, fading into the
  * ground right above the first card, movable right there; the round key at the bottom opens the same map
  * full screen ([FullMap]). The same on every screen with a map at the top: a stop, a trip, a line, a route
- * and Go now. [map] draws the map; it gets the modifier to fill its place.
+ * and Go now. [map] draws the map; it gets the modifier to fill its place. The hide key takes the map away on
+ * all of them ([MapAtTop], #510): then it is not composed at all and [ShowMapKey] stands in its place.
  */
 @Composable
 fun MapHero(description: String, title: String, height: androidx.compose.ui.unit.Dp = MapHeroDefaults.height,
             map: @Composable (Modifier, full: Boolean) -> Unit) {
     val ink = LocalInk.current
     var full by remember { mutableStateOf(false) }
+    var shown by rememberMapAtTop()
+    if (!shown) {
+        ShowMapKey { shown = true }
+        return
+    }
     Box(Modifier.fillMaxWidth().height(height).semantics { contentDescription = description }) {
         map(Modifier.fillMaxSize(), false)
         // The lower part fades into the ground, so the map flows into the cards instead of ending in a frame.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(MapHeroDefaults.fade)
             .background(Brush.verticalGradient(listOf(Color.Transparent, ink.ground))))
-        MapRoundKey(L10n.t("Map"), Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 10.dp)) { full = true }
+        Row(Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MapRoundKey(L10n.t("Hide map"), icon = Icons.Filled.VisibilityOff) { shown = false }
+            MapRoundKey(L10n.t("Map")) { full = true }
+        }
     }
     if (full) FullMap(title, onDone = { full = false }) { map(Modifier.fillMaxSize(), true) }
+}
+
+/** The key that brings a hidden map back (#510), where the map's own keys were (iOS `MapHeroSpace` with the map hidden). */
+@Composable
+fun ShowMapKey(onShow: () -> Unit) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp), contentAlignment = Alignment.CenterEnd) {
+        InkChip(L10n.t("Show map"), icon = Icons.Filled.Map, onClick = onShow)
+    }
+}
+
+/** [MapAtTop.shown] as state: a change here, on another screen or in Settings reaches every screen at once. */
+@Composable
+fun rememberMapAtTop(): MutableState<Boolean> {
+    val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences("publit", Context.MODE_PRIVATE) }
+    val setting = remember(prefs) { MapAtTop(prefs) }
+    val shown = remember(setting) { mutableStateOf(setting.shown) }
+    DisposableEffect(setting) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == MapAtTop.KEY) shown.value = setting.shown
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return remember(setting) {
+        object : MutableState<Boolean> {
+            override var value: Boolean
+                get() = shown.value
+                set(on) { setting.shown = on; shown.value = on }
+            override fun component1() = value
+            override fun component2(): (Boolean) -> Unit = { value = it }
+        }
+    }
 }
 
 object MapHeroDefaults {
@@ -179,12 +230,12 @@ fun Modifier.pressClick(source: androidx.compose.foundation.interaction.MutableI
 
 /** A round white 44-dp control floating over a map (iOS `.mapControl`). */
 @Composable
-fun MapRoundKey(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+fun MapRoundKey(label: String, modifier: Modifier = Modifier, icon: ImageVector = Icons.Filled.OpenInFull, onClick: () -> Unit) {
     val ink = LocalInk.current
     val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Box(modifier.pressFeel(source, 0.92f).size(44.dp).shadow(5.dp, CircleShape).background(ink.surface, CircleShape).border(1.dp, ink.ink.copy(alpha = 0.09f), CircleShape)
         .pressClick(source, onClick = onClick).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-        Icon(Icons.Filled.OpenInFull, null, Modifier.size(20.dp), tint = ink.ink)
+        Icon(icon, null, Modifier.size(20.dp), tint = ink.ink)
     }
 }
 

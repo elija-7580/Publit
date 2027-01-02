@@ -5,9 +5,10 @@ import Foundation
 import Observation
 
 /// "Sync with iCloud" (wish #59): saved places, lines and connections, the settings that mean the same on every device,
-/// and tickets (details and code, not the original file) in the person's own iCloud key-value store. Off until turned
-/// on in Settings → Data. Only offered when this build is signed with the iCloud key-value entitlement: scripts/ci-sign.py
-/// then sets `PublitICloudSync` in Info.plist. Without it nothing here runs. The merge itself is `CloudMerge`.
+/// tickets (details and code, not the original file) and upcoming trips (#498, `CloudTrips`; not reminders or the started
+/// trip) in the person's own iCloud key-value store. Off until turned on in Settings → Data. Only offered when this build
+/// is signed with the iCloud key-value entitlement: scripts/ci-sign.py then sets `PublitICloudSync` in Info.plist. Without
+/// it nothing here runs. The merge itself is `CloudMerge`.
 @MainActor
 @Observable
 final class ICloudSync {
@@ -23,6 +24,9 @@ final class ICloudSync {
     @ObservationIgnored private let defaults = UserDefaults.standard
     @ObservationIgnored private weak var favorites: FavoritesStore?
     @ObservationIgnored private weak var passes: PassStore?
+    @ObservationIgnored private weak var trips: TripStore?
+    /// Trips another device added, changed or deleted: reminders and Live Activities here follow (set by the app).
+    @ObservationIgnored private var onTripChanges: ((CloudTripChanges) -> Void)?
     @ObservationIgnored private var pending: Task<Void, Never>?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var settingsPrint = ""
@@ -40,9 +44,11 @@ final class ICloudSync {
     }
 
     /// At launch: the stores whose items are synced.
-    func attach(favorites: FavoritesStore, passes: PassStore) {
+    func attach(favorites: FavoritesStore, passes: PassStore, trips: TripStore, onTripChanges: @escaping (CloudTripChanges) -> Void) {
         self.favorites = favorites
         self.passes = passes
+        self.trips = trips
+        self.onTripChanges = onTripChanges
         guard isActive else { return }
         start()
         syncNow()
@@ -128,7 +134,7 @@ final class ICloudSync {
 
     /// Both ways at once, per collection: iCloud's items merged into this device's, and the result back to iCloud.
     func syncNow() {
-        guard isActive, let favorites, let passes else { return }
+        guard isActive, let favorites, let passes, let trips else { return }
         applying = true
         defer { applying = false }
         var ledger = loadLedger()
@@ -168,7 +174,17 @@ final class ICloudSync {
             }
         }
 
+        var tripChanges = CloudTripChanges()
+        run(CloudKeys.trips, CloudTrip.self, ledger: &ledger) { remote, marks in
+            let r = CloudTrips.merge(trips: trips.trips, startedId: trips.activeTripId, remote: remote, ledger: marks, now: now,
+                                     maxBytes: CloudKeys.budget[CloudKeys.trips])
+            if r.localChanged { trips.applyCloud(r.trips) }
+            tripChanges = r.changes
+            return (r.remote, r.ledger, r.remoteChanged)
+        }
+
         saveLedger(ledger)
+        if !tripChanges.isEmpty { onTripChanges?(tripChanges) }
         settingsPrint = Self.settingsPrint(localSettings())
         lastSync = now
         defaults.set(now, forKey: Self.lastSyncKey)

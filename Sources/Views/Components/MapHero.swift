@@ -10,7 +10,10 @@ import SwiftUI
 /// How: the list's first section is `MapHeroSpace`, an empty row that only says where it is. The
 /// map lies over the list (`MapHeroLayer`), moved along with that row, so it gets its touches
 /// (a map behind a list never does). It ends at the first card, so the card stays tappable.
-/// The same on every screen with a map at the top: Nearby, a route, Go now, a trip and a line.
+/// The same on every screen with a map at the top: Nearby, a stop, a route, Go now, a trip and a line.
+///
+/// The hide key on the map takes it away on all of them (`MapAtTop`, #510): the map is not built at all
+/// then, and the first row shrinks to the "Show map" key.
 enum MapHero {
     /// Map below the navigation bar down to the first card.
     static let height: CGFloat = 300
@@ -30,6 +33,11 @@ enum MapHero {
     /// well past the pull that refreshes, so a refresh does not open it by accident.
     static let pullToExpand: CGFloat = 170
     static let zoomID = "mapHeroZoom"
+
+    /// Hiding and showing the map; at once with Reduce Motion.
+    static func toggleAnimation(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .snappy(duration: 0.25)
+    }
 }
 
 /// Where the hero row is in the list; nil while it is scrolled out of the list.
@@ -51,30 +59,54 @@ final class MapHeroTrack {
 }
 
 /// The list's first section: the free space the map shows through.
+/// With the map hidden (#510) it is only as tall as the key that brings the map back.
 struct MapHeroSpace: View {
     @Environment(MapHeroTrack.self) private var track: MapHeroTrack?
+    @AppStorage(MapAtTop.defaultsKey) private var shown = MapAtTop.defaultValue
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Section {
-            Color.clear
-                .frame(height: MapHero.height)
-                .frame(maxWidth: .infinity)
-                .background {
-                    GeometryReader { g in
-                        Color.clear.preference(key: MapHeroFrameKey.self, value: g.frame(in: .named(MapHero.space)))
-                    }
+            // One row in both states, so its place keeps being reported while the map comes and goes.
+            ZStack {
+                if shown {
+                    Color.clear
+                        .frame(height: MapHero.height)
+                        .accessibilityHidden(true)
+                } else {
+                    showKey
                 }
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
-                    guard let track else { return }
-                    if track.restGlobalY == nil { track.restGlobalY = y }
-                    track.globalY = y
+            }
+            .frame(maxWidth: .infinity)
+            .background {
+                GeometryReader { g in
+                    Color.clear.preference(key: MapHeroFrameKey.self, value: g.frame(in: .named(MapHero.space)))
                 }
-                .onDisappear { track?.globalY = nil }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .accessibilityHidden(true)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
+                guard let track else { return }
+                if track.restGlobalY == nil { track.restGlobalY = y }
+                track.globalY = y
+            }
+            .onDisappear { track?.globalY = nil }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
         }
+    }
+
+    /// Where the map's own keys were: at the trailing edge, above the first card.
+    private var showKey: some View {
+        Button {
+            withAnimation(MapHero.toggleAnimation(reduceMotion: reduceMotion)) { shown = true }
+        } label: {
+            Label(L10n.t("Show map"), systemImage: "map")
+        }
+        .buttonStyle(.chip)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityIdentifier("mapHeroShow")
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 
@@ -91,6 +123,7 @@ private struct MapHeroLayer<M: View>: View {
     let map: (EdgeInsets) -> M
     var tourTarget: TourTarget? = nil
     let onExpand: () -> Void
+    let onHide: () -> Void
 
     var body: some View {
         GeometryReader { g in
@@ -132,18 +165,15 @@ private struct MapHeroLayer<M: View>: View {
                     .scaleEffect(stretch, anchor: .top)
                     .frame(width: g.size.width, height: height, alignment: .top)
                     .overlay(alignment: .bottomTrailing) {
-                        Button(action: onExpand) {
-                            Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(Color.ink)
-                                .frame(width: 44, height: 44)
-                                .matteSurface(in: Circle())
-                                .mapShadow()
+                        HStack(spacing: 8) {
+                            key("eye.slash", action: onHide)
+                                .accessibilityLabel(Text(L10n.t("Hide map")))
+                                .accessibilityIdentifier("mapHeroHide")
+                            key("arrow.up.left.and.arrow.down.right", action: onExpand)
+                                .accessibilityLabel(Text("Map"))
+                                .accessibilityIdentifier("mapHeroExpand")
+                                .tourTarget(tourTarget)
                         }
-                        .buttonStyle(.pressable)
-                        .accessibilityLabel(Text("Map"))
-                        .accessibilityIdentifier("mapHeroExpand")
-                        .tourTarget(tourTarget)
                         .padding(.trailing, 20)
                         .padding(.bottom, 10)
                     }
@@ -152,6 +182,18 @@ private struct MapHeroLayer<M: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .ignoresSafeArea()
         }
+    }
+
+    private func key(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.ink)
+                .frame(width: 44, height: 44)
+                .matteSurface(in: Circle())
+                .mapShadow()
+        }
+        .buttonStyle(.pressable)
     }
 }
 
@@ -186,7 +228,10 @@ private struct MapHeroOverList<M: View>: ViewModifier {
     @State private var onScreen = true
     /// False once a covered screen's map was let go (see `MapHero.releaseDelay`).
     @State private var keepsMap = true
+    /// Hidden with its key (#510): no map is built, the list starts right under the bar.
+    @AppStorage(MapAtTop.defaultsKey) private var shown = MapAtTop.defaultValue
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var moved: CGFloat? {
         if let y = track.globalY, let rest = track.restGlobalY { return y - rest }
@@ -229,7 +274,8 @@ private struct MapHeroOverList<M: View>: ViewModifier {
             .background(Color.ground.ignoresSafeArea())
             .modifier(ListOffset(offset: $offset))
             .onChange(of: offset) { _, now in
-                guard pullToExpand, let now else { return }
+                // Without the map on top a pull only refreshes.
+                guard pullToExpand, shown, let now else { return }
                 if now > MapHero.pullToExpand {
                     if !armed {
                         armed = true
@@ -253,10 +299,11 @@ private struct MapHeroOverList<M: View>: ViewModifier {
             })
             .overlay {
                 // Kept while scrolled away (only hidden), so the map keeps where you moved it.
-                if let moved, keepsMap {
+                if shown, let moved, keepsMap {
                     MapHeroLayer(moved: max(moved, -(MapHero.height + 400)),
                                  rowTop: track.globalY.map { max($0, -(MapHero.height + 1000)) },
-                                 map: map, tourTarget: tourTarget, onExpand: onExpand)
+                                 map: map, tourTarget: tourTarget, onExpand: onExpand,
+                                 onHide: { withAnimation(MapHero.toggleAnimation(reduceMotion: reduceMotion)) { shown = false } })
                         .modifier(MapZoomSource(zoom: zoom))
                         .opacity(gone ? 0 : 1)
                         .allowsHitTesting(!gone)
@@ -287,8 +334,9 @@ private struct MapHeroOverList<M: View>: ViewModifier {
                 if restY == nil { restY = frame.minY }
                 row = frame
             }
-            // Over the map the bar is see-through; once the map has scrolled away it is solid again.
-            .toolbarBackground(scrolledAway ? .automatic : .hidden, for: .navigationBar)
+            .onChange(of: shown) { _, _ in armed = false }
+            // Over the map the bar is see-through; once the map has scrolled away or is hidden it is solid again.
+            .toolbarBackground(scrolledAway || !shown ? .automatic : .hidden, for: .navigationBar)
     }
 }
 

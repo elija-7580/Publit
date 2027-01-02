@@ -7,6 +7,7 @@ import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.RouteBuilder
+import io.github.elija7580.publit.data.RoutePart
 import io.github.elija7580.publit.data.SmartRouting
 import io.github.elija7580.publit.data.StopTime
 import io.github.elija7580.publit.data.WalkModel
@@ -53,6 +54,7 @@ class CatchEarlierTest {
         assertEquals(listOf("WALK", "SUBWAY", "REGIONAL_RAIL"), joined.legs.map { it.mode })
         assertEquals(time(-2), joined.startTime)
         assertEquals(broken.endTime, joined.endTime)
+        assertEquals(listOf(RoutePart("W", 0, 2), RoutePart("A", 2, 1)), joined.builtFrom)
         assertNull(RouteBuilder.lead(way("L", 5, 19), broken, 2))
         assertNull(RouteBuilder.lead(way("W", -2, 13), broken, 0))
     }
@@ -64,6 +66,7 @@ class CatchEarlierTest {
         val picked = CatchEarlier.pick(ways, broken, target, now) { changes(it, now) }
         assertNotNull(picked)
         assertEquals(time(-2), picked!!.startTime)
+        assertEquals("good", picked.builtFrom?.first()?.itineraryId)
         assertEquals(2, CatchEarlier.minutesEarlier(picked, broken))
         assertNull(CatchEarlier.pick(listOf(ways[0]), broken, target, now) { changes(it, now) })
     }

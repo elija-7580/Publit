@@ -96,8 +96,9 @@ struct AccountTicket: Codable, Hashable, Sendable, Identifiable {
     let symbology: String?
     let description: TwoLanguages?
 
+    var test: Bool? = nil
     var isRevoked: Bool { status == "revoked" }
-    func isCurrent(at now: Date = .now) -> Bool { !isRevoked && validUntil >= now }
+    func isCurrent(at now: Date = .now) -> Bool { status == "valid" && validUntil >= now }
 
     /// The phone key named inside the signed ticket (`dk`), when it is bound to one.
     var deviceKey: String? { LiveTicketCode.deviceKey(inToken: token) }
@@ -685,17 +686,18 @@ struct AccountClient: Sendable {
         try await send("GET", path, body: Optional<[String: String]>.none, token: token, as: type)
     }
 
-    func post<B: Encodable, T: Decodable>(_ path: String, _ body: B, token: String? = nil, as type: T.Type) async throws -> T {
-        try await send("POST", path, body: body, token: token, as: type)
+    func post<B: Encodable, T: Decodable>(_ path: String, _ body: B, token: String? = nil, attempt: String = UUID().uuidString, as type: T.Type) async throws -> T {
+        try await send("POST", path, body: body, token: token, attempt: attempt, as: type)
     }
 
-    private func send<B: Encodable, T: Decodable>(_ method: String, _ path: String, body: B?, token: String?, as: T.Type) async throws -> T {
+    private func send<B: Encodable, T: Decodable>(_ method: String, _ path: String, body: B?, token: String?, attempt: String? = nil, as: T.Type) async throws -> T {
         var request = URLRequest(url: URL(string: baseURL.absoluteString + path)!)
         request.httpMethod = method
         request.timeoutInterval = 30
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if let attempt { request.setValue(attempt, forHTTPHeaderField: "Idempotency-Key") }
         if let body { request.httpBody = try Self.makeEncoder().encode(body) }
         let data: Data
         let response: URLResponse

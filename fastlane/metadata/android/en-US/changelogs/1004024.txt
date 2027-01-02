@@ -1,0 +1,1 @@
+Nearby departures appear sooner. When you search for a place again, recent matches can appear while you type. Browsing offline journeys is faster too. Drag saved stops and places to reorder them or undo an accidental removal.

@@ -3,7 +3,9 @@
 package io.github.elija7580.publit
 
 import io.github.elija7580.publit.core.LatLon
+import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.data.ApiException
+import io.github.elija7580.publit.data.TransitousClient.NearbyQuery
 import io.github.elija7580.publit.data.DeadlineExceededException
 import io.github.elija7580.publit.data.HttpDeadline
 import io.github.elija7580.publit.data.TransitousClient
@@ -11,6 +13,8 @@ import io.github.elija7580.publit.live.LiveHTTP
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -158,5 +162,61 @@ class RequestDeadlineTest {
         val res = client.departures(near, radius = 300, count = 10)
         assertEquals("Test", res.place?.name)
         assertNotNull(client.offlineFrom.value)
+    }
+
+    /** OfflineLinksTests and StabilityRegressionTests use the same centers and filter changes. */
+    @Test fun nearbyHasDifferentLimitsForFreshAndOfflineCopies() {
+        val saved = NearbyQuery("48.137,11.575", 500, 40, "TRAM")
+        assertTrue(saved.copy(center = "48.1371,11.5751").matches(saved, offline = false))
+        assertFalse(saved.copy(center = "48.14,11.58").matches(saved, offline = false))
+        assertFalse(saved.copy(modes = "BUS").matches(saved, offline = false))
+        assertFalse(saved.copy(radius = 1500).matches(saved, offline = false))
+        assertFalse(saved.copy(count = 80).matches(saved, offline = false))
+        val next = saved.copy(center = "48.138,11.575")
+        assertTrue(next.matches(saved, offline = true))
+        assertFalse(saved.copy(center = "41.1,16.9").matches(saved, offline = true))
+        assertFalse(next.matches(null, offline = true))
+        assertFalse(next.copy(modes = "BUS").matches(saved, offline = true))
+    }
+
+    @Test fun noOfflineDataForCancellationTlsOrExpiredCopies() {
+        assertTrue(TransitousClient.isOffline(java.net.ConnectException()))
+        assertFalse(TransitousClient.isOffline(kotlinx.coroutines.CancellationException("cancelled")))
+        assertFalse(TransitousClient.isOffline(javax.net.ssl.SSLHandshakeException("failed")))
+        val day = 86_400_000L
+        assertTrue(TransitousClient.canServeOffline(20, day))
+        assertFalse(TransitousClient.canServeOffline(20, day + 1))
+        assertTrue(TransitousClient.canServeOffline(3600, day * 7))
+        assertFalse(TransitousClient.canServeOffline(3600, day * 7 + 1))
+        assertFalse(TransitousClient.canServeOffline(0, 0))
+    }
+
+    @Test fun aServerFailureMarksTheOriginalButRateLimitingDoesNotServeIt() = runBlocking {
+        // An empty board is never shown as the last one, so this one has a departure.
+        val row = """{"mode":"BUS","tripId":"T","place":{"name":"Test","lat":48.2,"lon":16.37,"departure":"2027-01-03T08:30:00Z"}}"""
+        val s = server(board.replace("[]", "[$row]"), trickle = false)
+        val cache = Files.createTempDirectory("nearby").toFile()
+        try {
+            val client = TransitousClient(base = s.base, cacheDir = cache)
+            client.departures(near, 500, 40, overlay = false)
+            val moved = LatLon(48.202, 16.37)
+            s.status = "500 Internal Server Error"
+            assertEquals("Test", client.departures(moved, 500, 40, overlay = false).place?.name)
+            val original = client.offlineFrom.value
+            assertNotNull(original)
+            assertEquals(near, client.lastNearby(1800, modes = null)?.second)
+            val restarted = TransitousClient(base = s.base, cacheDir = cache)
+            s.status = "429 Too Many Requests"
+            try {
+                restarted.departures(near, 500, 40, overlay = false)
+                fail("HTTP 429 must not reuse a departure board")
+            } catch (e: ApiException) {
+                assertEquals(L10n.t("Transitous is busy right now. Try again in a moment."), e.message)
+            }
+            assertNull(restarted.offlineFrom.value)
+            s.status = "500 Internal Server Error"
+            assertEquals("Test", restarted.departures(moved, 500, 40, overlay = false).place?.name)
+            assertEquals(original, restarted.offlineFrom.value)
+        } finally { cache.deleteRecursively() }
     }
 }

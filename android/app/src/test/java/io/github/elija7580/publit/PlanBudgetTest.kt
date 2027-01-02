@@ -3,6 +3,8 @@
 package io.github.elija7580.publit
 
 import io.github.elija7580.publit.data.PlanBudget
+import io.github.elija7580.publit.data.Reroute
+import io.github.elija7580.publit.notify.RerouteNotifier
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -11,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 /** Transitous' allowance for route searches kept in the app (iOS PlanBudgetTests). */
 class PlanBudgetTest {
@@ -35,11 +38,18 @@ class PlanBudgetTest {
         val b = PlanBudget()
         repeat(7) { b.enter(false); b.leave(200) }
         assertTrue(b.available() < PlanBudget.RESERVE + 1)
-        val extra = async { b.enter(true) }
+        val stop = Reroute.Origin("B", 48.21, 16.3, "b", Instant.EPOCH)
+        val extra = async {
+            RerouteNotifier.search(listOf(stop)) {
+                b.enter(PlanBudget.isExtra())
+                emptyList()
+            }
+        }
         delay(400)
         assertEquals(0, b.inFlight())
         extra.cancel()
-        b.enter(false)
+        assertFalse(PlanBudget.isExtra())
+        b.enter(PlanBudget.isExtra())
         assertEquals(1, b.inFlight())
     }
 

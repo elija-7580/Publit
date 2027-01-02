@@ -3,11 +3,15 @@
 > Nicht von Hand bearbeiten. Erzeugt von `scripts/feature_inventory.py` (CI: `features-doc.yml`).
 > Die ausführliche Beschreibung steht in [FUNKTIONEN.md](FUNKTIONEN.md).
 
-**369 Views, 11 App Intents, 5 Widgets in 136 Dateien.**
+**375 Views, 11 App Intents, 5 Widgets in 140 Dateien.**
 
 ## `Sources/Account/AccountViews.swift`
 - Views: `AccountSettingsRow`, `BetaBadge`, `AccountBetaNotice`, `AccountView`, `SignInForm`, `SignInSheet`, `AccountSyncSection`, `AccountTicketsSection`, `AccountTicketLink`, `AccountTicketRow`, `AccountTicketView`, `AccountTicketsCard`, `PublitTicketBuySection`, `BuyTicketSheet`
 - Sichtbare Texte: Publit account · Signed in · tickets, saved routes · Sign in (optional) · Beta · The Publit account is still in beta: signing in may not work yet. Everything else in Publit works without an account. · Manage on publit.eu · Sign out · Delete account · Sign out on this iPhone? · Your tickets stay in your account and come back when you sign in again. · Delete account? · Password · Delete · Cancel · Sign in on publit.eu · Create account · Sign in · Tickets you buy are kept in your Publit account, so they are safe and also on publit.eu. · Keep saved places and routes in my account · See them on publit.eu · Last synced %@ · Saved places and routes · Your other phones with the same account get them too. · No valid ticket right now. You buy tickets at a connection in the route planner. · My Publit tickets · Past tickets · Refunded, no longer valid · Valid for · Ticket number · Price · Print, Wallet or pass on: on publit.eu · Ticket · Show on this iPhone · Ticket code · Live code, renewed every 10 seconds · Buy ticket · %@ · Buy ticket · Tickets from Publit · Bought. The ticket is in your account and on the Tickets tab. · Tickets · Travellers: %d · Full name · Year of birth · Personal ticket · The name is printed on the ticket and checked against an ID. · Pay %@ · Sign in to buy · You pay on Stripe's secure page (card, Apple Pay). The ticket is bound to this iPhone and shows a live code. · Done
+
+## `Sources/Account/RideBetaView.swift`
+- Views: `RideBetaEntry`, `RideBetaSheet`
+- Sichtbare Texte: Buy tickets in Publit · Tickets for this ride · Departure · Single ticket · Your tickets are in the Tickets tab. · Sign in to buy · Try again · Ticket · Buy ticket · Done · No ticket for this trip · Tickets cannot be bought right now. Please try again later.
 
 ## `Sources/App/DesignSamples.swift`
 - Views: `DesignSampleView`
@@ -69,7 +73,7 @@
 
 ## `Sources/Tickets/Views/PassWalletView.swift`
 - Views: `PassWalletView`, `PassCards`, `PassArchiveButton`
-- Sichtbare Texte: Tickets · Add ticket · No current tickets · Archive · Buy tickets in Publit · No tickets yet · PDF, image or Wallet pass · Move back to tickets · Move to archive
+- Sichtbare Texte: Tickets · Add ticket · No current tickets · Archive · No tickets yet · PDF, image or Wallet pass · Move back to tickets · Move to archive
 
 ## `Sources/Tickets/Views/TicketFieldMapper.swift`
 - Views: `TicketFieldMapper`, `TicketFieldAssignSheet`
@@ -141,6 +145,9 @@
 ## `Sources/Views/Components/DurationFigure.swift`
 - Views: `DurationFigure`
 
+## `Sources/Views/Components/InkDot2.swift`
+- Views: `PhaseFigure`, `PhaseWarning`
+
 ## `Sources/Views/Components/LineBadge.swift`
 - Views: `LineBadge`, `AttributionFooter`
 
@@ -158,7 +165,7 @@
 
 ## `Sources/Views/Components/MapHero.swift`
 - Views: `MapHeroSpace`
-- Sichtbare Texte: Map
+- Sichtbare Texte: Show map · Hide map · Map
 
 ## `Sources/Views/Components/ModeFilterBar.swift`
 - Views: `ModeFilterBar`
@@ -212,6 +219,10 @@
 - Views: `DayOverviewView`, `HourBars`, `DayRouteRow`
 - Sichtbare Texte: No connections found for this day. · %lld connections · Could not load the connections. Try again in a moment. · Whole day · Done · Connections per hour · Live data
 
+## `Sources/Views/DelayAlertSettings.swift`
+- Views: `DelayAlertSettingsSection`
+- Sichtbare Texte: Delays on your trips · Off · %lld min · Allow notifications for Publit in Settings.
+
 ## `Sources/Views/DetectedRideView.swift`
 - Views: `DetectedRideView`
 - Sichtbare Texte: Riding now? · Not now · From %@ at %@ · Where do you get off? · Could not load this ride. Check your connection.
@@ -250,6 +261,10 @@
 ## `Sources/Views/LinesView.swift`
 - Views: `LinesView`, `LineRefRow`, `LineDetailView`, `LineMap`, `LineStopRow`, `LineTimetableView`
 - Sichtbare Texte: Saved lines · At %@ · Allow location access to see the lines around you, or search for a station. · No lines found nearby. · No lines for these modes. · No line nearby matches. Try a station below. · Stations · Lines · Line, destination or station · Direction · Towards %@ · %lld stops · Tap a stop for its timetable. · Vehicle positions are estimated from live departure times. · Done · Saved line · Save line · %@ to %@, next stop %@ · +%lld min · Day · No departures on this day. · %lld departures · Scheduled times. Live delays are on the departure board.
+
+## `Sources/Views/LivePhaseTile.swift`
+- Views: `LivePhaseTile`
+- Sichtbare Texte: See alternatives · %@ walk · %@ is cancelled · Next stop · arrive %@ · Get off at %@ · Stay on board · Walk to %@ · Change at %@ · Departs in %@ · Tight change · to spare · %@ to spare · Arrive at %@
 
 ## `Sources/Views/LiveSourcesView.swift`
 - Views: `LiveSourcesView`
@@ -379,7 +394,7 @@
 
 ## `Sources/Views/SectionPlanView.swift`
 - Views: `SectionPlanView`
-- Sichtbare Texte: Depart at · Now · Depart · Add a stop in between · Each section starts when the one before has arrived, plus the time you stay. · Hold a place and drag it to change the order. · Plan in sections · Reverse journey · Your section plans · %lld days · Fare estimate: %@ · %@ at stops · Choose a place for each stop. · Section %lld: the kept connection can no longer be reached. · Section %lld has no way yet. · Too late at %@ · Show route
+- Sichtbare Texte: Add a stop in between · Depart at · Now · Depart · Each section starts when the one before has arrived, plus the time you stay. · Hold a place and drag it to change the order. · Plan in sections · Reverse journey · Your section plans · %lld days · Fare estimate: %@ · %@ at stops · Choose a place for each stop. · Section %lld: the kept connection can no longer be reached. · Section %lld has no way yet. · Too late at %@ · Show route
 
 ## `Sources/Views/ServiceAlertsView.swift`
 - Views: `ServiceAlertRow`, `ServiceAlertsView`
@@ -390,7 +405,7 @@
 
 ## `Sources/Views/SettingsView.swift`
 - Views: `SettingsView`, `SettingsButton`
-- Sichtbare Texte: What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · Save a stop with the star on its departures first. · Tickets tab · Tab bar · Without the tab, your tickets are in Settings → Tickets. · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Live Activity: stops instead of time · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Station photos · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · No hidden lines. Hide a line from the menu in Nearby (touch and hold). · Hidden lines · Hidden from Nearby only. Stop boards and routes still use them. · Place search · Google API key · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Routing and timetables: Transitous and its data sources · Map data © OpenStreetMap contributors · Live data from more operators · Exit numbers from OpenStreetMap · Live data sources · Own timetables · Export my data · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Public transport, without the noise. · Source code and feedback · Privacy policy · Version · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device. · Publit is open source (MIT). No account, no ads, no tracking. Saved places and trips stay on this device.
+- Sichtbare Texte: What's new in Publit · Take the tour · Report a problem · By email · On GitHub (account needed) · Tell us what went wrong. Version and device are filled in for you. · Community · No settings match your search. · Search settings · Settings · Done · Plan · Nearby · Start screen · A saved stop · Stop · Save a stop with the star on its departures first. · Tickets tab · Tab bar · Without the tab, your tickets are in Settings → Tickets. · Single ticket · Suggestions · %@ · %@ · Fare information · Buy tickets · Add ticket for this trip · Get-off alert · Wrong vehicle and missed stop · Estimate the position underground · Live Activity: stops instead of time · Started trips · Get-off alert: a notification with sound before your stop, so you know when to get off. · Travel preferences · Show connection timelines · How to read connections · Ink & Dot 2.0 · Experiments · A calmer design for the live trip and changes. · Map at the top · Map · Map provider · Map style · Points of interest · Lines · Vehicles · Vehicles as icons · Lines when zoomed out · Vehicles when zoomed out · Bikes and scooters · Open directions in · Google Maps uses the Google API key under Search, with “Maps SDK for iOS” enabled. Without a key, Apple Maps is shown. · Platform map · Departures by platform · Change guide · Station photos · Show less in Nearby · Stops served only by these move below the others, folded into one row. Routes still use them. · No hidden stops. Hide one from its menu in Nearby (touch and hold the stop). · Show again · Hidden stops · Hidden from Nearby only. Search, the map and routes still use them. · No hidden lines. Hide a line from the menu in Nearby (touch and hold). · Hidden lines · Hidden from Nearby only. Stop boards and routes still use them. · Place search · Google API key · Tickets · My tickets · Ticket apps per operator · Tickets on Apple Watch · Apple Watch · Disruptions on saved lines · Sync with iCloud · A ticket's original (PDF or photo) stays on the device you added it on; its details and code come along. · Reminders and the trip you have started stay on their device. Past trips are not synced. · Routing and timetables: Transitous and its data sources · Map data © OpenStreetMap contributors · Live data from more operators · Exit numbers from OpenStreetMap · Live data sources · Own timetables · Export my data · Freezes · Failed requests · Crashes and unexpected exits · No problems recorded · Share diagnostics · Delete diagnostics · Public transport, without the noise. · Source code and feedback · Privacy policy · Version · Publit is open source (MIT). No account, no ads, no tracking. Saved places, trips and tickets stay on this device.
 
 ## `Sources/Views/SharedRouteView.swift`
 - Views: `SharedRouteView`
@@ -402,7 +417,7 @@
 
 ## `Sources/Views/StationMapView.swift`
 - Views: `StationMapView`, `MapLayersSheet`, `MapPlaceView`, `MapSelectionView`, `RentalDetailView`, `VehicleTripView`
-- Sichtbare Texte: Stations could not be loaded. · Live layer unavailable. Stations still work. · My location · Departures nearby · Updating live layer… · Stations · Search places, sights and stops · Done · Close · Search this area · Zoom in to see stations · Map layers · Find nearby · All %@ in this area · No places found · 3D terrain and buildings · Places of interest · Traffic · Map · The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps. · Lines · Vehicles · Vehicles as icons · Bikes and scooters · Data gaps · Rail network · On the map · Satellite maps load more data. In 3D, tilt the map with two fingers. · Distance · On foot · %lld min · Route here · Route from here · Provider · Available now · Open in the provider's app · Renting needs the provider's app and an account there. · Towards %@ · Position estimated from live stop times. · Position estimated from the timetable. · %lld min late · Plan from this vehicle · Next stops · Line %@: route and timetable
+- Sichtbare Texte: Stations could not be loaded. · Live layer unavailable. Stations still work. · My location · Departures nearby · Updating live layer… · Stations · Search places, sights and stops · Done · Close · OpenStreetMap's servers did not answer. Try again in a minute. · Zoom in to see stations · Map layers · Find nearby · All %@ in this area · No places found · 3D terrain and buildings · Places of interest · Traffic · Map · The map comes from OpenStreetMap (Settings → Map). Map styles, 3D, places and traffic are for Apple Maps. · Lines · Vehicles · Vehicles as icons · Bikes and scooters · Data gaps · Rail network · On the map · Satellite maps load more data. In 3D, tilt the map with two fingers. · Edit in OpenStreetMap · Map data © OpenStreetMap contributors · Distance · On foot · %lld min · Route here · Route from here · Provider · Available now · Open in the provider's app · Renting needs the provider's app and an account there. · Towards %@ · Position estimated from live stop times. · Position estimated from the timetable. · %lld min late · Plan from this vehicle · Next stops · Line %@: route and timetable
 
 ## `Sources/Views/StationPlanView.swift`
 - Views: `StationPlanView`, `WayRow`, `PlanPin`
@@ -438,7 +453,7 @@
 
 ## `Sources/Views/TransferCard.swift`
 - Views: `TransferCard`, `TrainDivisionNotice`
-- Sichtbare Texte: Change at %@ · Connection cancelled · Change at %@ no longer works · %@ to spare · Very tight change · %@ walk · Live
+- Sichtbare Texte: Walk to %@ · Change at %@ · %@ walk · Tight change · to spare · %@ to spare · Connection cancelled · Change at %@ no longer works · Very tight change · Live
 
 ## `Sources/Views/TravelStatsSections.swift`
 - Views: `TravelStatsSections`, `TravelHeatGrid`, `ModeShareBar`, `PunctualityRing`

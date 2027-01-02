@@ -1,6 +1,12 @@
 package io.github.elija7580.publit
 
+import kotlinx.serialization.json.Json
+import io.github.elija7580.publit.data.FareProduct
+import io.github.elija7580.publit.data.FareTransfer
 import io.github.elija7580.publit.data.Itinerary
+import io.github.elija7580.publit.data.TicketPrompts
+import io.github.elija7580.publit.ui.SettingsCategory
+import io.github.elija7580.publit.ui.TAB_TICKETS_KEY
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.OwnTicket
 import io.github.elija7580.publit.data.Place
@@ -27,6 +33,32 @@ class OwnTicketsTest {
     private val wienU = "at-PTA-Eastern-Region-Flex-2026_at:49:491:0:5"; private val airport = "at-Railway-Current-Reference-Data-2026_at:43:5764:0:3"
     private val zurich = "ch-opentransportdataswiss26_ch:1:sloid:3000:8:15"; private val bern = "ch-opentransportdataswiss26_ch:1:sloid:7000:6:12"
     private val basel = "de-DELFI_ch:1:sloid:10"; private val freiburg = "de-DELFI_de:08311:6508:3:1"
+
+    @Test fun hidingPromptsKeepsInspectionAndRestoresTheOriginalFare() {
+        val product = FareProduct("Demo", 3.9, "EUR")
+        val ride = leg("BUS").copy(fareTransferIndex = 0, effectiveFareLegIndex = 0)
+        val bundles = Json.parseToJsonElement("""[[[{"name":"Demo","amount":3.9,"currency":"EUR"}]]]""")
+        val route = trip(ride).copy(fareTransfers = listOf(FareTransfer(effectiveFareLegProducts = bundles)))
+        val shown = TicketPrompts()
+        val hidden = shown.copy(enabled = false)
+        assertTrue(shown.showTripTickets(hasTickets = false))
+        assertFalse(hidden.showTripTickets(hasTickets = false))
+        assertTrue(hidden.showTripTickets(hasTickets = true))
+        assertEquals(3.9, shown.estimate(route)!!.amount, 0.001)
+        assertNull(hidden.estimate(route))
+        assertTrue(hidden.products(route).isEmpty())
+        val restored = hidden.copy(enabled = true)
+        assertEquals(listOf(product), restored.products(route))
+        assertEquals(shown.estimate(route), restored.estimate(route))
+        assertNull(restored.estimate(trip(ride)))
+    }
+
+    @Test fun ticketPromptsHaveTheirOwnSetting() {
+        assertFalse(TicketPrompts.KEY == TAB_TICKETS_KEY)
+        for (query in listOf("Single ticket", "Fare information", "Buy tickets")) {
+            assertTrue(SettingsCategory.search(query).any { it.second == SettingsCategory.GENERAL })
+        }
+    }
 
     @Test fun stopArea() {
         assertEquals(StopArea("at", 45), StopArea.of(salzburg))

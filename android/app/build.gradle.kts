@@ -10,7 +10,7 @@ plugins {
 // the build stops when the code is lower than that. Exception: 1.3.1 carries 1004001, because a 1.4.0 test build
 // (1004000) already went to Google Play on 06.12.2026 before the stable release was named 1.3, and Play only
 // accepts higher codes.
-val releaseVersionCode = 1004023
+val releaseVersionCode = 1004025
 
 fun versionCodeOf(name: String): Int {
     val parts = name.split(".").map { it.toIntOrNull() ?: -1 }
@@ -27,7 +27,7 @@ android {
         applicationId = "io.github.elija7580.publit"
         minSdk = 26
         targetSdk = 36
-        versionName = "1.3.23"
+        versionName = "1.3.25"
         check(releaseVersionCode >= versionCodeOf(versionName!!)) {
             "releaseVersionCode $releaseVersionCode is lower than versionName $versionName: set it to ${versionCodeOf(versionName!!)}"
         }
@@ -41,6 +41,8 @@ android {
         // Without it the button stays hidden. The issuer key never goes into the app.
         manifestPlaceholders["walletSignerUrl"] = (project.findProperty("publit.walletSignerUrl") as String?) ?: ""
         // Demo data server for website screenshots; empty = the real Transitous API (every normal build).
+        buildConfigField("boolean", "TICKET_BETA", (project.findProperty("publit.ticketBeta") == "true" &&
+            project.findProperty("publit.release") != "true").toString())
         buildConfigField("String", "DEMO_API", "\"\"")
     }
 

@@ -80,7 +80,9 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate, @unc
     // background thread and UIKit aborted the app (crash when opening a reminder).
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        DispatchQueue.main.async { completionHandler([.banner, .sound]) }
+        // A silent update of a message already there (`DelayNotifier`) only changes its text in the list.
+        let quiet = notification.request.content.interruptionLevel == .passive
+        DispatchQueue.main.async { completionHandler(quiet ? [.list] : [.banner, .sound]) }
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,

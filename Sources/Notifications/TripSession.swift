@@ -24,7 +24,9 @@ enum TripSession {
         // screen shows "Exit B2" on board, also underground.
         let id = trip.id
         Task {
-            if await StationExits.shared.load(trip.itinerary), let current = trips.trip(id) {
+            let exits = await StationExits.shared.load(trip.itinerary)
+            let platforms = await StationPlatforms.shared.load(trip.itinerary)
+            if exits || platforms, let current = trips.trip(id) {
                 await LiveTripActivity.update(current)
             }
         }
@@ -57,6 +59,7 @@ enum TripSession {
                trips.update(trip, with: fresh), let updated = trips.trip(trip.id) {
                 lastActivityUpdate[trip.id] = now
                 await follow(trip, to: updated)
+                await DelayNotifier.follow(updated, in: trips, now: now)
                 return updated
             }
         }
@@ -102,13 +105,44 @@ enum TripSession {
 
     static func stop(_ trip: SavedTrip, in trips: TripStore) async {
         trips.stop(trip.id)
+        RideEstimator.shared.forget()
+        await endAlerts(for: trip, in: trips)
+    }
+
+    /// Everything that reminds of a trip on this device: reminders, watches and the Live Activity.
+    private static func endAlerts(for trip: SavedTrip, in trips: TripStore) async {
         GetOffAlerts.forget(trip.id)
         RideWatch.shared.forget(trip.id)
         RunSwitchWatch.shared.forget(trip.id)
         RerouteNotifier.forget(trip.id)
-        RideEstimator.shared.forget()
         LeaveReminder.cancel(trip.id)
         GetOffReminder.cancelAll(trip.itinerary)
+        DelayNotifier.tidy(trips)
         await LiveTripActivity.end(trip.id)
+    }
+
+    /// Trips that came from another device are refreshed once for live times and walking directions, this many at most.
+    private static let cloudRefreshes = 5
+
+    /// Another device changed trips through iCloud (#498): what reminds of them here follows, as if it had been done here.
+    static func follow(cloud changes: CloudTripChanges, in trips: TripStore) async {
+        for trip in changes.removed { await endAlerts(for: trip, in: trips) }
+        for (old, new) in changes.replaced {
+            let reminded = await LeaveReminder.isScheduled(old.id)
+            LeaveReminder.cancel(old.id)
+            GetOffReminder.cancelAll(old.itinerary)
+            RerouteNotifier.forget(old.id)
+            if reminded { _ = await LeaveReminder.schedule(new) }
+            await LiveTripActivity.update(new)
+        }
+        let fresh = (changes.added + changes.replaced.map(\.new)).sorted { $0.startTime < $1.startTime }
+        for trip in fresh.prefix(cloudRefreshes) where !trip.itinerary.id.isEmpty || trip.itinerary.builtFrom != nil {
+            guard let current = trips.trip(trip.id),
+                  let live = try? await TripRefreshCoordinator.shared.refresh(route: current.itinerary) else { continue }
+            guard trips.update(current, with: live), let updated = trips.trip(trip.id) else { continue }
+            // Reminders set from the timetable move with the live times; the next refresh sees no difference any more.
+            await follow(current, to: updated)
+            await DelayNotifier.follow(updated, in: trips)
+        }
     }
 }

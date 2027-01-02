@@ -80,6 +80,14 @@ data class PlanVia(val name: String, val stopId: String, val stayMinutes: Int = 
         /** MOTIS `/plan` takes at most two via stops (iOS PlanStops.maxVias). */
         const val MAX = 2
 
+        /** Keep a visible entry even when the next stop needs the section editor. */
+        data class StopEntry(val title: String, val inSections: Boolean)
+        fun nextStopEntry(vias: List<PlanVia>): StopEntry = when {
+            vias.size >= MAX -> StopEntry(L10n.t("Add stop"), true)
+            vias.isEmpty() -> StopEntry(L10n.t("Add stop"), false)
+            else -> StopEntry(L10n.t("Stop in between") + " " + (vias.size + 1), false)
+        }
+
         val stayChoices = listOf(0, 5, 10, 15, 30, 60, 120, 180)
 
         /** The query items for the stops in between, in order: comma-separated `via` and `viaMinimumStay` (MOTIS `explode: false`). */

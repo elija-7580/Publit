@@ -56,6 +56,17 @@ object GetOffWatch {
         return value >= milestone && value < exit + 0.001
     }
 
+    /** Without GPS the approach begins halfway along the last run. Keep the clock reminder. */
+    fun isDueEstimated(alert: GetOffAlert, progress: TripProgress, stopCount: Int): Boolean {
+        if (!alert.usesLocation || stopCount < 2) return false
+        if (alert != GetOffAlert.APPROACHING) return isDue(alert, progress, stopCount, null)
+        return when (progress) {
+            is TripProgress.AtStop -> progress.index == stopCount - 1
+            is TripProgress.Between -> progress.index == stopCount - 2 && progress.fraction >= 0.5
+            else -> false
+        }
+    }
+
     /** "Get off at Odeonsplatz (next stop)" / "… in 2 stops". */
     fun message(exit: String, stopsLeft: Int): String = when {
         stopsLeft <= 0 -> L10n.f("Get off here: %@", exit)

@@ -146,7 +146,9 @@ final class TripStore {
     @discardableResult
     func insert(_ trip: SavedTrip) -> SavedTrip {
         if let i = trips.firstIndex(where: { $0.id == trip.id }) {
+            let cloudId = trips[i].cloudId // only this device knows it
             trips[i] = trip
+            trips[i].cloudId = cloudId
         } else if let same = saved(trip.itinerary) {
             return same
         } else {
@@ -194,6 +196,14 @@ final class TripStore {
         if let active = activeTripId, let trip = trip(active), !next.contains(where: { $0.id == active }) { next.append(trip) }
         guard next != trips else { return }
         trips = next
+        persist()
+    }
+
+    /// Saved trips after an iCloud sync (`ICloudSync`, #498); the merge has left the started trip and past ones alone.
+    func applyCloud(_ newTrips: [SavedTrip]) {
+        let kept = Set(newTrips.map(\.id))
+        if !pendingRemoval.isSubset(of: kept) { pendingRemoval = pendingRemoval.intersection(kept) }
+        trips = newTrips
         persist()
     }
 

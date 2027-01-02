@@ -60,6 +60,8 @@ data class MapRegion(val center: LatLon, val latSpan: Double, val lonSpan: Doubl
 
 /** Where a map looks (GoogleCamera on iOS). */
 sealed class MapCamera {
+    /** Preserve the gesture's camera while map data changes. A later follow even at the same fix moves again. */
+    data object Hold : MapCamera()
     data class Fit(val points: List<LatLon>) : MapCamera()
     data class Around(val center: LatLon, val meters: Double) : MapCamera()
     /** Following you, the map turned so that ahead is up ("Turn the map with you"). */
@@ -79,6 +81,7 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
               compassBottom: androidx.compose.ui.unit.Dp? = null) {
     val context = LocalContext.current
     val dark = LocalInk.current.dark
+    val appearance = remember(base, dark) { MapAppearance(base, dark) }
     val holder = remember { MapHolder(context) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
@@ -97,8 +100,8 @@ fun PublitMap(content: MapContent, camera: MapCamera, modifier: Modifier = Modif
     AndroidView({ holder.view }, modifier.then(if (description != null) Modifier.semantics { contentDescription = description } else Modifier)) {
         holder.inset((bottomInset.value * holder.density).toInt())
         holder.compass(compassBottom?.let { (it.value * holder.density).toInt() })
-        holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion; holder.base = base
-        holder.update(content, camera, dark, moving)
+        holder.onTap = onTap; holder.onTapAt = onTapAt; holder.onUserMove = onUserMove; holder.onLongPress = onLongPress; holder.onRegion = onRegion
+        holder.update(content, camera, appearance, moving)
         holder.showRailNetwork(railNetwork)
     }
 }
@@ -124,6 +127,16 @@ private val SATELLITE = """{"version":8,"glyphs":"https://tiles.openfreemap.org/
    "attribution":"Sentinel-2 cloudless – https://s2maps.eu by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2020)"}},
  "layers":[{"id":"background","type":"background","paint":{"background-color":"#0b1a24"}},{"id":"eox","type":"raster","source":"eox"}]}""".trimIndent()
 
+/** Changing the base alone must refresh the map even when camera, data and night mode stay the same. */
+internal data class MapAppearance(val base: String, val dark: Boolean) {
+    val url = when {
+        base == "satellite" -> SATELLITE
+        dark -> "https://tiles.openfreemap.org/styles/dark"
+        base == "standard" -> "https://tiles.openfreemap.org/styles/liberty"
+        else -> "https://tiles.openfreemap.org/styles/positron"
+    }
+}
+
 private class MapHolder(ctx: Context) {
     val view: MapView
     private var map: MapLibreMap? = null
@@ -134,7 +147,8 @@ private class MapHolder(ctx: Context) {
     private var moving: List<MapContent.Dot> = emptyList()
     private var camera: MapCamera? = null
     private var shownCamera: MapCamera? = null
-    private var dark = false
+    private var appearance = MapAppearance("muted", false)
+    private val dark get() = appearance.dark
     private var destroyed = false
     /** A finger moves the map: the vehicles wait (they were redrawn twice a second mid-pan, which stuttered). */
     private var gesture = false
@@ -219,9 +233,6 @@ private class MapHolder(ctx: Context) {
         s.getLayer("pub-rail")?.setProperties(P.visibility(if (railNetwork) Property.VISIBLE else Property.NONE))
     }
 
-    /** "muted" (pale Transit look), "standard" (OSM Liberty) or "satellite" (Sentinel-2 imagery), as MapBase on iOS. */
-    var base = "muted"
-
     init {
         MapLibre.getInstance(ctx)
         // OpenGL ES build of MapLibre (android-sdk-opengl), not Vulkan (Publit#187): taking a map away blocks the
@@ -292,22 +303,17 @@ private class MapHolder(ctx: Context) {
         map = null; style = null
     }
 
-    fun update(content: MapContent, camera: MapCamera, dark: Boolean, moving: List<MapContent.Dot> = emptyList()) {
-        val changed = content != this.content || dark != this.dark
+    fun update(content: MapContent, camera: MapCamera, appearance: MapAppearance, moving: List<MapContent.Dot> = emptyList()) {
+        val changed = appearance != this.appearance || content != this.content
         val moved = moving !== this.moving
-        this.content = content; this.camera = camera; this.dark = dark; this.moving = moving
+        this.content = content; this.camera = camera; this.appearance = appearance; this.moving = moving
         if (changed || camera != shownCamera) refresh()
         else if (moved && !gesture) style?.let { s -> runCatching { drawMoving(s) } }
     }
 
     private fun refresh() {
         val m = map ?: return
-        val url = when {
-            base == "satellite" -> SATELLITE
-            dark -> "https://tiles.openfreemap.org/styles/dark"
-            base == "standard" -> "https://tiles.openfreemap.org/styles/liberty"
-            else -> "https://tiles.openfreemap.org/styles/positron"
-        }
+        val url = appearance.url
         if (url != styleUrl) {
             styleUrl = url
             style = null
@@ -457,6 +463,7 @@ private class MapHolder(ctx: Context) {
         }
         val update = runCatching {
             when (cam) {
+                MapCamera.Hold -> null
                 is MapCamera.Fit -> {
                     val pts = cam.points
                     when {
@@ -498,7 +505,7 @@ fun lineStroke(style: io.github.elija7580.publit.data.RouteStyled, dark: Boolean
 fun RouteMap(it: io.github.elija7580.publit.data.Itinerary, modifier: Modifier = Modifier) {
     val ink = LocalInk.current
     val ahead = if (ink.dark) Color(0xFF409CFF) else Color(0xFF0A7CFF)
-    val content = remember(it.routeKey, ink.dark) {
+    val content = remember(it, ink.dark) {
         val dots = ArrayList<MapContent.Dot>()
         it.legs.filter { l -> l.isTransit }.drop(1).forEach { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 10f, 2f) }
         it.legs.firstOrNull()?.let { l -> dots += MapContent.Dot(l.from.coordinate, Color.White, ink.ink, 16f, 4f) }
@@ -507,6 +514,6 @@ fun RouteMap(it: io.github.elija7580.publit.data.Itinerary, modifier: Modifier =
         DisruptionMarks.add(MapContent(it.legs.map { l -> MapContent.Line(l.mapPath, if (l.isTransit) lineStroke(l, ink.dark) else ahead, if (l.isTransit) 5f else 4f) }, dots),
             io.github.elija7580.publit.data.DisruptionMap.of(it), ink)
     }
-    val frame = remember(it.routeKey) { MapCamera.Fit(it.legs.flatMap { l -> l.mapPath + listOf(l.from.coordinate, l.to.coordinate) }) }
+    val frame = remember(it) { MapCamera.Fit(it.legs.flatMap { l -> l.mapPath + listOf(l.from.coordinate, l.to.coordinate) }) }
     PublitMap(content, frame, modifier, io.github.elija7580.publit.core.L10n.t("Trip overview"))
 }

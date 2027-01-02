@@ -125,6 +125,17 @@ interface RouteStyled {
         get() = LineColors.resolve(routeColor, routeTextColor, ModeStyle.fallbackHex(this))
 }
 
+/** Transitous sends every remaining stop. Keep only the first three names for a departure
+ * and its offline copy, as in iOS UpcomingStops. */
+object UpcomingStopsSerializer : KSerializer<List<String>> {
+    @Serializable private data class Named(val name: String? = null)
+    private val stops = ListSerializer(Named.serializer())
+    override val descriptor: SerialDescriptor get() = stops.descriptor
+    override fun deserialize(decoder: Decoder) = stops.deserialize(decoder).asSequence()
+        .mapNotNull { TransitLabels.clean(it.name) }.take(3).toList()
+    override fun serialize(encoder: Encoder, value: List<String>) = stops.serialize(encoder, value.take(3).map(::Named))
+}
+
 @Serializable
 data class StopTime(
     val place: Place,
@@ -143,6 +154,8 @@ data class StopTime(
     val directionId: String? = null,
     val tripTo: SegmentStop? = null,
     val liveSource: String? = null,
+    @Serializable(with = UpcomingStopsSerializer::class)
+    val nextStops: List<String> = emptyList(),
 ) : RouteStyled {
     override val brandAgency: String? get() = agencyName
     override val brandTripId: String? get() = tripId
@@ -152,6 +165,12 @@ data class StopTime(
     /** By the timetable time: a new delay must not turn a row into a different row. */
     val id: String get() = "$tripId|${place.stopId ?: place.name}|${(scheduledDepartureTime ?: departureTime).epochSecond}"
     val directionName: String? get() = TransitLabels.clean(headsign)
+    val nextStopName: String?
+        get() {
+            val own = TransitLabels.identity(place.name)
+            val next = nextStops.firstOrNull { TransitLabels.identity(it) != own } ?: return null
+            return next.takeUnless { TransitLabels.identity(it) == directionName?.let(TransitLabels::identity) }
+        }
     val isCancelled: Boolean get() = cancelled == true || tripCancelled == true || place.cancelled == true
     val delayMinutes: Int
         get() {

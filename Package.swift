@@ -40,6 +40,7 @@ var core = [
     "Models/StationPlatforms.swift",
     "Models/StationPlan.swift",
     "Models/ChangeWatch.swift",
+    "Models/DelayWatch.swift",
     "Models/TripProgress.swift",
     "Models/WalkGuide.swift",
     "Models/StationExits.swift",
@@ -47,6 +48,7 @@ var core = [
     "Models/ExitAdvice.swift",
     "Models/TripGuide.swift",
     "Models/TripTiles.swift",
+    "Models/TripPhase.swift",
     "Models/RideGlance.swift",
     "Models/GetOffWatch.swift",
     "Models/RideCheck.swift",
@@ -55,6 +57,7 @@ var core = [
     "Models/RunSwitch.swift",
     "Models/TripTrace.swift",
     "Models/MapLayers.swift",
+    "Models/MapAtTop.swift",
     "Models/MapTiles.swift",
     "Models/VehicleIcons.swift",
     "Views/Map/VehicleIconArt.swift",
@@ -89,6 +92,7 @@ var core = [
     "Stores/NearbyPrefs.swift",
     "Stores/FavoritesStore.swift",
     "Stores/CloudSync.swift",
+    "Stores/CloudTrips.swift",
     "Stores/PlanModel.swift",
     "Stores/SectionPlanModel.swift",
     "Stores/SectionPlanDrafts.swift",
@@ -161,6 +165,7 @@ var core = [
     "Tickets/WalletPassImport.swift",
     "Tickets/WalletPassUpdates.swift",
     "Account/PublitAccount.swift",
+    "Account/RideBeta.swift",
 ]
 
 #if os(macOS)

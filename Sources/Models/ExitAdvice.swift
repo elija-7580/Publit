@@ -46,10 +46,22 @@ extension ExitAdvice {
     /// Only rides that stop at a platform in a station: metro and trains.
     static func applies(to ride: Leg) -> Bool { ride.isTransit && StationExits.stationModes.contains(ride.mode) }
 
-    /// How far (metres, along the direction of travel) the way out must be from where the train stops
+    /// The platforms a train may stop at there, from OpenStreetMap; empty: not known. The app sets it to
+    /// `StationPlatforms.shared` at launch; the watch and the widgets, built without that file, keep none.
+    nonisolated(unsafe) static var platformLookup: (Place) -> [PlatformOutline] = { _ in [] }
+
+    /// How far (metres, along the direction of travel) the way out must be from the middle of the platform
     /// to be "front" or "back"; within `middleBand` it is the middle, in between it is not said.
     static let endBand = 25.0
     static let middleBand = 10.0
+    /// The same as shares of half the platform's length, for platforms that are known: the middle third is
+    /// "middle", the outer quarters are "front" and "back".
+    static let middleShare = 1.0 / 3
+    static let endShare = 0.5
+    /// A platform turned further than this from the direction of travel belongs to another line.
+    static let maxPlatformTurn = 30.0
+    /// Stairs further to the side of the platform's line than this are not its stairs.
+    static let maxStairsAside = 30.0
     /// Further than this from the stop, a point is not on this platform.
     static let maxReach = 400.0
     /// The walk leaves the platform within this distance, else it is not the platform's stairs.
@@ -57,12 +69,15 @@ extension ExitAdvice {
 
     /// The advice for the ride at `index`, or nil when there is nothing to say. `corrected`: with the
     /// user's own "Not right?" correction for this station, line and direction (false: what Publit works out).
-    static func forRide(_ index: Int, in legs: [Leg], exits: StationExits = .shared, corrected: Bool = true) -> ExitAdvice? {
+    /// `platforms`: where a place's platforms come from (tests).
+    static func forRide(_ index: Int, in legs: [Leg], exits: StationExits = .shared, corrected: Bool = true,
+                        platforms: (Place) -> [PlatformOutline] = platformLookup) -> ExitAdvice? {
         guard let ride = legs[safe: index], applies(to: ride) else { return nil }
         // Worked out on the iPhone and sent along (the watch gets no walking directions).
         if let sent = ride.exitAdvice { return sent.isEmpty ? nil : sent }
         var advice = ExitAdvice(part: nil)
-        var target: LatLon?
+        var target: LatLon?, stairs: LatLon?
+        var nextTrain: Leg?
         if let walk = legs[safe: index + 1], !walk.isTransit {
             let route = WalkRoute(leg: walk, exits: exits)
             if StationExits.leavesStation(legs, at: index + 1) {
@@ -73,14 +88,23 @@ extension ExitAdvice {
             } else {
                 advice.forChange = legs[safe: index + 2]?.isTransit ?? false
             }
-            target = leavesPlatform(route) ?? route.exitDoor?.point
-            if target == nil, advice.forChange, let next = legs[safe: index + 2] { target = next.from.coordinate }
+            stairs = leavesPlatform(route)
+            target = stairs ?? route.exitDoor?.point
+            if target == nil, advice.forChange { nextTrain = legs[safe: index + 2] }
         } else if let next = legs[safe: index + 1], next.isTransit {
             // Same platform or across it: the next train's stop.
             advice.forChange = true
-            target = next.from.coordinate
+            nextTrain = next
         }
-        if let target { advice.part = part(arriving: ride, towards: target) }
+        if let target {
+            let own = platforms(ride.to)
+            let floor = legs[safe: index + 1]?.steps?.first?.fromLevel
+            if !misled(stairs, from: floor, platforms: own) { advice.part = part(arriving: ride, towards: [target], platforms: own) }
+        } else if let nextTrain {
+            // Across the platform every door is as good: only an end is worth saying.
+            let p = part(arriving: ride, towards: middles(ofNext: nextTrain, platforms: platforms), platforms: platforms(ride.to))
+            advice.part = p == .middle ? nil : p
+        }
         if corrected, let key = correctionKey(index, in: legs), let own = exits.correctedPart(key) {
             advice.part = own
             advice.partSaved = true
@@ -186,28 +210,135 @@ extension ExitAdvice {
         return nil
     }
 
-    /// Which part of the train stops nearest `target`: the direction of travel comes from the last
-    /// stretch of the ride's shape, and `target` is measured along it from where the train stops.
-    static func part(arriving ride: Leg, towards target: LatLon) -> Part? {
-        let stop = ride.to.coordinate
+    /// Whether the walk's first stairs are not the platform's: it starts on another floor, or the stairs are beside the
+    /// platform (BER RB24: the router starts above the platform and climbs a stair 54 m to its side).
+    private static func misled(_ stairs: LatLon?, from floor: Double?, platforms: [PlatformOutline]) -> Bool {
+        guard let stairs else { return false }
+        return platforms.contains { p in
+            if let floor, let level = p.level, floor != level { return true }
+            return (p.aside(stairs) ?? 0) > maxStairsAside
+        }
+    }
+
+    /// Whether the feed's stop point can stand for the middle of the train when the platform is not known: metro
+    /// trains fill their platform, and the point lies near its middle. On a railway platform it is often at one
+    /// end, more than 100 m from the middle (Heerenveen, Leeuwarden, Krems; Publit#289).
+    static func stopIsTheMiddle(_ ride: Leg) -> Bool { ride.mode == "SUBWAY" }
+
+    /// Whether the ride's advice needs its platform from OpenStreetMap (`StationPlatforms.load`).
+    static func needsPlatform(_ index: Int, in legs: [Leg], exits: StationExits = .shared) -> Bool {
+        guard let ride = legs[safe: index], applies(to: ride), !stopIsTheMiddle(ride), let next = legs[safe: index + 1] else { return false }
+        if next.isTransit { return true }
+        if legs[safe: index + 2]?.isTransit == true, !StationExits.leavesStation(legs, at: index + 1) { return true }
+        let route = WalkRoute(leg: next, exits: exits)
+        return leavesPlatform(route) != nil || route.exitDoor != nil
+    }
+
+    /// Where the next train stands: the middle of its platform. Empty when it is a railway platform nobody mapped.
+    private static func middles(ofNext next: Leg, platforms: (Place) -> [PlatformOutline]) -> [LatLon] {
+        let known = applies(to: next) ? platforms(next.from).compactMap(\.middle) : []
+        if !known.isEmpty { return known }
+        return applies(to: next) && !stopIsTheMiddle(next) ? [] : [next.from.coordinate]
+    }
+
+    /// The direction of travel where the train stops, from the last stretch of the ride's shape.
+    static func heading(arriving ride: Leg) -> Double? {
         let path = ride.legGeometry.coordinates
         // Where the train stops on its shape, not the shape's last point: some shapes run on past the
         // stop and jump back to it, which turned front and back around (NS, Publit#289).
-        let arrival = PathGeometry.firstPass(stop, on: path) ?? PathGeometry.length(path)
+        let arrival = PathGeometry.firstPass(ride.to.coordinate, on: path) ?? PathGeometry.length(path)
         guard path.count >= 2, arrival > 20,
               let before = PathGeometry.point(at: max(0, arrival - 120), on: path),
               let end = PathGeometry.point(at: arrival, on: path),
               before.distance(to: end) > 10 else { return nil }
-        let heading = PathGeometry.bearing(before, end)
-        let d = stop.distance(to: target)
-        guard d <= maxReach else { return nil }
-        // Right where the train stops (or no shape to tell): nothing worth saying.
-        guard d >= middleBand else { return nil }
-        let ahead = d * cos(PathGeometry.turn(from: heading, to: PathGeometry.bearing(stop, target)) * .pi / 180)
+        return PathGeometry.bearing(before, end)
+    }
+
+    /// Which part of the train stops nearest `target`, measured along the direction of travel from the middle of
+    /// the platform. Without a platform only a metro's stop point is good enough; otherwise nothing is said.
+    static func part(arriving ride: Leg, towards target: LatLon, platforms: [PlatformOutline] = []) -> Part? {
+        part(arriving: ride, towards: [target], platforms: platforms)
+    }
+
+    /// With several possible targets or platforms (no track in the data) only what holds for all of them.
+    static func part(arriving ride: Leg, towards targets: [LatLon], platforms: [PlatformOutline]) -> Part? {
+        guard !targets.isEmpty, let heading = heading(arriving: ride) else { return nil }
+        let stop = ride.to.coordinate
+        let spans = platforms.compactMap { $0.span(from: stop, heading: heading) }
+        guard !spans.isEmpty || stopIsTheMiddle(ride) else { return nil }
+        let parts: [Part?] = targets.flatMap { target -> [Part?] in
+            let d = stop.distance(to: target)
+            guard d <= maxReach else { return [nil] }
+            let ahead = PathGeometry.ahead(of: stop, heading: heading, to: target)
+            // Right where the train stops: nothing worth saying.
+            if spans.isEmpty { return [d >= middleBand ? partFromStop(ahead) : nil] }
+            return spans.map { partOnPlatform(ahead - $0.middle, half: $0.half) }
+        }
+        guard let first = parts.first, parts.allSatisfy({ $0 == first }) else { return nil }
+        return first
+    }
+
+    private static func partFromStop(_ ahead: Double) -> Part? {
         if ahead >= endBand { return .front }
         if ahead <= -endBand { return .back }
-        if abs(ahead) <= middleBand { return .middle }
-        return nil
+        return abs(ahead) <= middleBand ? .middle : nil
+    }
+
+    private static func partOnPlatform(_ ahead: Double, half: Double) -> Part? {
+        if abs(ahead) <= max(middleBand, half * middleShare) { return .middle }
+        guard abs(ahead) >= max(endBand, half * endShare) else { return nil }
+        return ahead > 0 ? .front : .back
+    }
+}
+
+/// A platform a train may stop at: the ends of its sections ("2A" and "2B" are track 2).
+struct PlatformOutline: Equatable, Sendable {
+    let ends: [LatLon]
+    /// Its floor in OpenStreetMap, where mapped.
+    var level: Double? = nil
+    /// Shorter is a mapping fragment, longer two platforms with the same sign.
+    static let lengths = 40.0...500.0
+
+    /// The two ends furthest apart.
+    private var tips: (LatLon, LatLon)? {
+        PathGeometry.farthest(ends).flatMap { Self.lengths.contains($0.distance(to: $1)) ? ($0, $1) : nil }
+    }
+
+    var middle: LatLon? {
+        tips.map { LatLon(lat: ($0.lat + $1.lat) / 2, lon: ($0.lon + $1.lon) / 2) }
+    }
+
+    /// Metres from its line (run on past both ends) to `p`.
+    func aside(_ p: LatLon) -> Double? {
+        tips.map { a, b in
+            a.distance(to: p) * abs(sin(PathGeometry.turn(from: PathGeometry.bearing(a, b), to: PathGeometry.bearing(a, p)) * .pi / 180))
+        }
+    }
+
+    /// Its middle and half its length in metres along the direction of travel, seen from the stop point;
+    /// nil when it lies across that direction.
+    func span(from stop: LatLon, heading: Double) -> (middle: Double, half: Double)? {
+        guard let (a, b) = tips else { return nil }
+        let turn = abs(PathGeometry.turn(from: heading, to: PathGeometry.bearing(a, b)))
+        guard min(turn, 180 - turn) <= ExitAdvice.maxPlatformTurn else { return nil }
+        let x = PathGeometry.ahead(of: stop, heading: heading, to: a), y = PathGeometry.ahead(of: stop, heading: heading, to: b)
+        return ((x + y) / 2, abs(x - y) / 2)
+    }
+}
+
+extension PathGeometry {
+    /// Metres from `p` to `target` along `heading` (behind: negative).
+    static func ahead(of p: LatLon, heading: Double, to target: LatLon) -> Double {
+        p.distance(to: target) * cos(turn(from: heading, to: bearing(p, target)) * .pi / 180)
+    }
+
+    /// The two points furthest apart.
+    static func farthest(_ points: [LatLon]) -> (LatLon, LatLon)? {
+        var best: (a: LatLon, b: LatLon, d: Double)?
+        for (i, a) in points.enumerated() {
+            for b in points[(i + 1)...] where a.distance(to: b) > best?.d ?? 0 { best = (a, b, a.distance(to: b)) }
+        }
+        return best.map { ($0.a, $0.b) }
     }
 }
 

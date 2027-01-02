@@ -8,6 +8,11 @@ import io.github.elija7580.publit.data.GuideStep
 import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
+import io.github.elija7580.publit.data.PathGeometry
+import io.github.elija7580.publit.data.PlanResponse
+import io.github.elija7580.publit.data.TransitousClient
+import io.github.elija7580.publit.data.WalkManeuver
+import io.github.elija7580.publit.data.WalkRoute
 import io.github.elija7580.publit.data.TripGuide
 import io.github.elija7580.publit.data.TripProgress
 import org.junit.Assert.assertEquals
@@ -43,5 +48,38 @@ class GuideCueDelayTest {
         assertEquals(GuideCue.Kind.GET_OFF, cue.kind)
         assertEquals("Get off here: S2", cue.text)
         assertEquals("Get off at S2", GetOffWatch.title("S2"))
+    }
+
+    /** CityGuideTests.testCuesComeInOrderOfImportance, including the U4 to U6 platform change. */
+    @Test fun platformFirstThenTheTurnWithinThirtyMetres() {
+        val trip = TransitousClient().json.decodeFromString(PlanResponse.serializer(),
+            java.io.File("../../Tests/Fixtures/plan_walk_steps.json").readText()).itineraries.first()
+        val steps = TripGuide.steps(trip)
+        val wait = steps.first { it.kind == GuideStep.Kind.WAIT && it.legIndex == 3 }
+        val at = trip.legs[3].startTime.minusSeconds(90)
+        val plain = TripGuide.cue(wait, trip, at, null)!!
+        assertEquals(GuideCue.Kind.STAGE, plain.kind)
+        assertTrue(plain.text.contains("U6"))
+        val moved = trip.copy(legs = trip.legs.mapIndexed { i, leg ->
+            if (i == 3) leg.copy(from = leg.from.copy(track = "52")) else leg
+        })
+        val platform = TripGuide.cue(wait, moved, at, null)!!
+        assertEquals(GuideCue.Kind.PLATFORM, platform.kind)
+        assertEquals("Platform change: U6 now leaves from platform 52.", platform.text)
+        val ride = steps.first { it.kind == GuideStep.Kind.RIDE && it.legIndex == 1 }
+        assertEquals(GuideCue.Kind.PLATFORM, TripGuide.cue(ride, moved, trip.legs[1].startTime, TripProgress.NotStarted)?.kind)
+
+        val walk = steps.first { it.kind == GuideStep.Kind.WALK && it.legIndex == 4 }
+        val leg = trip.legs[4]
+        val route = WalkRoute(leg)
+        val turn = route.maneuvers.drop(1).first { it.kind != WalkManeuver.Kind.ARRIVE }
+        val p = PathGeometry.point(maxOf(0.0, turn.along - 15), route.path)!!
+        val pos = route.position(p)!!
+        fun cue(here: WalkRoute.Position) = TripGuide.cue(walk, trip, leg.startTime, null, route, here)!!
+        assertEquals(GuideCue.Kind.TURN, cue(pos).kind)
+        assertEquals("turn|4|1", cue(pos).key)
+        assertEquals(cue(pos).key, cue(pos.copy(toNext = 30.0)).key)
+        assertEquals(GuideCue.Kind.STAGE, cue(pos.copy(toNext = 30.1)).kind)
+        assertEquals(GuideCue.Kind.STAGE, cue(pos.copy(index = route.maneuvers.lastIndex - 1, toNext = 10.0)).kind)
     }
 }

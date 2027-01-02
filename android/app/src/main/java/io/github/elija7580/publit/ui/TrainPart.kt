@@ -37,6 +37,7 @@ import io.github.elija7580.publit.data.ExitAdvice
 import io.github.elija7580.publit.data.ExitAdviceCorrections
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.StationExits
+import io.github.elija7580.publit.data.StationPlatforms
 import io.github.elija7580.publit.data.WalkRoute
 import io.github.elija7580.publit.data.WishesClient
 import kotlinx.coroutines.Dispatchers
@@ -62,7 +63,9 @@ fun TrainPartGlyph(part: ExitAdvice.Part, modifier: Modifier = Modifier) {
 fun BoardingHint(legs: List<Leg>, rideIndex: Int) {
     val ink = LocalInk.current
     val version by ExitAdviceCorrections.version.collectAsState()
-    val advice = remember(legs, rideIndex, version) { ExitAdvice.forRide(rideIndex, legs) } ?: return
+    val exits by StationExits.version.collectAsState()
+    val platforms by StationPlatforms.version.collectAsState()
+    val advice = remember(legs, rideIndex, version, exits, platforms) { ExitAdvice.forRide(rideIndex, legs) } ?: return
     val part = advice.part ?: return
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }

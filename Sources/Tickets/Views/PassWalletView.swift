@@ -74,8 +74,8 @@ struct PassWalletView: View {
                     .padding(.top, 8)
                     .accessibilityIdentifier("passArchive")
                 }
-                // Buying tickets will live here; until then its place is held (Elijá, 10 Dec 2026).
-                SoonBanner(title: L10n.t("Buy tickets in Publit"), systemImage: "cart").padding(.top, 8)
+                // Test builds show the trial here, release builds keep the placeholder.
+                RideBetaEntry().padding(.top, 8)
             }
             .padding()
         }
@@ -111,7 +111,7 @@ struct PassWalletView: View {
                 if !typeSize.isAccessibilitySize { addTicket }
             }
             .frame(maxHeight: .infinity)
-            SoonBanner(title: L10n.t("Buy tickets in Publit"), systemImage: "cart")
+            RideBetaEntry()
                 .padding(.horizontal).padding(.bottom, 12)
         }
     }

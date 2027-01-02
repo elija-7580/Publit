@@ -48,7 +48,9 @@ class PublitApplication : Application() {
         // v2: with exit names and doors without a sign (v1 kept numbered ones only).
         java.io.File(cacheDir, "station-exits-v1.json").delete()
         io.github.elija7580.publit.data.StationExits.cacheFile = java.io.File(cacheDir, "station-exits-v2.json")
-        io.github.elija7580.publit.data.StationPlatforms.cacheFile = java.io.File(cacheDir, "station-platforms-v1.json")
+        // v2: with the ends of the platforms (v1 had their middle only).
+        java.io.File(cacheDir, "station-platforms-v1.json").delete()
+        io.github.elija7580.publit.data.StationPlatforms.cacheFile = java.io.File(cacheDir, "station-platforms-v2.json")
         io.github.elija7580.publit.data.StationExits.prefs = getSharedPreferences("publit", MODE_PRIVATE)
         runCatching { io.github.elija7580.publit.notify.TripNotifications.channels(this) }
         Fmt.timePattern = if (DateFormat.is24HourFormat(this)) "HH:mm" else "h:mm a"
@@ -61,6 +63,10 @@ class PublitApplication : Application() {
         // Notices from Publit to everyone: the cached file now, a fresh one at most every three hours.
         io.github.elija7580.publit.data.PublitNoticeStore.init(this)
         Thread { runCatching { io.github.elija7580.publit.data.PublitNoticeStore.refreshIfNeeded() } }.start()
+        // A departure followed on the lock screen has its own lifecycle, independent of the live bar.
+        kotlinx.coroutines.MainScope().launch {
+            io.github.elija7580.publit.notify.DepartureNotifications.observe(this@PublitApplication)
+        }
         // The Publit account (optional); saved places, connections and trips go to it only when the person switched it on.
         io.github.elija7580.publit.data.AccountStore.init(this, favorites, trips)
         // Back in the app: what other phones saved meanwhile (only with sync on, at most once a minute).
@@ -77,6 +83,8 @@ class PublitApplication : Application() {
                 trips.state.map { it.trips }.distinctUntilChanged()) { a, b -> a to b }
                 .drop(1).collect { io.github.elija7580.publit.data.AccountStore.syncSoon() }
         }
+        // Delay messages for saved trips (#509): the next look, and old messages gone with their trip.
+        kotlinx.coroutines.MainScope().launch { io.github.elija7580.publit.notify.DelayAlerts.observe(this@PublitApplication) }
         // Long-press on the app icon: Home, Work and saved places (iOS Siri "Route home").
         kotlinx.coroutines.MainScope().launch {
             favorites.state.map { it.items }.distinctUntilChanged().collect {

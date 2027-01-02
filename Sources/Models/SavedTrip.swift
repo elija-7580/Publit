@@ -1,6 +1,7 @@
 import Foundation
 
-/// A connection the user saved (e.g. "Friday 18:12 to Bari airport"). Stored on the device only.
+/// A connection the user saved (e.g. "Friday 18:12 to Bari airport"). Stored on the device; upcoming ones also in
+/// the person's own iCloud when they turned that on (`CloudTrips`).
 struct SavedTrip: Codable, Identifiable, Hashable, Sendable {
     let id: String
     var itinerary: Itinerary
@@ -13,6 +14,9 @@ struct SavedTrip: Codable, Identifiable, Hashable, Sendable {
     /// Arrival at the destination by the timetable when the trip was saved. Kept when the trip gets a
     /// new connection (missed change), so "Lost time" (#321) counts what the missed change cost.
     var plannedArrival: Date? = nil
+    /// The trip's ID in iCloud when it is not its own (#498): the same route was saved on two devices, and each
+    /// keeps the ID its reminders and tickets point to.
+    var cloudId: String? = nil
 
     var startTime: Date { itinerary.startTime }
     var endTime: Date { itinerary.endTime }

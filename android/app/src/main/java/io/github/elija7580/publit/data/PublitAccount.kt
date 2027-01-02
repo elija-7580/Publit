@@ -82,9 +82,10 @@ typealias IsoInstant = @Serializable(with = IsoInstantSerializer::class) Instant
     val format: String? = null,
     val symbology: String? = null,
     val description: TwoLanguages? = null,
+    val test: Boolean = false,
 ) {
     val isRevoked get() = status == "revoked"
-    fun isCurrent(now: Instant = Instant.now()) = !isRevoked && !validUntil.isBefore(now)
+    fun isCurrent(now: Instant = Instant.now()) = status == "valid" && !validUntil.isBefore(now)
     /** The phone key named inside the signed ticket (`dk`), when it is bound to one. */
     val deviceKey: String? get() = LiveTicketCode.deviceKey(token)
 }
@@ -462,11 +463,11 @@ class AccountClient(private val base: String = PublitAccount.BASE) {
     val json = PublitAccount.json
 
     fun <T> get(path: String, out: KSerializer<T>, token: String? = null): T = send("GET", path, null, token, out)
-    fun <B, T> post(path: String, body: B, bodySer: KSerializer<B>, out: KSerializer<T>, token: String? = null): T =
-        send("POST", path, json.encodeToString(bodySer, body), token, out)
+    fun <B, T> post(path: String, body: B, bodySer: KSerializer<B>, out: KSerializer<T>, token: String? = null, attempt: String = java.util.UUID.randomUUID().toString()): T =
+        send("POST", path, json.encodeToString(bodySer, body), token, out, attempt)
     fun <T> post(path: String, rawBody: String, out: KSerializer<T>, token: String? = null): T = send("POST", path, rawBody, token, out)
 
-    private fun <T> send(method: String, path: String, body: String?, token: String?, out: KSerializer<T>): T {
+    private fun <T> send(method: String, path: String, body: String?, token: String?, out: KSerializer<T>, attempt: String? = null): T {
         val conn = try { URL(base + path).openConnection() as HttpURLConnection } catch (e: Exception) { throw AccountException("offline") }
         try {
             conn.requestMethod = method
@@ -475,6 +476,7 @@ class AccountClient(private val base: String = PublitAccount.BASE) {
             conn.setRequestProperty("Content-Type", "application/json")
             conn.setRequestProperty("Accept-Language", Locale.getDefault().language)
             token?.let { conn.setRequestProperty("Authorization", "Bearer $it") }
+            if (body != null) conn.setRequestProperty("Idempotency-Key", attempt ?: java.util.UUID.randomUUID().toString())
             if (body != null) { conn.doOutput = true; conn.outputStream.use { it.write(body.toByteArray()) } }
             val status = conn.responseCode
             val text = (if (status in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()

@@ -2,6 +2,20 @@
 
 > Since 06.12.2026 the Android app lives in the Publit repository (`android/`, formerly `android-native/` in Publit-Android on branch `native-android`). The iOS sources are next to it in `../Sources/`, the string catalog is `../Sources/Shared/Localizable.xcstrings` (no `upstream/IOS_COMMIT` any more: entries below that mention it are history). Old issue and PR numbers without a repository name refer to Publit-Android.
 
+## 31 December 2026 · Google Play closed tests
+
+Phone build 1.3.24 (1004024) includes the saved list and route transitions from #504
+and the startup, search, map and offline changes from #505. Wear OS uses its own test
+track and build number. The shared update notes include builds 188 and 189.
+
+## Community wishes · 31.12.2026
+
+- #501. Category pins keep the OSM element type and ID. Place details show the original opening_hours value when present, linked attribution and an editor link for that exact element.
+- #502. After two stops, Add stop continues in Plan in sections with the existing stops and stays. Cancelling the picker leaves the previous route intact.
+
+
+With both Bike & Ride and Bike on board selected, Plan offers walking and personal cycling on both sides of transit (#500). Sharing stays saved but is omitted for that trip. Turn carriage off to leave the bike at the station.
+
 ## Motion · 29.12.2026
 
 - `BevelSegmented` moves one key, including RTL. `RouteTransition` opens and closes Plan and Go now details with a short scale and directional slide. Live detail updates keep the same screen.
@@ -11,6 +25,64 @@
 Goal: Publit for Android as a native Kotlin + Jetpack Compose app, as light and fast as possible.
 The iOS app (Swift, `Sources/Publit/`) is the reference; Android is ported feature by feature, not shared.
 The old Skip Gradle project (`Android/`) is removed; `Sources/` stays as the read-only iOS reference until porting is finished.
+
+## Paritätsprüfung vom 26.12.2026
+
+[Matrix und Reihenfolge](../docs/android-parity.md), Ausgangsvergleich 28fca84, zuletzt abgeglichen mit 98ba79f. 443 Funktionszeilen, 101 View-Gruppen im Anhang. Der alte Abschnitt „Weiterhin offen“ ist historisch. Der Guide hat bereits TilePager, BottomSheetScaffold, TripLineDiagram und eine Standortkamera. Die Zeilen 355–379 erklären die Änderungen am Guide und die verbleibenden Gerätetests. Die Nummern entsprechen FUNKTIONEN.md auf dem genannten Stand.
+- 341, 352 · Gemeinsame Auswahl der Live-Leiste ohne Vorlaufgrenze für aktive Fahrten. Leere IDs verwechseln keine Fußwege mehr. LiveBarTest mit den Swift-Fixtures.
+- 146 · Stationstafel filtert Nachbarhalte vor dem Live-Abgleich. TripStopDeparturesTest mit Marienplatz und Viktualienmarkt.
+- 278 · Durchgebundene Linien bleiben auch bei neuer Fahrt-ID eine Fahrt. ChangeChanceTest und RouteBuilderTest.
+- 386 · Unlesbare Codes zeigen einen Hinweis. TicketCodeImageTest übernimmt den EAN-Fall aus WatchCodeImageTests.
+- 185 · Keine Fahrzeugsprünge zwischen Endstationen. ShapelessLinesTest mit map_trips und den Swift-Grenzen.
+- 282 · Proaktives Umplanen reserviert Budget für manuelle Suchen. PlanBudgetTest mit lokaler Antwort.
+- 342, 344 · Beim Wechsel enden alte Erinnerungen und Standortführung. Entfernen einer anderen Fahrt behält die aktive Fahrt und gemeinsame Alarme.
+- 447 · Gespeicherte Fahrten räumen beim Entfernen Erinnerungen auf und beachten die Zeitleistenwahl. RouteListTest und SavedTripDeviceTest.
+- 532 · Neue Gleise und Ausfälle lösen nach angenommenem Refresh lokale Meldungen aus. TripChangesTest mit plan_walk_steps.
+- 545 · Widget prüft Alter und Berechtigung vor der Standortnutzung. WidgetPositionTest prüft beide Grenzen und Cache-Zeit.
+- 314 · Nach dem Ausstieg keine veraltete Linie oder Resthalte. LiveTripTextTest mit Schlussfußweg aus plan_roma.
+- 312, 374 · Zusammengesetzte Fahrten behalten die Quellabschnitte. RouteBuilderTest, SectionPlanTest und RunSwitchTest prüfen Wechsel und Aktualisierung.
+- 601 · Antworten behalten ihr ursprüngliches Alter, bei 429 gibt es eine Meldung. Nearby trennt Filter und Standorte. RequestDeadlineTest deckt die Grenzen ab.
+- 207 · PlanResetTest prüft das Zurücksetzen unvollständiger Routen.
+- 293 · RouteMap aktualisiert Störungen bei unverändertem Schlüssel. DisruptionMapTest prüft den Wechsel.
+- 412 · Ticketzugriff im Guide und über Fahrtlink. TripTicketsTest prüft die Auswahl inklusive undatierter Pässe.
+- 208 · RouteNoticeTest prüft Anschlusswarnungen und Tageswechsel in Wien und UTC.
+- 296 · DirectModeTest übernimmt die drei direkten Wege aus StreetComparisonTests und prüft die Übergabe an Karten-Apps.
+- 173 · #458 als laufende Meldung pro Abfahrt mit separatem Alarm und /trip-Aktualisierung. OnBoardPlanTest prüft die Grenzen.
+- 319, 565 · Zusammengesetzte Routen behalten ihre Abschnitte auch beim Teilen. RouteBuilderTest und RunSwitchTest prüfen Wiederherstellung und Fallback.
+- 360, 375 · RideEstimateTest prüft gezählte Halte und GPS-Alter. Ein geschätzter Hinweis lässt den Zeitalarm bestehen. Tunnel und gesperrtes Display sind Gerätetests.
+- 355 · TilePager löst die Sperre auch bei Abbruch. TripTilesTest prüft leere und kombinierte Etappen.
+- 367, 482 · Umstiegshilfe mit Schalter und Karte. ChangeGuideTest prüft drei aufgezeichnete Routen.
+- 372, 377, 378 · GuideSearchTest prüft Umstieg und Ersatzwege. Zusatzsuchen nutzen PlanBudget.extra, Wechsel zeigt den Zeitvergleich.
+- 565 · StabilityTest prüft parallel eintreffende Aktualisierungen sowie fehlende Schritte und Preise im Guide und in geteilten Routen.
+- 358 · LiveTripTextTest prüft Auffrischung, Energiesparmodus und die Grenze von 25 s.
+- 362–365, 379 · GuideDetailsTest prüft Einstiegsdistanz, Ausgang, Erinnerung und markierten Ausstieg. Der Guide öffnet Fahrt- und Fahrzeugdetails.
+- 379 · Fahrtaktionen bleiben aus geteilten Routen erreichbar. OnBoardPlanTest prüft das Beenden ohne Einfluss auf eine andere aktive Fahrt.
+- 370, 371 · GuideCueDelayTest und GuideCueSpeakerTest prüfen Abbiegen, Priorität und Abbruch der Ansage.
+- 361, 369 · TripTraceTest und StationExitsTest prüfen Linienfortschritt, GPS-Abstand und identischen Ausgang auf Karte und Weg.
+- 359 · GuideCameraTest prüft Folgen, Schwenken und Rückkehr. Zusätzliche Fußwege nutzen PlanBudget.extra. Die Übersichtstaste steht bei den Kartentasten, damit der Titel Platz behält.
+- 121, 150, 152–154, 482 · Gleisübersicht, Kartenauswahl und nächste Halte. PlatformGroupingTest verwendet die aufgezeichnete Prager Tafel und eine ältere Antwort ohne Halte.
+- 47, 282, 372 · Zielhaltestelle für Ersatzverbindungen, mit Koordinaten als Rückfall. GuideSearchTest prüft Wien, Salzburg und das Ende des Ladezustands bei erschöpftem Budget.
+- 202, 207 · Die Stationsauswahl behält das andere Ziel. PlanResetTest prüft erste Suche, Änderungen, Zurücksetzen und Tausch mit Zwischenhalten.
+- 153 · Der geteilte Text berücksichtigt den ausgewählten Steig. PlatformGroupingTest prüft alle drei Tafeln am Karlsplatz.
+- 359 · GuideCameraTest prüft die Rückkehr aus einer verschobenen Vorschau und den Fahrtfortschritt beim Wechsel in die Übersicht.
+- 191 · Basiswechsel ohne Standortänderung für Live-Karte und Stationen, MapAppearanceTest prüft helle und dunkle Kartenstile.
+- 47 · Haltestellen-IDs bleiben in Suche, Verlauf, Tagesübersicht und Folgeseiten erhalten. PlanStopIdsTest prüft Krems, Umkehrung, Zwischenhalte und Zufahrtsarten.
+- 147 · Beide Routenaktionen ab der Station sind erreichbar. PlanResetTest prüft die Start- und Zielwahl mit Stations-ID.
+- 220, 245, 565 · Planung ab gespeicherter Verbindung, Termin oder geteiltem Ort übernimmt keine alte Suche. PlanResetTest prüft vier Zeitgrenzen. Tickets setzen Zeit und Ort zusammen.
+- 204 · PlanResetTest prüft Vergangenheit, Zukunft und letzte Verbindung beim Aufrufen alter Suchen. Der Verlauf speichert Modus und Zeit optional.
+- 377 · Frühere Verbindungen (#486) stammen aus main. GuideSearch nutzt für sie die Ankunft am Umstieg oder den aktuellen Standort, berücksichtigt die Routenoptionen und das Budget. GuideSearchTest prüft auch den ausgefallenen Zug aus Build48Tests.
+
+### Prüfung der Entwürfe
+
+Reihenfolge [#492](https://github.com/elija-7580/Publit/pull/492), [#494](https://github.com/elija-7580/Publit/pull/494), [#496](https://github.com/elija-7580/Publit/pull/496). Die ersten 23 und 15 priorisierten Einträge sind in der Matrix oben aufgeschlüsselt. Bei alten zusammengesetzten Fahrten ohne Teil-IDs bleibt der ursprüngliche Zeitplan erhalten. Für die Standortbestimmung im Widget gelten weiter die vorhandenen Berechtigungen.
+
+Der [Gesamtlauf zu 9f55c91](https://github.com/elija-7580/Publit/actions/runs/51942760301/job/160596840380) hat alle 788 Release-Unit-Tests bestanden. Gradle 8.14.3 mit JDK 17, unsigniert, Wear-Kompilierung erfolgreich, 24 Sprachdateien aus dem gemeinsamen Katalog. Im [Release-Build zu #492](https://github.com/elija-7580/Publit/actions/runs/51942699177) bestanden beide Handy-APKs den Test auf Google-Dienste. Im [Gerätelauf vor dem Abgleich](https://github.com/elija-7580/Publit/actions/runs/51937138230) bestanden drei Instrumentierungstests, zehn Demo-Aufnahmen und 2.500 Zufallseingaben.
+
+[UI-Audit zu 02eda89](https://github.com/elija-7580/Publit/actions/runs/51938454516) mit 176 Aufnahmen. 18 Bilder in Hell und Dunkel gesichtet und mit sechs iPhone-Referenzen verglichen. Längere Ziele und die Zusammenfassung der Routenoptionen sind im kompakten Zustand gekürzt. Im Dunkeln sind Nebenstraßen kontrastarm. Die spätere Stationsnavigation, die Suchzeit, die erneute Zentrierung sowie der Abgleich mit #486 sind noch einmal visuell zu prüfen. Gerätefälle und Restaufwand stehen im [Prüfstand](../docs/android-parity.md#prüfstand).
+
+## Offline routing verification (26 December 2026)
+
+Android and Swift handle overlapping service days, overnight runs and itinerary revalidation together. The Linux comparison builds both routers directly from production sources. See [offline timetables](../docs/offline-timetables.md) for scope and measured coverage.
 
 ## Rules (every session)
 - Read only this file, `CLAUDE.md` and the iOS files of the current milestone. No repo-wide exploration.
@@ -75,6 +147,11 @@ Eine Variante ohne Google-Dienste (Publit#226, vorher Flavors `play` und `foss`)
 - [x] „Gleis“ statt „Steig“ bei Zügen: `data/ModeStyle.kt` `PlatformWord`, verwendet in `ui/Components.kt`, `ui/LiveTrip.kt`, `ui/PlanScreen.kt`, `ui/TripActions.kt`, `notify/TripNotifications.kt`, `data/TripGuide.kt`.
 - [x] Dunkelmodus: `data/LineColors.kt` `MINIMUM_DARK_STROKE_CONTRAST` 2,3.
 - Nicht am Gerät getestet; nur Unit-Tests und CI-Build. Abweichung von iOS: Ausblenden über das Haltestellen-Menü statt langes Drücken auf die Abfahrtszeile.
+
+## Ticket purchase beta
+
+- `RideBetaEntry` and `RideBetaSheet` mirror the iOS wallet preview and the single-bus test checkout. Debug builds enable the entry. A separate internal build can opt in with `-Ppublit.ticketBeta=true`. The normal release keeps its placeholder. The sample is local and never issues a ticket.
+- In the route planner, testing requires a matching service and a server accepting test payments. Check both the no-offer state and return from the browser on a device before distribution.
 
 ## Einheitliche UI nach dem UI-Audit (2026-12-10, Thread „Ganze App auf einheitliche UI prüfen“)
 
@@ -184,6 +261,7 @@ Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind 
 - Test `GuideCueSpeakerTest`. Kein neuer Text, keine neue Berechtigung, `versionName` unverändert. Nicht am Gerät und nicht mit TalkBack getestet.
 
 ## Wünsche von der Wunschliste (2026-12-02, iOS Build 132, Publit#303)
+- [x] #81 (#503) Einzelfahrten: Einstellungen → General → Suggestions → „Single ticket“ (Standard an, `showTicketPrompts`). Aus blendet die Preise in Plan und Abschnittsplaner, die Angebote im Routendetail und das Hinzufügen in gespeicherten und laufenden Fahrten aus. „Show ticket“ und die vorhandenen Pässe bleiben erreichbar. Der Tab, Importe und Routenfilter bleiben unabhängig davon. Tests in `OwnTicketsTest`.
 - [x] #44 Tab-Leiste: Einstellungen → General → „Tab bar“ → „Tickets tab“ (`TAB_TICKETS_KEY` = `tabBarTickets`, an). Aus: der Tab fehlt, „Tickets“ öffnet sich dann unter der Gruppe (Link), in der Suche der Einstellungen.
 - [x] #40 Zugfarben: `ModeStyle.RailTier`/`railTier`/`fallbackHex` (Port), `RouteStyled.lineColors` nimmt sie für Züge ohne Betreiberfarbe: Hochgeschwindigkeit 9E1B32, Intercity 1D3F8F, Nacht 33308C, Regional 17707F (NS Sprinter ≠ Intercity); kein Zug mehr im Orange einer Verspätung (D0571B).
 - [x] #43 Aussteigen-Alarm an jeder Haltestelle: `ui/TripScreen.kt` Menü einer Haltestelle nach dem Einstieg „Remind me to get off here“ (`Leg.endingAt` in `data/GetOffWatch.kt`, `TripNotifications.scheduleGetOff`/`cancelGetOff`), Hinweis-Karte, TalkBack-Ansage, neu geplant bei neuer Live-Ankunft.
@@ -343,7 +421,7 @@ Publit-Android ist archiviert; #121 und #67 kamen nie in `android/` an und sind 
 - [x] Strings: IOS_COMMIT 9848d21, Android-eigene Texte in `tools/strings-android.json` (15 Sprachen), keine englischen Platzhalter mehr; CI läuft auch für PRs (PR #6)
 - [x] What's new Release 3, versionName 0.9.0
 
-## Weiterhin offen (ehrlich)
+## Weiterhin offen (ehrlich) – historischer Stand, siehe Paritätsprüfung oben
 1. Live-Fahrt mit der Karte im Mittelpunkt wie iOS `LiveTripView`: Android hat die Karte mit Bottom-Sheet und Etappenkarten, aber nicht StagePager/StageStrip, TripPanel, GuideStopRow und die iOS-Kamera, die beim Gehen dem Standort folgt (Android zeigt den ganzen Fußweg, folgt nur mit „Turn the map with you“).
 2. Ladezeiten: nicht untersucht (LiveOverlay-Budget pro Aufruf, MapLibre-Start auf älteren Geräten wie dem Mate 20 Lite). Neu hinzugekommen: Atlas-Download beim Start (im Hintergrund-Thread, ≤1×/20 h).
 3. Vollständiger Abgleich mit iOS: nur per Textsuche gegen `docs/FUNKTIONEN.md` (Stand #44) und die Build-Commits; kein Schirm-für-Schirm-Vergleich. Bekannt fehlend: Fußweg-Umweg über Karten-App, „Choose on map“ auch im Von-Feld von Go Now (Android-Go-Now hat kein Von-Feld).
@@ -571,6 +649,7 @@ So läuft es:
 - [x] Routenliste: Drei-Wagen-Symbol vor „1 change …“ für den ersten Umstieg mit Hinweis (`ExitAdvice.firstChange`, TalkBack liest „Board at the …“).
 - Texte: 4 neue in `tools/strings-android.json` (15 Sprachen), bis IOS_COMMIT Publit#275 enthält. Test `ExitAdviceCorrectionTest`. Nicht am Gerät getestet; die iOS-Live-Fahrt-Korrektur beim Warten fehlt hier noch (Android zeigt dort nur die Kurzzeile).
 - [x] Fahrtrichtung für vorne/hinten bis dorthin, wo der Zug am Halt vorbeikommt (`PathGeometry.firstPass`, wie iOS): NS-Formen laufen über den Bahnsteig hinaus und springen zum Halt zurück, das vertauschte vorne und hinten (Publit#289, Dez. 2026). Test `ExitAdvicePartTest`.
+- [x] Vorne/Mitte/hinten ab der Mitte des Bahnsteigs aus OpenStreetMap statt ab dem Haltepunkt (Publit#289, 02.01.2027, wie iOS): `PlatformOutline`, `PlatformWalk.outlines`, `StationPlatforms.wanted`/`version` (Cache `station-platforms-v2.json`), Züge ohne bekannten Bahnsteig bekommen keine Angabe. Tests `BoardingPlatformTest` (gleiche aufgezeichnete Stationen wie iOS, `boarding_platforms.json`), `ExitAdvicePartTest`.
 
 ## Dieselbe Verbindung nur einmal in der Liste (2026-12-01, iOS Build 115 `SmartRouting.withoutTwins`, Publit#280)
 - [x] `data/SmartRouting.kt` `withoutTwins` (Port aus `SmartRouting.swift`): Routen mit derselben Hauptfahrt (längste Fahrt: gleiche Linie, gleiche Abfahrt), die innerhalb von 60 s losgehen und ankommen, stehen nur einmal in der Liste; es bleibt die mit den wenigsten Umstiegen, dann die mit dem kürzeren Fußweg, dann die erste. `pruned` ruft es am Ende auf, es gilt also überall, wo Android schon ähnliche Routen aussortiert (Smart Routing an). Anlass auf iOS: Wien → Bozen über Nacht, derselbe Nachtzug zweimal mit 6 und 7 Umstiegen; der Router antwortet Android gleich.
@@ -720,6 +799,7 @@ Portiert aus iOS `Models/Reroute.swift`, `Notifications/RerouteNotifier.swift`, 
 
 - [x] `data/LiveMap.kt`: `staleNotice` (Live-Ebene zu alt), `sourceNote` (kein GPS, Betreiber); `StationMapScreen`: Hinweis oben, Fahrzeug-Karte sagt „Position estimated from live stop times.“ + Hinweis. Test `LiveSourceTest`.
 - [x] #434: `TrainBrand.networks` (Tabelle Betreiber · Gebiet · Verkehrsmittel · Linien · Farbe, iOS gleich), `RouteStyled.brandPoint`; Live-Karte färbt Wiener Tram/Stadtbus/Badner Bahn nach Gebiet. Test `TrainBrandTest`.
+- [x] #434, zweiter Teil (02.01.2027): `Network` mit Farbe je Linie (`LINZ_LINES`, `INNSBRUCK_LINES`, `KLAGENFURT_LINES`, Werte und Quellen wie iOS); Graz kommt aus dem Feed, Salzburg bleibt neutral. Test `TrainBrandTest`.
 
 ## Offline-Fahrpläne (21.12.2026, Thread „Offline-Routenplanung in Publit einbauen“, Publit PR #479)
 
@@ -750,3 +830,19 @@ Portiert aus iOS `Sources/Offline/*`, `Stores/OfflineAreaStore.swift`, `Views/Of
 
 - #486: `AlternativesCard` (Alternativen bei „off the route“, „Missed it?“, Ausfall) hat unter den Verbindungen von hier „Earlier connections“: Suche ab 20 min vor jetzt, `TripAlternative.earlierChoices` in `data/TripGuide.kt` (Port aus `CityGuide.swift`) behält bis zu fünf Verbindungen, deren erste Fahrt in den letzten 20 min abfuhr oder gerade abfährt, die jüngste zuerst; „Switch“ wie sonst. Die Zeile je Verbindung ist jetzt `AlternativeChoice`. Test: `FasterWayTest.earlierConnectionsHoldTheRunsThatJustLeft`. Kein neuer Text. Nicht am Gerät getestet.
 - #487: Kein Land ließ sich laden: `File.createTempFile` verlangt ein Präfix aus mindestens drei Zeichen, die Länder-IDs haben zwei, jeder Download endete mit „The download was incomplete“. Jetzt `OfflineDownload.partFile` mit Präfix `<id>-download-`. Test: `OfflineTimetableTest.downloadFileForATwoLetterCountry`.
+
+## Karte oben ausblenden (#510, 02.01.2027)
+
+- [x] `data/MapAtTop.kt` (iOS `MapAtTop.swift`, Schlüssel `mapAtTop`, Standard: sichtbar), Test `MapAtTopTest` mit denselben Fällen wie iOS.
+- [x] `ui/SharedComponents.kt`: `MapHero` hat neben der Vergrößern-Taste „Hide map“; ausgeblendet wird die Karte nicht komponiert, an ihrer Stelle steht `ShowMapKey` („Show map“). Gilt damit ohne Änderung an den Screens für Haltestelle, Fahrt, Linie, Route und Go now. `rememberMapAtTop` hält alle Screens und die Einstellungen gleich; `MapRoundKey` nimmt ein Symbol.
+- [x] Nearby (`NearbyMapLayout`): „Hide map“ in der oberen Tastenreihe; ausgeblendet die reine Liste (wie mit „Map“ aus) mit „Show map“ als erster Zeile. Wer „Map“ unter Nearby abgeschaltet hat, sieht dort wie bisher nur die Liste.
+- [x] Einstellungen → Map → „Map at the top“, auch in der Suche.
+- Unverändert: Stationskarte und Live-Fahrt (`GuideMap` gehört zur Führung). Nur kompiliert und Unit-Tests; nicht am Gerät getestet.
+
+## Verspätungs-Mitteilung (#509, 02.01.2027)
+
+- [x] `data/DelayWatch.kt` (iOS `DelayWatch.swift`, gleiche Regeln, gleiche Testfälle `DelayWatchTest`): je Fahrtabschnitt eine Mitteilung ab der Schwelle (Abfahrt, im Fahrzeug Ankunft), erneut erst nach weiterem Wachsen um die Schwelle, sonst stiller Text-Wechsel oder Rücknahme; nur Live-Zeiten, kein Ausfall; „Change at risk“, „Better: …“ und Pendelstrecke gehen vor.
+- [x] `notify/DelayAlerts.kt` (iOS `DelayNotifier`): hängt an `TripSession.refresh`; dazu ein eigener ungenauer Alarm (`DelayAlertReceiver`) ab 60 min vor Beginn, alle 15 min, höchstens drei Fahrten, je eine Live-Abfrage (`refresh`, kein `plan`). Kanal „Reminders“, fragt nie selbst nach Erlaubnis.
+- [x] `ui/DelayAlertSettings.kt`: Einstellungen → Notifications → „Delays on your trips“ (Off / 3 / 5 / 10 / 15 min, Standard 5) als Auswahlzeilen wie „Get-off alert“.
+- Anders als iOS: die Mitteilung läuft mit dem Ende der Fahrt von selbst ab (`setTimeoutAfter`).
+- Nur kompiliert und Unit-Tests; nicht am Gerät getestet.

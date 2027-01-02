@@ -14,6 +14,7 @@ android/.../offline/OfflinePack.kt. Needs polars and numpy.
 """
 import argparse, datetime as dt, fnmatch, hashlib, html, io, json, os, re, shutil, struct, sys, tempfile, time, unicodedata, urllib.parse
 import urllib.request, zipfile, zlib
+from collections import Counter
 import numpy as np
 import polars as pl
 
@@ -193,22 +194,18 @@ def read_feed(path, tag, first, days, area_tz, only_zone=None):
         return None
     agency = table(z, "agency.txt", ["agency_id", "agency_name", "agency_timezone"])
     agencies = {r[0] or "": r[1] for r in agency.iter_rows()} if agency is not None else {}
-    zones = [r[2] for r in agency.iter_rows() if r[2]] if agency is not None else []
-    shift = 0
-    if zones and zones[0] != area_tz:
-        try:
-            shift = utc_offset(area_tz, first) - utc_offset(zones[0], first)
-        except Exception:
-            shift = 0
+    zones = {r[0] or "": r[2] for r in agency.iter_rows() if r[2]} if agency is not None else {}
+    default_zone = next(iter(zones.values()), area_tz) if len(set(zones.values())) <= 1 else None
     routes = table(z, "routes.txt", ["route_id", "agency_id", "route_short_name", "route_long_name", "route_type", "route_color", "route_text_color"])
     only = next(iter(agencies.values())) if len(agencies) == 1 else None
     routes = routes.filter(pl.col("route_id").is_not_null()).unique("route_id", keep="first", maintain_order=True)
     routes = routes.with_columns(
         pl.col("agency_id").map_elements(lambda a: agencies.get(a, only), return_dtype=pl.String, skip_nulls=False).alias("agency"),
+        pl.col("agency_id").map_elements(lambda a: zones.get(a or "", default_zone), return_dtype=pl.String, skip_nulls=False).alias("zone"),
         pl.col("route_type").map_elements(mode_of, return_dtype=pl.String, skip_nulls=False).alias("mode"))
     trips = table(z, "trips.txt", ["trip_id", "route_id", "service_id", "trip_headsign", "trip_short_name"])
     trips = trips.filter(pl.col("service_id").is_in(active)).unique("trip_id", keep="first", maintain_order=True)
-    trips = trips.join(routes.select("route_id", "mode"), on="route_id", how="inner", maintain_order="left").with_row_index("t")
+    trips = trips.join(routes.select("route_id", "mode", "zone"), on="route_id", how="inner", maintain_order="left").with_row_index("t")
     stops = table(z, "stops.txt", ["stop_id", "stop_name", "stop_lat", "stop_lon", "parent_station", "platform_code", "stop_timezone"])
     names = dict(zip(stops["stop_id"], stops["stop_name"]))
     stops = stops.filter(pl.col("stop_id").is_not_null()).unique("stop_id", keep="first", maintain_order=True).with_columns(
@@ -221,13 +218,23 @@ def read_feed(path, tag, first, days, area_tz, only_zone=None):
         trips = trips.join(here, on="t", how="semi", maintain_order="left")
         if not len(trips):
             return None
-    # Stops without a time lie between two timed ones: spread evenly.
     if st["arr"].null_count():
-        st = st.with_columns(pl.col("arr").interpolate().over("t"), pl.col("dep").interpolate().over("t")).drop_nulls(["arr", "dep"])
-    st = st.with_columns(pl.col("arr").cast(pl.Int32) + shift, pl.col("dep").cast(pl.Int32) + shift)
-    freq = table(z, "frequencies.txt", ["trip_id", "start_time", "end_time", "headway_secs"])
+        st = fill_gaps(st)
+    # Never move a broken timetable's stops forward to make it look like a usable trip.
+    previous = pl.col("t") == pl.col("t").shift()
+    invalid = st.filter(pl.col("seq").is_null() | (pl.col("arr") > pl.col("dep")) |
+                        (previous & ((pl.col("seq") <= pl.col("seq").shift()) | (pl.col("arr") < pl.col("dep").shift()))))
+    if len(invalid):
+        bad = invalid.select("t").unique()
+        log(tag, "WARNING dropping", len(bad), "trips with invalid sequence or backwards times")
+        st = st.join(bad, on="t", how="anti", maintain_order="left")
+        trips = trips.join(bad, on="t", how="anti", maintain_order="left")
+    freq = table(z, "frequencies.txt", ["trip_id", "start_time", "end_time", "headway_secs", "exact_times"])
     if freq is not None and len(freq):
-        trips, st = expand_frequencies(trips, st, freq, shift)
+        trips, st = expand_frequencies(trips, st, freq)
+    if not len(trips):
+        return None
+    trips, st, services = local_times(trips, st, services, area_tz, first, days)
     z.close()
     return dict(tag=tag, stops=stops, routes=routes, trips=trips, times=st, services=services)
 
@@ -249,29 +256,90 @@ def stop_times(z, trips, stops):
         rows = rows.join(trips.lazy().select("trip_id", "t"), on="trip_id", how="inner").join(stops.lazy().select("stop_id", "i"), on="stop_id", how="inner")
         st = rows.select("t", "i", pl.col("stop_sequence").cast(pl.Int32, strict=False).alias("seq"),
                          seconds("arrival_time").alias("arr"), seconds("departure_time").alias("dep"),
-                         (pl.col("pickup_type") == "1").fill_null(False).alias("nopick"),
-                         (pl.col("drop_off_type") == "1").fill_null(False).alias("nodrop")).collect(engine="streaming")
+                         pl.col("pickup_type").is_in(["1", "2"]).fill_null(False).alias("nopick"),
+                         pl.col("drop_off_type").is_in(["1", "2"]).fill_null(False).alias("nodrop")).collect(engine="streaming")
     return st.sort("t", "seq").with_columns(pl.coalesce("arr", "dep").alias("arr"), pl.coalesce("dep", "arr").alias("dep"))
 
 
-def expand_frequencies(trips, st, freq, shift):
-    """A trip "every n minutes" (frequencies.txt) becomes one trip per departure."""
-    f = freq.with_columns(seconds("start_time").alias("a"), seconds("end_time").alias("b"),
-                          pl.col("headway_secs").cast(pl.Int32, strict=False).alias("h")).drop_nulls(["a", "b", "h"]).filter(pl.col("h") > 0)
-    f = f.join(trips.select("trip_id", "t"), on="trip_id", how="inner")
-    if not len(f):
+def fill_gaps(st):
+    """Keep through rides, but never offer an interpolated call as a scheduled departure or arrival.
+    Use the running interval, excluding dwell on both sides. Trim untimed ends, never cross trips."""
+    missing = pl.col("arr").is_null()
+    known = pl.when(~missing).then(pl.col("pos")).otherwise(None)
+    bounds = st.with_columns(pl.int_range(pl.len(), dtype=pl.Int64).alias("pos")).with_columns(
+        known.forward_fill().over("t").alias("lo"), known.backward_fill().over("t").alias("hi"),
+        pl.col("dep").forward_fill().over("t").alias("before"), pl.col("arr").backward_fill().over("t").alias("after"))
+    bounds = bounds.drop_nulls(["lo", "hi"])
+    elapsed = (pl.col("after") - pl.col("before")) * (pl.col("pos") - pl.col("lo"))
+    estimate = (pl.col("before") + elapsed // (pl.col("hi") - pl.col("lo")).clip(lower_bound=1)).cast(pl.Int32)
+    return bounds.with_columns(pl.col("arr", "dep").fill_null(estimate),
+                               pl.col("nopick", "nodrop") | missing).select(st.columns)
+
+
+def local_times(trips, st, services, area_tz, first, days):
+    """Match agency noon minus twelve hours to the pack's noon minus twelve hours, per service date.
+    When offsets change relative to one another, a trip gets disjoint calendars, one per shift (v1)."""
+    shifts = {}
+    for zone in trips["zone"].unique():
+        if not zone:
+            raise ValueError("ambiguous agency time zone")
+        try:
+            dates = [first + dt.timedelta(i) for i in range(days)]
+            offsets = np.array([utc_offset(area_tz, d) - utc_offset(zone, d) for d in dates]) if zone != area_tz else np.zeros(days, int)
+        except KeyError as e:
+            raise ValueError(f"unknown agency time zone {zone}") from e
+        shifts[zone] = {int(k): offsets == k for k in np.unique(offsets)}
+
+    # Most feeds need no split, so avoid joining large stop_times tables.
+    uniform = set().union(*shifts.values())
+    if len(uniform) == 1:
+        offset = uniform.pop()
+        if offset:
+            st = st.with_columns(pl.col("arr", "dep") + offset)
+        return trips, st, services
+
+    masks, rows = {}, []
+    for sid, zone in trips.select("service_id", "zone").unique(maintain_order=True).iter_rows():
+        for offset, dates in shifts[zone].items():
+            active = dates & services[sid]
+            if active.any():
+                key = str(len(masks))
+                masks[key] = active
+                rows.append((sid, zone, offset, key))
+    split = pl.DataFrame(rows, schema={"service_id": pl.String, "zone": pl.String, "offset": pl.Int32, "key": pl.String}, orient="row")
+    copies = trips.join(split, on=["service_id", "zone"]).sort("t", "offset").with_row_index("new")
+    st = st.join(copies.select("t", "new", "offset"), on="t").with_columns(
+        pl.col("new").alias("t"), pl.col("arr", "dep") + pl.col("offset")).select(st.columns).sort("t", "seq")
+    trips = copies.with_columns(pl.col("new").alias("t"), pl.col("key").alias("service_id")).select(trips.columns)
+    return trips, st, masks
+
+
+def expand_frequencies(trips, st, freq):
+    """Only exact_times=1 specifies departures. The template itself is never a scheduled trip."""
+    templates = freq.join(trips.select("trip_id", "t"), on="trip_id", how="inner")
+    if not len(templates):
         return trips, st
+    pattern = templates["t"].unique()
+    ordinary = trips.filter(~pl.col("t").is_in(pattern.implode()))
+    regular = st.filter(~pl.col("t").is_in(pattern.implode()))
+    f = templates.filter(pl.col("exact_times") == "1").with_columns(
+        seconds("start_time").alias("a"), seconds("end_time").alias("b"),
+        pl.col("headway_secs").cast(pl.Int32, strict=False).alias("h")).drop_nulls(["a", "b", "h"]).filter(
+            (pl.col("h") > 0) & (pl.col("a") < pl.col("b")))
+    if len(f) < len(templates):
+        log("WARNING omitting", len(templates) - len(f), "inexact or invalid frequency windows")
+    if not len(f):
+        return ordinary, regular
     starts = f.select("t", pl.int_ranges("a", "b", pl.col("h")).alias("start")).explode("start").drop_nulls()
     starts = starts.with_columns((pl.int_range(pl.len(), dtype=pl.UInt32) + trips["t"].max() + 1).cast(pl.UInt32).alias("new"))
     first = st.group_by("t").agg(pl.col("dep").first().alias("d0"))
     more = starts.join(first, on="t").join(st, on="t").with_columns(
-        (pl.col("arr") - pl.col("d0") + pl.col("start") + shift).cast(pl.Int32).alias("arr"),
-        (pl.col("dep") - pl.col("d0") + pl.col("start") + shift).cast(pl.Int32).alias("dep"))
+        (pl.col("arr") - pl.col("d0") + pl.col("start")).cast(pl.Int32).alias("arr"),
+        (pl.col("dep") - pl.col("d0") + pl.col("start")).cast(pl.Int32).alias("dep"))
     copies = starts.join(trips, on="t").with_columns(pl.col("new").alias("t")).select(trips.columns)
-    pattern = f["t"].unique()
-    trips = pl.concat([trips.filter(~pl.col("t").is_in(pattern.implode())), copies])
-    st = pl.concat([st.filter(~pl.col("t").is_in(pattern.implode())),
-                    more.with_columns(pl.col("new").alias("t")).select(st.columns)]).sort("t", "seq")
+    # pack() uses searchsorted. Trip and call rows must have the same ordering after joins.
+    trips = pl.concat([ordinary, copies]).sort("t")
+    st = pl.concat([regular, more.with_columns(pl.col("new").alias("t")).select(st.columns)]).sort("t", "seq")
     return trips, st
 
 
@@ -367,41 +435,76 @@ def build(area, feeds, first, days, built=None):
 
 
 def without_copies(trips, times, stops, service_list):
-    """Regional feeds repeat each other's rides (and the railway's). The same line leaving and arriving at the same
-    minutes at the same places is one ride: later copies only keep the days the first one does not run. A train is
-    called "C3" by the region and "TER" by the railway: for trains, times and places are enough."""
-    ends = times.group_by("trip", maintain_order=True).agg(pl.col("dep").first(), pl.col("arr").last(), pl.col("stop").first().alias("a"), pl.col("stop").last().alias("b"))
+    """Remove a redundant feed only when one retained feed covers every trip on every service date.
+    A partially overlapping feed must keep its own stop IDs, including through services and changes."""
+    ends = times.group_by("trip", maintain_order=True).agg(pl.col("dep").first(), pl.col("arr").last(),
+        pl.col("stop").first().alias("a"), pl.col("stop").last().alias("b"), pl.len().alias("calls"))
     t = trips.join(ends, on="trip", maintain_order="left")
     lat, lon = stops["stop_lat"].to_numpy(), stops["stop_lon"].to_numpy()
     name = t["route_short_name"].fill_null("").str.to_lowercase().str.replace_all(r"[^\p{L}\p{N}]", "")
-    name = pl.select(pl.when(t["mode"].is_in(RAILWAY)).then(pl.lit("railway")).otherwise(name)).to_series()
-    keys = t.select("dep", "arr", name.alias("name"))
-    groups = keys.with_row_index("row").group_by("dep", "arr", "name").agg("row").filter(pl.col("row").list.len() > 1)["row"].to_list()
-    a, b, service = t["a"].to_numpy(), t["b"].to_numpy(), t["service"].to_numpy().copy()
-    index = {s.tobytes(): i for i, s in enumerate(service_list)}
-    keep = np.ones(len(t), bool)
+    # The same train can have a local line number and a national railway label.
+    rail = t["mode"].is_in(RAILWAY)
+    keys = t.select("dep", "arr", pl.when(rail).then(pl.lit("railway")).otherwise(pl.col("mode")).alias("mode"),
+                    pl.when(rail).then(pl.lit("")).otherwise(name).alias("name"))
+    groups = keys.with_row_index("row").group_by("dep", "arr", "mode", "name").agg("row").filter(pl.col("row").list.len() > 1)["row"].to_list()
+    a, b, service = t["a"].to_numpy(), t["b"].to_numpy(), t["service"].to_numpy()
     near = lambda p, q: abs(lat[p] - lat[q]) < 0.004 and abs(lon[p] - lon[q]) < 0.006
-    dropped = 0
+    tags, raw = stops["tag"].to_numpy(), stops["raw"].to_numpy()
+    cuts = np.cumsum(t["calls"].to_numpy(), dtype=np.int64)
+    calls, arrival, departure, nopick, nodrop = (times[c].to_numpy() for c in ("stop", "arr", "dep", "nopick", "nodrop"))
+
+    def same(i, j):
+        if tags[a[i]] == tags[a[j]] or not near(a[i], a[j]) or not near(b[i], b[j]):
+            return False
+        lo, hi = (cuts[i - 1] if i else 0), cuts[i]
+        start, end = (cuts[j - 1] if j else 0), cuts[j]
+        if hi - lo != end - start:
+            return False
+        # A nearby platform is not an alias. Dropping the calls would disconnect
+        # exact stop-ID queries in the regional feed, even on days when that stop
+        # is still used by a different line. v1 has no table for alternate IDs.
+        if any(raw[p] != raw[q] for p, q in zip(calls[lo:hi], calls[start:end])):
+            return False
+        # The first arrival and last departure have no passengers.
+        return (np.array_equal(arrival[lo+1:hi], arrival[start+1:end]) and
+                np.array_equal(departure[lo:hi-1], departure[start:end-1]) and
+                np.array_equal(nopick[lo:hi-1], nopick[start:end-1]) and
+                np.array_equal(nodrop[lo+1:hi], nodrop[start+1:end]) and
+                all(near(p, q) for p, q in zip(calls[lo+1:hi-1], calls[start+1:end-1])))
+
+    # Each trip contributes at most one vote per possible covering feed. Intersect implicitly
+    # by counting against the full feed size, so distinct feeds cannot jointly erase a network.
+    sources = tags[a]
+    sizes, covered = Counter(sources), Counter()
+    # Prefer the wider railway network when two train labels differ. Break ties in feed order.
+    train_count = Counter(sources[rail.to_numpy()])
+    priority = sorted(sizes, key=lambda source: -train_count[source])
+    rank = {key: i for i, key in enumerate(priority)}
     for rows in groups:
-        rows.sort()
+        rows.sort(key=lambda i: (rank[sources[i]], i))
         for k, row in enumerate(rows[1:], 1):
-            days = service_list[service[row]]
+            carriers = set()
             for other in rows[:k]:
-                if keep[other] and near(a[row], a[other]) and near(b[row], b[other]):
-                    days = days & ~service_list[service[other]]
-            if days is service_list[service[row]]:
-                continue
-            if not days.any():
-                keep[row] = False
-                dropped += 1
-            else:
-                key = days.tobytes()
-                if key not in index:
-                    index[key] = len(service_list)
-                    service_list.append(days)
-                service[row] = index[key]
-    trips = trips.with_columns(pl.Series("service", service)).filter(pl.Series(keep))
-    return trips, times.join(trips.select("trip"), on="trip", how="semi", maintain_order="left"), service_list, dropped
+                tag = sources[other]
+                if tag not in carriers and same(row, other):
+                    if not (service_list[service[row]] & ~service_list[service[other]]).any():
+                        carriers.add(tag)
+            covered.update((sources[row], tag) for tag in carriers)
+    # Never use an already removed provider as the only evidence for a later removal.
+    # Use the same priority order as the candidate comparison.
+    replacements = {}
+    for (source, carrier), n in covered.items():
+        if n == sizes[source]:
+            replacements.setdefault(source, set()).add(carrier)
+    redundant = set()
+    for source in priority:
+        if replacements.get(source, set()) - redundant:
+            redundant.add(source)
+    if not redundant:
+        return trips, times, service_list, 0
+    keep = np.fromiter((source not in redundant for source in sources), bool, count=len(sources))
+    trips = trips.filter(pl.Series(keep))
+    return trips, times.join(trips.select("trip"), on="trip", how="semi", maintain_order="left"), service_list, int((~keep).sum())
 
 
 def pack(area, strings, stops, routes, trips, times, service_list, first, days, built):
@@ -425,7 +528,7 @@ def pack(area, strings, stops, routes, trips, times, service_list, first, days, 
         both = np.empty(2 * (y - x), np.int64)
         both[0::2], both[1::2] = arr[x:y], dep[x:y]
         both[0] = d0
-        both = np.maximum.accumulate((both - d0) // UNIT)
+        both = (both - d0) // UNIT
         if both[-1] > 0xFFFF:
             continue
         blob = both.astype(np.uint16).tobytes()
@@ -511,22 +614,25 @@ def pack(area, strings, stops, routes, trips, times, service_list, first, days, 
 
 
 def transfers(lat, lon, parent):
-    """Stops within walking distance of each stop (metres as the crow flies), nearest first; platforms of one station
-    always, however far apart."""
+    """Keep walks to the nearest 24 stops within 500 m in either direction, plus sibling platforms
+    less than 2 km away. Both directions must use the same edges and costs for arrive-by."""
     cell = TRANSFER_METRES / 111_000
-    scale = np.maximum(0.05, np.cos(np.radians(lat)))
-    rows, cols = np.floor(lat / cell).astype(np.int64), np.floor(lon / (cell / np.cos(np.radians(np.round(lat))))).astype(np.int64)
+    # Fixed longitude buckets: a different projection on either side of 47.5° used to lose even
+    # adjacent stops. Look far enough east/west for a half-kilometre walk at this latitude.
+    rows, cols = np.floor(lat / cell).astype(np.int64), np.floor(lon / cell).astype(np.int64)
+    width = np.ceil(1 / np.maximum(0.05, np.cos(np.radians(np.abs(lat) + cell)))).astype(int)
     grid, station = {}, {}
     for i, key in enumerate(zip(rows.tolist(), cols.tolist())):
         grid.setdefault(key, []).append(i)
         if parent[i]:
             station.setdefault(parent[i], []).append(i)
-    offsets, to, metres = [0], [], []
+    edges = []
     for i in range(len(lat)):
-        near = [j for dr in (-1, 0, 1) for dc in (-1, 0, 1) for j in grid.get((int(rows[i]) + dr, int(cols[i]) + dc), ())]
+        near = [j for dr in (-1, 0, 1) for dc in range(-width[i], width[i] + 1) for j in grid.get((int(rows[i]) + dr, int(cols[i]) + dc), ())]
         own = station.get(parent[i], []) if parent[i] else []
         j = np.array(near + own, np.int64)
-        d = np.hypot((lat[j] - lat[i]) * 111_195, (lon[j] - lon[i]) * 111_195 * scale[i])
+        scale = np.cos(np.radians((lat[i] + lat[j]) / 2))
+        d = np.hypot((lat[j] - lat[i]) * 111_195, (lon[j] - lon[i]) * 111_195 * scale)
         same = np.zeros(len(j), bool)
         same[len(near):] = True
         best = {}
@@ -534,8 +640,17 @@ def transfers(lat, lon, parent):
             s = int(j[k])
             if s != i and s not in best and (d[k] <= TRANSFER_METRES and len(best) < TRANSFER_NEIGHBOURS or same[k] and d[k] < 2000):
                 best[s] = int(d[k])
-        to += best.keys()
-        metres += best.values()
+        edges.append(best)
+
+    # Symmetrize only after selection: a crowded platform must not displace a nearer neighbour.
+    for i, outgoing in enumerate(edges):
+        for j, distance in outgoing.items():
+            edges[j][i] = distance
+    offsets, to, metres = [0], [], []
+    for outgoing in edges:
+        for j in sorted(outgoing, key=outgoing.get):
+            to.append(j)
+            metres.append(outgoing[j])
         offsets.append(len(to))
     return np.array(offsets, np.uint32), np.array(to, np.uint32), np.array(metres, np.uint16)
 
@@ -558,7 +673,7 @@ def serialise(sections):
 
 def write(area, out, cache, first, days):
     index = feed_index()
-    feeds, sources = [], []
+    feeds, sources, inputs = [], [], {}
     for src in area["feeds"]:
         url = src.get("url")
         names = [src["file"] + ".gtfs.zip"] if url else sorted(n for n in index if fnmatch.fnmatchcase(n, nfc(src["file"]) + ".gtfs.zip"))
@@ -569,9 +684,14 @@ def write(area, out, cache, first, days):
             # As in the routing API's stop IDs: "at_Name.gtfs.zip" → "at-Name_<stop ID>".
             tag = name[:-len(".gtfs.zip")].replace("_", "-", 1)
             try:
-                feed = read_feed(timetable(src, name, cache, first, days), tag, first, days, area["timezone"], src.get("zone"))
+                path = timetable(src, name, cache, first, days)
+                feed = read_feed(path, tag, first, days, area["timezone"], src.get("zone"))
+                with open(path, "rb") as source:
+                    inputs[os.path.basename(path)] = hashlib.file_digest(source, "sha256").hexdigest()
             except (zipfile.BadZipFile, pl.exceptions.PolarsError, AttributeError, ValueError) as e:
                 # One broken feed among hundreds must not cost the whole country its timetable.
+                if src.get("needed"):
+                    raise SystemExit(f"{tag}: required source unreadable") from e
                 log(area["id"], tag, "WARNING unreadable:", type(e).__name__, str(e)[:200])
                 continue
             if feed is None:
@@ -581,6 +701,9 @@ def write(area, out, cache, first, days):
             got = True
         if got and src["credit"] not in sources:
             sources.append(src["credit"])
+    # Ephemeral provenance for the offline audit, outside both catalogue and v1 binary.
+    with open(os.path.join(cache, area["id"] + ".inputs.json"), "w") as manifest:
+        json.dump(inputs, manifest)
     meta, sections = build({**area, "sources": sources}, feeds, first, days)
     raw = serialise(sections)
     squeeze = zlib.compressobj(9, zlib.DEFLATED, -15)

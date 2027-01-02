@@ -73,6 +73,38 @@ object OnBoardPlan {
     @Serializable
     data class Ref(val tripId: String, val from: Int, val to: Int, val rest: String? = null, val first: Int = 0)
 
+    /** A departure followed from its board to the requested get-off stop or the terminus (#458).
+     * This ID is shared with iOS. The trip ID itself may include colons. */
+    fun rideId(tripId: String, from: Int, to: Int) = "ride:$from:$to:$tripId"
+
+    fun parseRide(id: String): Ref? {
+        if (!id.startsWith("ride:")) return null
+        val parts = id.removePrefix("ride:").split(':', limit = 3)
+        if (parts.size != 3 || parts[2].isBlank()) return null
+        return Ref(parts[2], parts[0].toIntOrNull() ?: return null, parts[1].toIntOrNull() ?: return null)
+    }
+
+    fun isRide(id: String, tripId: String) = parseRide(id)?.tripId == tripId
+
+    private fun single(id: String, leg: Leg) =
+        Itinerary(id = id, duration = leg.duration, startTime = leg.startTime, endTime = leg.endTime, legs = listOf(leg))
+
+    fun follow(trip: Leg, board: Int, getOff: Int? = null, now: Instant): Itinerary? {
+        val id = trip.tripId?.takeIf { it.isNotBlank() } ?: return null
+        val stops = trip.allStops
+        if (board !in stops.indices) return null
+        val end = getOff?.takeIf { it > board && it in stops.indices } ?: stops.lastIndex
+        val leg = ride(trip, board, end) ?: return null
+        return if (leg.startTime > now) single(rideId(id, board, end), leg) else null
+    }
+
+    /** Refresh even after boarding. The same slice keeps its ID for the next refresh. */
+    fun refreshed(id: String, trip: Itinerary): Itinerary? {
+        val ref = parseRide(id) ?: return null
+        val leg = trip.legs.firstOrNull { it.isTransit } ?: return null
+        return single(id, ride(leg, ref.from, ref.to) ?: return null)
+    }
+
     private val json = Json { ignoreUnknownKeys = true }
     const val PREFIX = "onboard:"
 

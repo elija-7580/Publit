@@ -9,6 +9,7 @@ import io.github.elija7580.publit.data.Itinerary
 import io.github.elija7580.publit.data.Leg
 import io.github.elija7580.publit.data.Place
 import io.github.elija7580.publit.data.PlanVia
+import io.github.elija7580.publit.data.RouteBuilder
 import io.github.elija7580.publit.data.RouteOptions
 import io.github.elija7580.publit.data.SectionMode
 import io.github.elija7580.publit.data.SectionOptions
@@ -76,6 +77,54 @@ class SectionPlanTest {
     private fun model(from: Int = 0, to: Int = 4, date: Instant = time(0), search: SectionSearch = timetable) =
         SectionPlanModel(at(from), at(to), date, search)
 
+    /** Wish #502. Follow the actual next-stop choices from Plan into the section editor. */
+    @Test fun nextStopPreservesTheWholeJourneyAndEachStay() = runBlocking {
+        fun via(n: Int, stay: Int = 0) = PlanVia("S$n", "s$n", stay, 48 + n * 0.01, 16.0)
+        var vias = emptyList<PlanVia>()
+        assertFalse(PlanVia.nextStopEntry(vias).inSections)
+        assertEquals("Add stop", PlanVia.nextStopEntry(vias).title)
+        vias = PlanVia.added(vias, via(1, 15))
+        assertFalse(PlanVia.nextStopEntry(vias).inSections)
+        assertEquals("Stop in between 2", PlanVia.nextStopEntry(vias).title)
+        vias = PlanVia.added(vias, via(2, 30))
+        assertTrue(PlanVia.nextStopEntry(vias).inSections)
+        assertEquals("Add stop", PlanVia.nextStopEntry(vias).title)
+        assertEquals(listOf("via" to "s1,s2", "viaMinimumStay" to "15,30"), PlanVia.query(vias))
+
+        val sections = SectionPlanModel.fromPlan(at(0), vias, at(3), date = time(0), now = time(0), search = timetable)
+        sections.plan(null, time(0))
+        val route = checkNotNull(sections.route)
+        assertEquals(listOf("S0", "S1", "S2"), route.legs.map { it.from.name })
+        assertEquals("S3", route.legs.last().to.name)
+        assertEquals(listOf(time(0), time(20), time(60)), route.legs.map { it.startTime })
+        for (v in vias) {
+            val window = checkNotNull(v.window(route))
+            assertTrue(window.departure!!.epochSecond - window.arrival!!.epochSecond >= v.stayMinutes * 60)
+        }
+
+        // A third stop goes before the destination. Editing and removing it must rebuild the full route.
+        sections.addStop()
+        sections.setPlace(at(4), 3)
+        sections.plan(null, time(0))
+        assertEquals(listOf("S1", "S2", "S4", "S3"), sections.route?.legs?.map { it.to.name })
+        sections.setPlace(at(5), 3)
+        assertNull(sections.route)
+        sections.plan(null, time(0))
+        assertEquals(listOf("S1", "S2", "S5", "S3"), sections.route?.legs?.map { it.to.name })
+        sections.removeStop(3)
+        sections.plan(null, time(0))
+        assertEquals(listOf("S1", "S2", "S3"), sections.route?.legs?.map { it.to.name })
+        assertEquals(route.endTime, sections.route?.endTime)
+
+        vias = PlanVia.moved(vias, 1, -1)
+        vias = PlanVia.replaced(vias, 1, via(4))
+        assertEquals(listOf("via" to "s2,s4", "viaMinimumStay" to "30,15"), PlanVia.query(vias))
+        vias = vias.drop(1)
+        assertEquals(listOf("via" to "s4", "viaMinimumStay" to "15"), PlanVia.query(vias))
+        assertFalse(PlanVia.nextStopEntry(vias).inSections)
+        assertEquals("Stop in between 2", PlanVia.nextStopEntry(vias).title)
+    }
+
     @Test fun sectionsChainWithTheStayAtThePlaceBetween() = runBlocking {
         val m = model(date = time(3)); m.leavesNow = false
         m.addStop(); m.setPlace(at(1), 1); m.setMode(SectionMode.CAR, 0); m.setStay(10, 1)
@@ -90,6 +139,7 @@ class SectionPlanTest {
         assertEquals(listOf("CAR", "RAIL"), r.legs.map { it.mode })
         assertEquals(time(3), r.startTime)
         assertEquals(time(55), r.endTime)
+        assertEquals(listOf("T1-40"), RouteBuilder.refreshIds(r))
     }
 
     @Test fun anotherChoiceOrModeSearchesWhatFollowsAgain() = runBlocking {

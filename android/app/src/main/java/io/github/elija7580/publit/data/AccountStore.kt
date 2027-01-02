@@ -3,6 +3,7 @@
 
 package io.github.elija7580.publit.data
 
+import io.github.elija7580.publit.BuildConfig
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -240,17 +241,42 @@ object AccountStore {
     /** Orders, pays on Stripe's page in the browser, and fetches the ticket into the account. */
     suspend fun buy(context: Context, request: OrderRequest): AccountTicket {
         val answer = background { client.post("/v1/orders", request, OrderRequest.serializer(), OrderAnswer.serializer(), token) }
+        return complete(context, answer)
+    }
+
+    val ticketBeta get() = BuildConfig.DEBUG || BuildConfig.TICKET_BETA
+
+    suspend fun quoteBeta(leg: Leg): RideBeta.Fare? =
+        if (ticketBeta) background { RideBeta.quote(leg, client) } else null
+
+    suspend fun buyBeta(context: Context, fare: RideBeta.Fare): AccountTicket {
+        val session = token ?: throw AccountException("unauthorized")
+        if (!ticketBeta || fare.offer.expiresAt <= System.currentTimeMillis()) throw AccountException("expired")
+        val request = RideBeta.Booking(fare.offer.id, language)
+        val answer = background {
+            client.post("/v1/bookings", request, RideBeta.Booking.serializer(), OrderAnswer.serializer(), session, fare.attempt)
+        }
+        if (RideBeta.checkout(answer, fare.offer.quote.amount) == null) throw AccountException("no_payment")
+        return complete(context, answer, beta = true)
+    }
+
+    private suspend fun complete(context: Context, answer: OrderAnswer, beta: Boolean = false): AccountTicket {
         if (answer.payment.kind == "stripe") {
             // Only ever Stripe's own payment page, whatever the answer says.
             val url = answer.payment.url?.let(Uri::parse)
             if (url == null || url.scheme != "https" || url.host != "checkout.stripe.com") throw AccountException("no_payment")
             val back = openInBrowser(context, url.toString()) ?: throw AccountException("payment_cancelled")
+            if (beta && (back.scheme != PublitAccount.CALLBACK_SCHEME || back.host != "account" ||
+                    back.path != "/order/${answer.order.id}")) throw AccountException("http")
             if (back.getQueryParameter("cancelled") == "1") throw AccountException("payment_cancelled")
         }
         // The confirmation can take a few seconds after the payment page closes.
+        val path = if (beta) "/v1/bookings/${answer.order.id}/fulfillments" else "/v1/orders/${answer.order.id}/pay"
+        val key = java.util.UUID.randomUUID().toString()
         repeat(12) { attempt ->
             try {
-                val paid = background { client.post("/v1/orders/${answer.order.id}/pay", PayBody(answer.order.secret), PayBody.serializer(), PaidAnswer.serializer()) }
+                val paid = background { client.post(path, PayBody(answer.order.secret), PayBody.serializer(), PaidAnswer.serializer(), attempt = key) }
+                if (beta && !paid.ticket.test) throw AccountException("http")
                 refreshTickets()
                 return paid.ticket
             } catch (e: AccountException) {

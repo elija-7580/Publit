@@ -96,11 +96,19 @@ data class RouteOptions(
         !(noCoaches && it.legs.any { leg -> isCoach(leg) })
     val filter: ModeFilter get() = ModeFilter(modes.mapNotNull { ModeGroup.fromRaw(it) }.toSet())
     val isDefault get() = !filter.isActive && maxTransfers == null && maxWalkMinutes == DEFAULT_WALK && !wheelchair && !sharing && firstMile == FirstMile.WALK && ownTickets.isEmpty() && !regionalOnly && !noCoaches && !bikeAlong
-    val preTransitModes: List<String> get() = listOfNotNull("WALK", firstMile.apiMode, if (sharing) "RENTAL" else null)
-    val postTransitModes: List<String> get() = if (sharing) listOf("WALK", "RENTAL") else listOf("WALK")
+    // Bike & Ride alone leaves the bike at the station. Carrying it rules out rentals at either end.
+    val carriesOwnBike get() = firstMile == FirstMile.BIKE && bikeAlong
+    val usesSharing get() = sharing && !carriesOwnBike
+    val preTransitModes: List<String> get() =
+        listOfNotNull("WALK", firstMile.apiMode, if (usesSharing) "RENTAL" else null)
+    val postTransitModes: List<String> get() = when {
+        carriesOwnBike -> listOf("WALK", "BIKE")
+        sharing -> listOf("WALK", "RENTAL")
+        else -> listOf("WALK")
+    }
     val comparisonModes: List<String> get() = if (compareStreetModes) listOf("BIKE", "CAR") else emptyList()
     /** Park & Ride and sharing take the server much longer. */
-    val isSlowSearch get() = firstMile == FirstMile.CAR || sharing
+    val isSlowSearch get() = firstMile == FirstMile.CAR || usesSharing
 
     /** One line for the planner, e.g. "Train, S-Bahn · Up to 1 change · Walk up to 10 min". */
     val summary: String?
@@ -113,7 +121,7 @@ data class RouteOptions(
             if (maxWalkMinutes != DEFAULT_WALK) parts += L10n.f("Walk up to %lld min", maxWalkMinutes)
             if (wheelchair) parts += L10n.t("Step-free")
             if (firstMile != FirstMile.WALK) parts += firstMile.summary
-            if (sharing) parts += L10n.t("With sharing")
+            if (usesSharing) parts += L10n.t("With sharing")
             if (bikeAlong) parts += L10n.t("Bike on board")
             ownTickets.takeIf { it.isNotEmpty() }?.let { parts += OwnTicket.summary(it) }
             return parts.joinToString(" · ").ifEmpty { null }
@@ -398,8 +406,8 @@ object SmartRouting {
         return out
     }
 
-    /** The vehicle goes on as the next leg (same trip). */
-    fun isThroughRun(a: Leg, b: Leg) = a.tripId != null && a.tripId == b.tripId
+    /** The same vehicle may run on under a different trip ID. */
+    fun isThroughRun(a: Leg, b: Leg) = b.interlineWithPreviousLeg == true || (a.tripId != null && a.tripId == b.tripId)
 
     /** Delay of a leg at its end (arrival) or start (departure): live forecast plus its usual error, else measured history. */
     fun delay(leg: Leg, arrival: Boolean, now: Instant, table: DelayHistory.Table?, zone: java.time.ZoneId): Triple<DelayHistory.Dist, Double, Int>? {

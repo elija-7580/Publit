@@ -353,17 +353,55 @@ object TrainBrand {
     /**
      * Wiener Linien tram red and bus blue, and the Badner Bahn (Wiener Lokalbahnen), from the route colours in
      * Wiener Linien's own open timetable (wienerlinien.at/ogd_realtime, CC BY 4.0, read 12.12.2026). Night buses
-     * ("N25") have no colour there and keep the usual fallback (iOS `TrainBrand.viennaNetwork`).
+     * ("N25") have no colour there and keep the usual fallback (iOS `TrainBrand.networks`).
      */
     const val VIENNA_TRAM = "C00808"
     const val VIENNA_BUS = "0A295D"
 
-    /** One row per city network (#434, iOS `TrainBrand.Network`): operator, area, mode, lines, colour. A new city is a row,
+    /** One row per city network (#434, iOS `TrainBrand.Network`): operator, area, modes, colour per line. A new city is a row,
      *  taken only from an official source. Lines without an operator name (live map) count inside the area only, stricter. */
     class Network(val operatorWords: List<String>, val minLat: Double, val minLon: Double, val maxLat: Double, val maxLon: Double,
-                  val mode: String, val hex: String, val line: (String) -> Boolean, val lineWithoutOperator: (String) -> Boolean) {
+                  val modes: Set<String>, val hex: (String) -> String?, val hexWithoutOperator: (String) -> String?) {
+        /** One colour for all lines of a mode. */
+        constructor(operatorWords: List<String>, minLat: Double, minLon: Double, maxLat: Double, maxLon: Double, mode: String, hex: String,
+                    line: (String) -> Boolean, lineWithoutOperator: (String) -> Boolean) :
+            this(operatorWords, minLat, minLon, maxLat, maxLon, setOf(mode), { l -> hex.takeIf { line(l) } }, { l -> hex.takeIf { lineWithoutOperator(l) } })
+
+        /** A colour per line; a line not in `colors` keeps the usual fallback. */
+        constructor(operatorWords: List<String>, minLat: Double, minLon: Double, maxLat: Double, maxLon: Double, modes: Set<String>, colors: Map<String, String>) :
+            this(operatorWords, minLat, minLon, maxLat, maxLon, modes, { l -> colors[key(l)] }, { l -> colors[key(l)] })
+
         fun contains(p: io.github.elija7580.publit.core.LatLon) = p.lat in minLat..maxLat && p.lon in minLon..maxLon
+
+        private companion object { fun key(line: String) = line.uppercase().replace(" ", "") }
     }
+
+    /** LINZ AG LINIEN: badge fills of their own "Verkehrslinienplan" from January 2027 (day and night map, vector PDF in sRGB,
+     *  linzag.at, read 02.01.2027; iOS `linzLines`). */
+    val LINZ_LINES = mapOf(
+        "1" to "E52F75", "2" to "CC80B0", "3" to "A5027D", "4" to "C1004C", "50" to "008035", "N82" to "C77DB5",
+        "N84" to "C40453", "11" to "EE7F00", "12" to "008C43", "17" to "EE7F00", "18" to "0087C9", "19" to "ED87B2",
+        "25" to "C9920B", "26" to "0087C9", "27" to "AFC551", "33" to "D09DA4", "33A" to "D09DA4", "38" to "EE7F00",
+        "41" to "CD071E", "43" to "5EC5ED", "45" to "CD071E", "46" to "5EC5ED", "N83" to "0095DA", "70" to "944B24",
+        "71" to "944B24", "72" to "944B24", "73" to "944B24", "77" to "944B24", "101" to "E0B229", "102" to "56AB27",
+        "103" to "56AB27", "104" to "E0B229", "105" to "56AB27", "106" to "56AB27", "107" to "E0B229", "108" to "E0B229",
+        "150" to "E0B229", "191" to "56AB27", "192" to "E0B229", "194" to "56AB27",
+    )
+
+    /** IVB and Stubaitalbahn: RGB values of IVB's own line overview from 13.12.2026 (ivb.at, read 02.01.2027; iOS `innsbruckLines`). */
+    val INNSBRUCK_LINES = mapOf(
+        "1" to "EDACAF", "2" to "CA455F", "2A" to "CA455F", "3" to "D26F7A", "5" to "8C4A5C", "6" to "0B6D38",
+        "STB" to "640016", "HBB" to "EE88BA", "A" to "0073A2", "C" to "89CEEA", "D" to "F8A500", "F" to "8B13AB", "FX" to "8B13AB",
+        "J" to "B457B4", "K" to "DBB3E5", "M" to "DB8A48", "R" to "EE6700", "T" to "7FC700", "W" to "00A759",
+        "N1" to "004572", "N2" to "004572", "N3" to "004572", "N7" to "004572", "N8" to "004572",
+    )
+
+    /** Klagenfurt Mobil: line signs on KMG's own timetable page (klagenfurtmobil.at, read 02.01.2027; iOS `klagenfurtLines`). */
+    val KLAGENFURT_LINES = mapOf(
+        "A" to "1D724A", "B" to "89C1CA", "C" to "E6331C", "1" to "A8A8A7", "2" to "F18702", "3" to "81412B",
+        "4" to "96B522", "5" to "8B559D", "6" to "034486", "7" to "BC6364", "8" to "CFB01A", "9" to "766F35",
+        "10" to "016589", "20" to "3491AC", "66" to "5B4300",
+    )
 
     /** Vienna's city buses are "13A", "59B"; regional buses of other operators there are numbers ("200"). */
     private fun isViennaCityBus(line: String): Boolean {
@@ -377,15 +415,20 @@ object TrainBrand {
         Network(listOf("wiener linien"), 48.10, 16.17, 48.33, 16.58, "TRAM", VIENNA_TRAM, { !isBadnerBahn(it) }, { !isBadnerBahn(it) }),
         Network(listOf("wiener linien"), 48.10, 16.17, 48.33, 16.58, "BUS", VIENNA_BUS, { !it.uppercase().startsWith("N") }, ::isViennaCityBus),
         Network(listOf("wiener lokalbahnen"), 47.98, 16.17, 48.33, 16.58, "TRAM", VIENNA_BUS, { true }, ::isBadnerBahn),
+        Network(listOf("linz linien"), 48.20, 14.17, 48.37, 14.40, setOf("TRAM", "BUS"), LINZ_LINES),
+        // With the Stubaitalbahn down to Fulpmes.
+        Network(listOf("ivb und stubaitalbahn"), 47.14, 11.30, 47.30, 11.47, setOf("TRAM", "BUS", "FUNICULAR"), INNSBRUCK_LINES),
+        Network(listOf("klagenfurt mobil"), 46.56, 14.22, 46.68, 14.40, setOf("BUS"), KLAGENFURT_LINES),
+        // Graz: its feed has line colours again. Salzburg: official maps only as CMYK print files without a profile, no screen colour stated.
     ) }
 
     /** A city network's colour: by its operator, or, where the data names none (the live map), by an Austrian line in its area. */
-    fun viennaNetwork(mode: String, line: String, agency: String?, country: String? = null, at: io.github.elija7580.publit.core.LatLon? = null): String? {
+    fun cityNetwork(mode: String, line: String, agency: String?, country: String? = null, at: io.github.elija7580.publit.core.LatLon? = null): String? {
         val a = (agency ?: "").lowercase()
         for (n in networks) {
-            if (n.mode != mode) continue
-            if (a.isNotEmpty()) { if (n.operatorWords.any { it in a } && n.line(line)) return n.hex }
-            else if (country == "at" && at != null && n.contains(at) && n.lineWithoutOperator(line)) return n.hex
+            if (mode !in n.modes) continue
+            if (a.isNotEmpty()) { if (n.operatorWords.any { it in a }) n.hex(line)?.let { return it } }
+            else if (country == "at" && at != null && n.contains(at)) n.hexWithoutOperator(line)?.let { return it }
         }
         return null
     }
@@ -393,7 +436,7 @@ object TrainBrand {
     /** Null: no brand colour known, the usual fallback by train tier or mode applies. */
     fun hex(mode: String, line: String, routeId: String?, tripId: String?, agency: String?, at: io.github.elija7580.publit.core.LatLon? = null): String? {
         if (mode == "SUBWAY") return if (country(routeId, tripId) == "at") VIENNA_U_BAHN[line.uppercase().replace(" ", "")] else null
-        viennaNetwork(mode, line, agency, if (at == null) null else country(routeId, tripId), at)?.let { return it }
+        cityNetwork(mode, line, agency, if (at == null) null else country(routeId, tripId), at)?.let { return it }
         if (mode !in trainModes) return null
         val country = country(routeId, tripId)
         val compact = line.uppercase().replace(" ", "")

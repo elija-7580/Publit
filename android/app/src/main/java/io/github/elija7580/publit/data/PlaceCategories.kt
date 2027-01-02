@@ -5,7 +5,12 @@ import io.github.elija7580.publit.core.L10n
 import io.github.elija7580.publit.core.LatLon
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.longOrNull
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -42,7 +47,16 @@ enum class PlaceCategory(val word: String, val colorHex: String, private val tit
 }
 
 /** A place of a category found on the map. */
-data class CategoryPlace(val name: String, val at: LatLon, val street: String?, val category: PlaceCategory)
+data class CategoryPlace(
+    val name: String, val at: LatLon, val street: String?, val category: PlaceCategory,
+    private val type: String, private val id: Long, val openingHours: String?
+) {
+    init { require(type in setOf("node", "way", "relation") && id > 0) }
+
+    // Never use the response index or nearest point. IDs are unique only within each type.
+    val markerId: String get() = "c|$type|$id"
+    val editUrl: String get() = "https://www.openstreetmap.org/edit?editor=id&$type=$id"
+}
 
 /**
  * The places of one kind from OpenStreetMap (Overpass API) for the visible area (OSMPlaces on Android/iOS).
@@ -69,20 +83,32 @@ object OSMPlaces {
                 try { conn.outputStream.use { it.write(body.toByteArray()) }; if (conn.responseCode != 200) null else conn.inputStream.bufferedReader().use { it.readText() } }
                 finally { conn.disconnect() }
             }.getOrNull() ?: continue
-            val els = runCatching { JSONObject(text).getJSONArray("elements") }.getOrNull() ?: continue
-            return@withContext (0 until minOf(els.length(), 60)).mapNotNull { i ->
-                val el = els.optJSONObject(i) ?: return@mapNotNull null
-                val lat = if (el.has("lat")) el.optDouble("lat") else el.optJSONObject("center")?.optDouble("lat")
-                val lon = if (el.has("lon")) el.optDouble("lon") else el.optJSONObject("center")?.optDouble("lon")
-                if (lat == null || lon == null || lat.isNaN() || lon.isNaN()) return@mapNotNull null
-                val tags = el.optJSONObject("tags")
-                val name = tags?.optString("name")?.takeIf { it.isNotEmpty() } ?: tags?.optString("brand")?.takeIf { it.isNotEmpty() }
-                    ?: tags?.optString("operator")?.takeIf { it.isNotEmpty() } ?: c.title
-                val street = tags?.optString("addr:street")?.takeIf { it.isNotEmpty() }?.let { s -> listOfNotNull(s, tags.optString("addr:housenumber").takeIf { it.isNotEmpty() }).joinToString(" ") }
-                CategoryPlace(name, LatLon(lat, lon), street, c)
-            }
+            val hits = runCatching { parse(text, c) }.getOrNull() ?: continue
+            return@withContext hits
         }
         // An outage is not a successful search with zero places.
         throw java.io.IOException("Overpass unavailable")
+    }
+
+    fun parse(text: String, category: PlaceCategory): List<CategoryPlace> {
+        val root = Json.parseToJsonElement(text) as JsonObject
+        if (root["remark"].toString().contains("error", ignoreCase = true)) throw java.io.IOException("Overpass error")
+        return (root["elements"] as JsonArray).take(60).mapNotNull { item ->
+            val el = item as? JsonObject ?: return@mapNotNull null
+            val type = (el["type"] as? JsonPrimitive)?.content ?: return@mapNotNull null
+            if (type !in setOf("node", "way", "relation")) return@mapNotNull null
+            val id = (el["id"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 } ?: return@mapNotNull null
+            val point = el["center"] as? JsonObject ?: el
+            val lat = (point["lat"] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
+            val lon = (point["lon"] as? JsonPrimitive)?.doubleOrNull ?: return@mapNotNull null
+            val at = LatLon(lat, lon).takeIf { it.isValid } ?: return@mapNotNull null
+            val tags = el["tags"] as? JsonObject
+            fun tag(key: String) = (tags?.get(key) as? JsonPrimitive)?.takeIf { it.isString }
+                ?.content?.trim()?.takeIf { it.isNotEmpty() }
+            if (category == PlaceCategory.RESTAURANT && tag("amenity") != "restaurant") return@mapNotNull null
+            val name = tag("name") ?: tag("brand") ?: tag("operator") ?: category.title
+            val street = tag("addr:street")?.let { listOfNotNull(it, tag("addr:housenumber")).joinToString(" ") }
+            CategoryPlace(name, at, street, category, type, id, tag("opening_hours"))
+        }.distinctBy { it.markerId }
     }
 }

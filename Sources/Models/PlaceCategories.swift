@@ -139,3 +139,46 @@ enum MapSearchScope: String, CaseIterable, Identifiable, Sendable {
 
     func filter(_ results: [GeocodeMatch]) -> [GeocodeMatch] { results.filter(keeps) }
 }
+
+/// A restaurant from the OSM map's category search. Keep the element type and ID
+/// together. A nearby Apple POI or a coordinate alone cannot identify an OSM object.
+struct OSMRestaurant: Sendable {
+    let match: GeocodeMatch
+    let openingHours: String?
+    let editURL: URL
+
+    static func query(center: LatLon, latSpan: Double, lonSpan: Double) -> String {
+        let dy = min(latSpan * 1.1, 0.25) / 2, dx = min(lonSpan * 1.1, 0.35) / 2
+        let box = [max(-90, center.lat - dy), max(-180, center.lon - dx),
+                   min(90, center.lat + dy), min(180, center.lon + dx)]
+            .map { LatLon.format($0, 5) }.joined(separator: ",")
+        return "[out:json][timeout:20];nwr[\"amenity\"=\"restaurant\"](\(box));out center 60;"
+    }
+
+    static func parse(_ data: Data) throws -> [OSMRestaurant] {
+        let response = try JSONDecoder().decode(Overpass.Response.self, from: data)
+        if response.remark?.lowercased().contains("error") == true { throw URLError(.badServerResponse) }
+        var seen = Set<String>()
+        return response.elements.prefix(60).compactMap { element in
+            let type = element.type, id = element.id
+            guard ["node", "way", "relation"].contains(type), id > 0,
+                  let tags = element.tags, tags["amenity"] == "restaurant",
+                  let lat = element.lat ?? element.center?.lat, let lon = element.lon ?? element.center?.lon,
+                  LatLon(lat: lat, lon: lon).isValidCoordinate,
+                  let url = URL(string: "https://www.openstreetmap.org/edit?editor=id&\(type)=\(id)") else { return nil }
+            let key = "osm|\(type)|\(id)"
+            guard seen.insert(key).inserted else { return nil }
+            func tag(_ key: String) -> String? {
+                guard let value = tags[key]?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+                return value
+            }
+            let category = PlaceCategory.restaurant
+            let name = tag("name") ?? tag("brand") ?? tag("operator") ?? category.title
+            let match = GeocodeMatch(type: GeocodeMatch.pickedType, name: name, id: key, lat: lat, lon: lon,
+                                     street: tag("addr:street"), houseNumber: tag("addr:housenumber"),
+                                     country: tag("addr:country"), areas: [], category: category.word)
+            // Preserve conditional hours and comments without deriving an open/closed state.
+            return OSMRestaurant(match: match, openingHours: tag("opening_hours"), editURL: url)
+        }
+    }
+}
